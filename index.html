@@ -521,7 +521,7 @@ function installMapPublication(){
   pub.disabled=mapPub.disabled=adminBusy||busy||!backend||!marketReady||!real;
   $('mapAdminRefresh').disabled=adminBusy||busy;
   $('mapAdminLoginBtn').disabled=adminBusy||busy;
-  $('mapAdminLogout').disabled=adminBusy;
+  $('mapAdminLogout').disabled=adminBusy;$('mapAdminClose').disabled=adminBusy;
   $('mapPublicationStatus').textContent=seen>0?'Общая карта · версия '+seen:backend?'Общая карта ещё не опубликована':'Общая карта · ожидание';
  }
  function open(){clearKeys();stopStick();panel.classList.remove('hidden');message(owner?'Администратор карты. Изменения публикуются только по кнопке.':'Войдите с разрешённой учётной записью Supabase.');controls()}
@@ -621,11 +621,11 @@ function installMapPublication(){
   if(moveDrag||buildingDraft){message('Завершите редактирование объекта.');open();return}
   if(!marketBuildings.length){open();message('Нет магазинов для публикации. Сначала загрузите их.');return}
   if(!confirm('Опубликовать '+marketBuildings.length+' магазинов и '+customBuildings.length+' добавленных домов? Личные изменения игроков будут сброшены.'))return;
-  adminBusy=true;controls();message('Публикация…');
+  const s=snapshot();open();adminBusy=true;controls();message('Публикация…');
   try{
+   if(!validSnapshot(s))throw Error('Некорректные данные объектов');
    const access=await token(), v=await head();
    if(v!==seen)throw Error('На сервере уже новая версия. Дождитесь синхронизации и повторите.');
-   const s=snapshot();if(!validSnapshot(s))throw Error('Некорректные данные объектов');
    if(new TextEncoder().encode(JSON.stringify(s)).length>15000000)throw Error('Карта слишком большая для публикации');
    const rows=await racingRequest(path+'&version=eq.'+v+'&select=version',{method:'PATCH',token:access,body:{snapshot:s},prefer:'return=representation',timeout:30000});
    if(!Array.isArray(rows)||rows.length!==1||rows[0].version!==v+1)throw Error('Сервер не подтвердил публикацию');
