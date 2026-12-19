@@ -4,7 +4,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101c25;color:#fff;font-family:system-ui,-apple-system,Arial,sans-serif;overscroll-behavior:none;touch-action:none}button{font:inherit;color:inherit;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}#game{position:fixed;inset:0;background:linear-gradient(#75a9d0 0%,#b7d6e5 48%,#d4dfd9 65%);width:100%;height:100%;display:block}#hud{position:absolute;inset:0;pointer-events:none;padding: max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.panel{background:#0b1826df;border:1px solid #ffffff20;border-radius:16px;box-shadow:0 6px 24px #0003;backdrop-filter:blur(8px)}.brand{padding:10px 12px;max-width:48vw}.eyebrow{font-size:9px;letter-spacing:2px;color:#7ce6bc;font-weight:800}.brand h1{font-size:clamp(15px,3vw,23px);line-height:1.1;margin:4px 0}.sub{font-size:10px;color:#aabfce;line-height:1.3}.mapbox{width:clamp(125px,27vw,210px);padding:6px;pointer-events:auto}.maphead{display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.7px;color:#c4d6e3;padding:3px 4px 5px}#mini{width:100%;aspect-ratio:1.12;display:block;background:#101f2a;border-radius:10px;touch-action:none}.mapbox.big{width:min(78vw,360px)}.mapbox.big #mini{aspect-ratio:1.15}.mapfoot{font-size:9px;color:#a4b7c5;padding:4px 2px 0;text-align:center}.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;max-width:55vw;pointer-events:auto}.tool{border:1px solid #ffffff25;background:#0d1d2bdf;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:650;min-height:36px}.tool:active,.tool.active{background:#287b66}.tool:disabled{opacity:.55}.bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.pad{display:flex;gap:8px;pointer-events:auto;align-items:flex-end}.ctrl{border:1px solid #ffffff60;background:#14283ac9;box-shadow:0 4px 12px #0003,inset 0 1px 0 #ffffff20;border-radius:20px;width:clamp(54px,13vw,83px);height:clamp(58px,15vw,88px);display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:29px;font-weight:700;line-height:1;touch-action:none}.ctrl small{font-size:10px;font-weight:800;letter-spacing:.5px;margin-top:5px}.ctrl.gas{background:#167956d9;border-color:#84e7b5}.ctrl.brake{background:#792e32c9;border-color:#e5a0a0}.ctrl.down{transform:scale(.94);background:#d7f7e9;color:#0c2821}.speed{background:#0c1826e8;border:1px solid #ffffff30;border-radius:18px;text-align:center;padding:8px 15px;min-width:83px;box-shadow:0 4px 16px #0003}.speed b{font-size:clamp(25px,5vw,39px);line-height:1;font-variant-numeric:tabular-nums;display:block}.speed small{font-size:10px;color:#a7bac8}.speed .gear{color:#7ce6bc;font-size:11px;font-weight:800}.street{position:absolute;left:50%;bottom:clamp(110px,22vw,145px);transform:translateX(-50%);background:#0b1826c7;border-radius:20px;padding:6px 13px;font-size:11px;max-width:75vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.notice{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;max-width:min(86vw,410px);width:max-content;padding:16px 19px;pointer-events:auto;transition:opacity .25s}.notice h2{margin:0 0 6px;font-size:20px}.notice p{margin:0 0 12px;font-size:13px;color:#c4d4de;line-height:1.5}.notice button{border:0;background:#83e5bb;color:#0b2920;font-weight:800;border-radius:11px;padding:10px 18px}.hidden{display:none!important}.credits{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:8px;color:#d4e2eb;white-space:nowrap;pointer-events:auto;text-shadow:0 1px 3px #000}.credits a{color:inherit}.error{position:absolute;inset:0;background:#10212c;display:grid;place-items:center;padding:24px;text-align:center}.error div{max-width:400px}.toast{position:absolute;left:50%;top:26%;transform:translateX(-50%);padding:8px 13px;font-size:12px;background:#10202eee;border-radius:12px;max-width:82vw;text-align:center;opacity:0;transition:opacity .2s}.toast.show{opacity:1}@media(orientation:portrait){.mapbox{width:39vw;max-width:190px}.brand{max-width:53vw}.ctrl{width:15vw;height:18vw}.speed{padding:8px 9px}.street{bottom:24vw}.tools{max-width:55vw}.notice{top:48%}}@media(max-height:400px) and (orientation:landscape){.mapbox{width:122px}.brand{padding:7px 10px}.tools{margin-top:5px}.tool{padding:5px 8px;min-height:28px}.ctrl{height:60px;width:64px}.street{bottom:82px}.notice{top:49%}}
 #garageMap,#garageMenu{position:fixed;inset:0;z-index:10;background:#091522ed;display:flex;align-items:center;justify-content:center;padding:8px;touch-action:none} .garageCard{background:#122737;border:1px solid #ffffff30;border-radius:16px;padding:12px;width:min(94vw,850px);max-height:96vh;display:flex;flex-direction:column;gap:8px}.garageCard h2{font-size:18px;margin:0}.garageRow{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.garageCard p{font-size:12px;color:#c5d6e0;margin:0}.garageCard button{background:#243e50;border:1px solid #ffffff35;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700}.garageCard button:disabled{opacity:.45}.garageCard button.confirm{background:#7de3b8;color:#102b23}.garageCard button.chosen{border-color:#7de3b8;color:#7de3b8}#garageCanvas{width:100%;height:min(55vh,440px);display:block;background:#10212e;border-radius:10px;touch-action:none}#garageChoices{display:flex;gap:8px;flex-wrap:wrap}#garageChoices button{flex:1;min-width:100px;padding:14px 8px}#garageChoices span{display:block;font-size:25px;margin-bottom:5px}@media(max-height:400px){.garageCard{padding:8px;gap:5px}#garageCanvas{height:48vh}.garageCard button{padding:6px 9px}.garageCard h2{font-size:15px}}#game{touch-action:none;cursor:grab}#game.orbiting{cursor:grabbing}.orbitHint{font-size:10px;color:#c5d6e0;line-height:1.3;margin:5px 0 0 4px;max-width:49vw;text-shadow:0 1px 3px #000}.orbitHint b{color:#fff} @media(max-height:400px){.orbitHint{font-size:9px;margin-top:3px}}#game{z-index:0}#hud{z-index:1}.notice{pointer-events:none}.notice button{pointer-events:auto}#garageCanvas{flex:1;min-height:100px;height:auto;touch-action:none}#garageMap .garageCard{height:min(94vh,700px)}.garageCard p{flex-shrink:0}.garageRow{flex-shrink:0}#buildingEditor{position:fixed;inset:0;z-index:11;background:#091522f5;display:flex;align-items:center;justify-content:center;padding:8px;touch-action:pan-y}#buildingEditor .garageCard{max-width:560px;overflow:auto;touch-action:pan-y}#buildingEditor label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#c5d6e0}#buildingEditor input,#buildingEditor select{font:inherit;color:white;background:#203949;border:1px solid #ffffff40;border-radius:8px;padding:8px;width:100%;touch-action:manipulation}#buildingPreview{max-height:90px;max-width:100%;object-fit:contain;align-self:center}#buildingEnter{position:absolute;left:50%;top:38%;transform:translateX(-50%);pointer-events:auto;background:#102d28ee;border:1px solid #83e5bb;border-radius:12px;padding:8px 14px;text-align:center;max-width:60vw;color:#fff;text-decoration:none;font-size:12px}#buildingEnter strong{display:block;color:#9cf4c8;font-size:15px}#buildingEnter span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#buildingEditor .garageRow button{touch-action:manipulation}#hud,#hud *,#game,#garageCanvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ctrl,.ctrl *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;touch-action:none}.ctrl small{pointer-events:none}#layerPanel{position:fixed;z-index:15;top:8px;left:8px;max-width:min(340px,94vw);max-height:90vh;overflow:auto;padding:12px;touch-action:pan-y}#layerPanel label{display:flex;align-items:center;gap:8px;padding:5px;font-size:13px;touch-action:manipulation}#layerPanel input{width:20px;height:20px;touch-action:manipulation}#layerPanel button{touch-action:manipulation}#flightStick{position:relative;width:clamp(85px,21vw,120px);height:clamp(85px,21vw,120px);border:2px solid #ffffff80;border-radius:50%;background:#102334aa;touch-action:none;pointer-events:auto;flex-shrink:0}#flightKnob{position:absolute;width:42%;height:42%;left:29%;top:29%;border-radius:50%;background:#81e7c7;pointer-events:none;box-shadow:0 0 12px #63e8dc66}#hud.flying .bottom>.pad{display:none}#hud.flying .bottom{align-items:flex-end}#hud.flying #flightStick{display:block}#hud.flying .street{bottom:clamp(95px,23vw,140px)}#settingsToggle{pointer-events:auto;font-size:23px;background:#10233466;padding:4px 12px}#settingsPanel{position:absolute;top:52px;left:12px;max-width:min(300px,75vw);max-height:65vh;overflow:auto;pointer-events:auto;background:#102334ee;border-radius:12px;padding:8px}#settingsPanel .tools{max-width:none}#settingsPanel .brand{max-width:none}#mapbox{background:transparent;border:0;box-shadow:none;backdrop-filter:none;padding:0}#mini{background:transparent;opacity:.78}#mapbox .maphead,#mapbox .mapfoot{display:none}#rightControls{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(clamp(58px,15vw,88px) + 22px);display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:auto}#rightControls .tool{background:#10233499;min-height:36px;font-size:13px}#rightControls #turbo{font-size:16px}.ctrl,.ctrl.gas,.ctrl.brake{background:#14283a88;border-color:#ffffff60}.speed{background:#10233466;box-shadow:none;padding:3px 8px;min-width:50px;border:0}.speed b{font-size:23px}.speed .gear,.speed #dist{display:none}.speed small{font-size:9px}.street{display:none}#hud.flying .street{display:block;bottom:15px}#hud.flying #cam{display:none}@media(max-height:400px) and (orientation:landscape){#rightControls{bottom:76px}#rightControls .tool{min-height:28px;padding:4px 8px}}@media(orientation:portrait){#rightControls{bottom:calc(18vw + 20px)}} </style></head><body>
 <canvas id="game" aria-label="Трёхмерная игра"></canvas>
-<div id="hud"><div class="top"><div><button id="settingsToggle" class="tool" aria-label="Настройки" aria-expanded="false">☰</button><div id="settingsPanel" class="hidden"><div class="panel brand"><div class="eyebrow">95 REGION · FREE DRIVE · V9.5 BETA</div><h1>Гонки по Джалке</h1><div class="sub" id="status">Карта Джалки · реальные улицы</div></div><div class="tools"><button class="tool" id="real">Демо-карта</button><button class="tool" id="layersBtn">Слои</button><button class="tool" id="viewReset" title="Вернуть обзор прямо" aria-label="Вернуть камеру назад">↺ Вид</button><button class="tool" id="garageBtn">Гараж</button><span class="tool" id="onlineStatus" role="status" aria-live="polite">Подключение…</span><button class="tool" id="full">⛶</button><button class="tool" id="mapAdminSettings">Администратор карты</button><span id="mapPublicationStatus" class="sub" role="status"></span></div></div></div><div class="panel mapbox" id="mapbox"><div class="maphead"><span>КАРТА</span><span>С ↑</span></div><canvas id="mini" width="300" height="270" title="Нажмите для увеличения карты"></canvas><div class="mapfoot" id="mapfoot">▲ Игроки · нажмите: карта</div></div></div>
+<div id="hud"><div class="top"><div><button id="settingsToggle" class="tool" aria-label="Настройки" aria-expanded="false">☰</button><div id="settingsPanel" class="hidden"><div class="panel brand"><div class="eyebrow">95 REGION · FREE DRIVE · V9.6 BETA</div><h1>Гонки по Джалке</h1><div class="sub" id="status">Карта Джалки · реальные улицы</div></div><div class="tools"><button class="tool" id="real">Демо-карта</button><button class="tool" id="layersBtn">Слои</button><button class="tool" id="viewReset" title="Вернуть обзор прямо" aria-label="Вернуть камеру назад">↺ Вид</button><button class="tool" id="garageBtn">Гараж</button><button class="tool" id="onlineStatus" type="button" aria-live="polite">Подключение…</button><button class="tool" id="networkCheck">Проверить связь</button><button class="tool" id="full">⛶</button><button class="tool" id="mapAdminSettings">Администратор карты</button><span id="mapPublicationStatus" class="sub" role="status"></span></div></div></div><div class="panel mapbox" id="mapbox"><div class="maphead"><span>КАРТА</span><span>С ↑</span></div><canvas id="mini" width="300" height="270" title="Нажмите для увеличения карты"></canvas><div class="mapfoot" id="mapfoot">▲ Игроки · нажмите: карта</div></div></div>
 <a id="buildingEnter" class="hidden" target="_blank" rel="noopener noreferrer"><strong>Войти</strong><span id="buildingEnterName"></span></a><div class="street" id="street">Свободная езда · демо</div><div id="rightControls"><button class="tool" id="cam">📷 1</button><button class="tool hidden" id="flyUp">↑ Выше</button><button class="tool hidden" id="flyDown">↓ Ниже</button><button class="tool" id="turbo">🛸 Полёт</button></div><div class="bottom"><div id="flightStick" class="hidden" aria-label="Джойстик полёта"><div id="flightKnob"></div></div><div class="pad"><button class="ctrl" data-key="left" aria-label="Повернуть налево">◀</button><button class="ctrl" data-key="right" aria-label="Повернуть направо">▶</button></div><div class="speed"><div class="gear" id="gear">D</div><b id="speed">0</b><small>КМ/Ч<span id="dist">0.00</span></small></div><div class="pad"><button class="ctrl brake" data-key="brake" aria-label="Тормоз и задний ход">↓</button><button class="ctrl gas" data-key="gas" aria-label="Газ">↑</button></div></div>
 <div class="panel notice" id="intro"><h2>Свободная поездка</h2><p>Держите «ГАЗ» и поворачивайте стрелками. Тормоз при остановке включает задний ход.<br>Проведите пальцем по экрану, чтобы осмотреться на 360°.<br>Вы уже на настоящих улицах Джалки. Дома условные.</p><button id="start">Поехали!</button></div><div class="toast" id="toast"></div><div class="credits" id="credit">Демонстрационная местность · 3D</div></div><div id="error" class="error hidden"><div>Для игры нужен WebGL. Откройте файл в Chrome или Safari с включённым аппаратным ускорением.</div></div>
 <div id="garageMap" class="hidden"><div class="garageCard"><div class="garageRow"><h2>Карта Джалки · гараж</h2><div><button id="mapAdmin">Админ</button> <button id="mapPublishDirect" class="confirm hidden">Опубликовать обновление</button> <button id="mapLayersBtn">Слои</button> <button id="closeGarageMap">Закрыть ✕</button></div></div><p>Один палец — перемещение. Два пальца — масштаб. Нажмите на улицу для отметки гаража.</p><canvas id="garageCanvas" width="800" height="450" aria-label="Карта для выбора гаража"></canvas><div class="garageRow"><div class="garageRow"><button id="mapHere">Машина</button><button id="mapOverview">Вся карта</button><button id="buildingMode">Добавить дом</button><button id="moveObjects">Переместить</button><button id="buildingExport">Экспорт</button></div><div class="garageRow"><button id="garageDelete">Удалить</button><button id="garageSave" class="confirm" disabled>Сохранить гараж</button></div></div><p id="garageInfo">Выберите место на дороге.</p></div></div>
@@ -12,6 +12,7 @@
 <div id="buildingEditor" class="hidden"><div class="garageCard"><div class="garageRow"><h2>Редактор здания</h2><button id="buildingCancel">Назад ✕</button></div><p id="buildingLocation"></p><label>Название<input id="buildingName" maxlength="80" placeholder="Например, магазин"></label><label>Ссылка на страницу или магазин<input id="buildingUrl" type="url" maxlength="2000" placeholder="https://..."></label><label>Направление фасада<select id="buildingDirection"><option value="auto">К ближайшей улице</option><option value="0">Север ↑</option><option value="90">Запад ←</option><option value="180">Юг ↓</option><option value="270">Восток →</option></select></label><label>Внешний вид<select id="buildingModel"><option value="auto">Автоматически</option><option value="photo-house-2">Дом №2 — светлый фасад (3D)</option><option value="standard">Обычный дом / фото</option></select></label><label>Фото фасада<input id="buildingPhoto" type="file" accept="image/*"></label><img id="buildingPreview" class="hidden" alt="Фото фасада"><p id="buildingMessage"></p><div class="garageRow"><button id="buildingRemove">Удалить объект</button><button id="buildingSave" class="confirm">Сохранить</button></div></div></div>
 <div id="layerPanel" class="panel hidden"><div class="garageRow"><strong>Слои карты</strong><button class="tool" id="layersClose">Закрыть ✕</button></div><div id="layerOptions"></div><div class="garageRow"><button class="tool" id="layersAll">Показать всё</button><button class="tool" id="layersNone">Чистая карта</button></div></div>
 <div id="mapAdminPanel" class="hidden" style="position:fixed;inset:0;z-index:25;background:#091522f5;display:flex;align-items:center;justify-content:center;padding:12px;touch-action:pan-y"><div class="garageCard" style="max-width:480px;overflow:auto;touch-action:pan-y"><div class="garageRow"><h2>Публикация карты</h2><button id="mapAdminClose">Закрыть ✕</button></div><p id="mapAdminStatus" role="status" aria-live="polite"></p><form id="mapAdminLogin" style="display:grid;gap:8px;touch-action:manipulation"><label>Электронная почта <input id="mapAdminEmail" type="email" required autocomplete="username" style="width:100%;padding:8px;touch-action:manipulation"></label><label>Пароль <input id="mapAdminPassword" type="password" required autocomplete="current-password" style="width:100%;padding:8px;touch-action:manipulation"></label><button id="mapAdminLoginBtn" type="submit">Войти</button></form><button id="mapAdminRefresh" class="hidden">Загрузить магазины из Джалки</button><button id="mapPublish" class="confirm hidden">Опубликовать обновление</button><button id="mapAdminLogout" class="hidden">Выйти</button></div></div>
+<div id="networkPanel" class="hidden" style="position:fixed;inset:0;z-index:26;background:#091522f5;display:flex;align-items:center;justify-content:center;padding:8px;touch-action:pan-y"><div class="garageCard" style="max-width:500px;overflow:auto;touch-action:pan-y"><div class="garageRow"><h2>Проверка связи · V9.6</h2><button id="networkClose">Закрыть ✕</button></div><p>Проверка с этого телефона. Не создаёт пользователей и не меняет базу.</p><div id="networkResults" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55"></div><div class="garageRow"><button id="networkAgain">Проверить снова</button><button id="networkRetry" class="confirm">Повторить вход</button></div></div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('game'), mini=$('mini'), ctx=mini.getContext('2d');
@@ -227,9 +228,7 @@ async function loadMarketShops(token=null,merge=false){
   const rows=[];
   for(let offset=0;;offset+=100){
    endpoint.search=new URLSearchParams({select:'id,name,x,y,category,map_icon',order:'id.asc',limit:'100',offset:String(offset)}).toString();
-   const response=await fetch(endpoint,{headers:{apikey:cfg.key,...(token?{Authorization:'Bearer '+token}:{})},cache:'no-store',signal:AbortSignal.timeout(12000)});
-   if(!response.ok)throw Error('HTTP '+response.status);
-   const page=await response.json();
+   const page=await racingRequest(endpoint.pathname+endpoint.search,{token,timeout:25000});
    if(!Array.isArray(page))throw Error('Invalid shop list');
    rows.push(...page);
    if(page.length<100)break;
@@ -392,7 +391,8 @@ function animateRemote(dt,now=performance.now()){
  }
 }
 const RACING_URL='https://wnecczvdvybdkwikjpvg.supabase.co',RACING_KEY='sb_publishable_yWqBx0w8TfnL-WT4NL93tA_KgKlPMq6',RACING_AUTH='djalka-racing-auth-v8';
-async function racingRequest(path,{method='GET',token,body,prefer,timeout=9000}={}){
+async function racingRequest(path,{method='GET',token,body,prefer,timeout=path.startsWith('/auth/')?25000:15000}={}){
+ if(typeof navigator!=='undefined'&&navigator.onLine===false){const e=new Error('Нет подключения к интернету');e.code='OFFLINE';throw e}
  const controller=new AbortController();let timer;
  const headers={apikey:RACING_KEY,Accept:'application/json'};
  if(token)headers.Authorization='Bearer '+token;if(body!==undefined)headers['Content-Type']='application/json';if(prefer)headers.Prefer=prefer;
@@ -401,7 +401,7 @@ async function racingRequest(path,{method='GET',token,body,prefer,timeout=9000}=
    const raw=await res.text();let data=null;if(raw){try{data=JSON.parse(raw)}catch{data={message:raw.slice(0,150)}}}
    if(!res.ok){const e=new Error(data?.msg||data?.message||data?.error_description||('HTTP '+res.status));e.status=res.status;e.code=data?.error_code||data?.code||String(res.status);throw e}return data})(),
   new Promise((_,reject)=>{timer=setTimeout(()=>{const e=new Error('Сервер не ответил за '+Math.round(timeout/1000)+' сек.');e.code='TIMEOUT';reject(e);controller.abort()},timeout)})
- ])}finally{clearTimeout(timer)}
+ ])}catch(e){if(!e.code&&!e.status){const err=new Error('Сеть, DNS, TLS или CORS: '+String(e.message||e));err.code='NETWORK';throw err}throw e}finally{clearTimeout(timer)}
 }
 function racingSession(data,old){if(!data?.access_token||!data?.refresh_token||!(data.user?.id||old?.user?.id))throw Error('Нет сессии');return {...data,user:data.user||old.user,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)}}
 function readRacingSession(){try{const s=JSON.parse(localStorage.getItem(RACING_AUTH)||'null');return s?.user?.id&&s.access_token&&s.refresh_token?s:null}catch{return null}}
@@ -441,7 +441,7 @@ function racingRealtime(onDrive,onState){
   if(!auth){if(ws)stop();return}
   if(ws&&token!==auth)stop();
   if(!ws){if(now>=nextTry)open(auth,now);return}
-  if(!joined&&now-openedAt>7000){lastError='Realtime: нет ответа';stop(true);return}
+  if(!joined&&now-openedAt>20000){lastError='Realtime: нет ответа';stop(true);return}
   if(heartbeatRef&&now-heartbeatAt>10000){lastError='Realtime: потеря связи';stop(true);return}
   if(!heartbeatRef&&now-heartbeatAt>=20000){heartbeatRef=send('heartbeat',{},'phoenix');heartbeatAt=now;if(!heartbeatRef)stop(true)}
  }
@@ -455,6 +455,52 @@ function racingRealtime(onDrive,onState){
  }
  return {tick,drive,stop,ready:()=>joined,error:()=>lastError};
 }
+function racingNetworkError(e){
+ const code=e?.code;
+ if(code==='TIMEOUT')return 'нет ответа за отведённое время';
+ if(code==='OFFLINE')return 'телефон не в сети';
+ if(code==='NETWORK')return 'сетевая ошибка (DNS/TLS/CORS или блокировка)';
+ return String(code||e?.status||e?.message||'ошибка').slice(0,120);
+}
+function probeRacingRealtime(session,timeout=20000){
+ return new Promise(resolve=>{
+  let ws=null,timer=null,opened=false,finished=false;
+  const topic='realtime:djalka-racing-v83',url=RACING_URL.replace(/^https:/,'wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(RACING_KEY)+'&vsn=1.0.0';
+  const token=session&&session.expires_at>Date.now()/1000?session.access_token:null;
+  function done(message){if(finished)return;finished=true;clearTimeout(timer);if(ws){ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null;try{ws.close()}catch{}}resolve(message)}
+  timer=setTimeout(()=>done(opened?'WebSocket открыт, но канал не ответил':'нет ответа WebSocket за '+Math.round(timeout/1000)+' сек.'),timeout);
+  try{ws=new WebSocket(url)}catch(e){done('WebSocket недоступен');return}
+  ws.onopen=()=>{
+   opened=true;
+   if(!token){done('WebSocket доступен; вход в канал проверяется после авторизации');return}
+   try{ws.send(JSON.stringify({topic,event:'phx_join',payload:{config:{broadcast:{ack:false,self:false},presence:{enabled:false,key:''},postgres_changes:[],private:false},access_token:token},ref:'1',join_ref:'1'}))}catch(e){done('WebSocket открыт, но отправка не удалась')}
+  };
+  ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.topic===topic&&m.event==='phx_reply'&&m.ref==='1')done(m.payload?.status==='ok'?'WebSocket и канал доступны':'канал отклонён: '+String(m.payload?.response?.reason||m.payload?.status||'ошибка').slice(0,80))}catch{}};
+  ws.onerror=()=>done(opened?'ошибка канала':'ошибка подключения WebSocket');
+  ws.onclose=e=>done('соединение закрыто: '+(e?.code||'неизвестно'));
+ });
+}
+function installNetworkCheck(){
+ const panel=$('networkPanel'),result=$('networkResults'),again=$('networkAgain');let running=false;
+ async function check(){
+  if(running)return;running=true;again.disabled=true;
+  const session=readRacingSession(),valid=session&&session.expires_at>Date.now()/1000;
+  const lines=['Телефон: '+(navigator.onLine===false?'нет интернета':'сеть обнаружена'),'Auth: проверка…','REST: проверка…','Realtime: проверка…','Сессия: '+(valid?'действующая':session?'требует обновления':'ещё нет')];
+  const paint=()=>{result.textContent=lines.join('\n')};paint();
+  async function probe(i,label,fn){const t=performance.now();try{lines[i]=label+': '+await fn()+' ('+Math.round(performance.now()-t)+' мс)'}catch(e){lines[i]=label+': '+racingNetworkError(e)}paint()}
+  try{
+   await Promise.all([
+    probe(1,'Auth',async()=>{const d=await racingRequest('/auth/v1/settings');const a=d?.external?.anonymous??d?.anonymous_users_enabled;return 'доступен; анонимный вход '+(a===true?'включён':a===false?'выключен':'не подтверждён')}),
+    probe(2,'REST',async()=>{const d=await racingRequest('/rest/v1/racing_map_publication?id=eq.1&select=version');return Array.isArray(d)&&d.length===1?'доступен; версия карты '+d[0].version:'доступен; запись карты не найдена'}),
+    probe(3,'Realtime',()=>probeRacingRealtime(valid?session:null))
+   ]);
+  }finally{running=false;again.disabled=false}
+ }
+ $('networkCheck').onclick=()=>{clearKeys();stopStick();panel.classList.remove('hidden');check()};
+ $('networkClose').onclick=()=>panel.classList.add('hidden');
+ again.onclick=check;
+ $('networkRetry').onclick=()=>{panel.classList.add('hidden');$('onlineStatus').click()};
+}
 async function connectRacing(){
  const label=$('onlineStatus'),foot=$('mapfoot'),observed=new Map();
  let session=readRacingSession(),busy=false,lastSent=null,lastWrite=0,lastRead=0,dbOk=false;
@@ -464,8 +510,8 @@ async function connectRacing(){
  function show(){
   if(!real){status('Демо · без сети','','Демо · без сети');return}
   const errors=[authError,readError,writeError,rt.error()].filter(Boolean).join(' · ');
-  if(!session){status(authError||'Вход…',errors,'Онлайн: вход…');return}
-  if(!rt.ready()&&!dbOk){status(errors||'Подключение…',errors,'Онлайн: подключение…');return}
+  if(!session||session.expires_at<=Date.now()/1000){status(authError||'Вход…',errors,authError?'Онлайн: '+authError:'Онлайн: вход…');return}
+  if(!rt.ready()&&!dbOk){status(errors||'Подключение…',errors,errors?'Онлайн: нет связи':'Онлайн: подключение…');return}
   const now=performance.now();let online=1,moving=Math.abs(garageModal?0:speed)>.5?1:0;
   for(const p of remotePlayers.values()){if(p.active&&(p.source==='rt'?now-p.liveAt<15000:now-p.received<15000)){online++;if(Math.abs(p.speed)>.5&&(p.source!=='rt'||now-p.liveAt<3000))moving++}}
   const mode=rt.ready()?'LIVE':'Резерв',hidden=!layerOn('players');
@@ -487,7 +533,7 @@ async function connectRacing(){
   return true;
  }
  function readInterval(){return fastMode()?(remotePlayers.size?3000:1000):500}
- function errorText(stage,e){return stage+': '+String(e?.code||e?.status||e?.message||'ошибка').slice(0,70)}
+ function errorText(stage,e){const code=e?.code;return stage+': '+(code==='TIMEOUT'?'нет ответа':code==='NETWORK'?'ошибка сети':code==='OFFLINE'?'нет интернета':String(code||e?.status||e?.message||'ошибка').slice(0,70))}
  function invalidAuth(e){if(e?.status===401||e?.code==='PGRST301'){if(session)session.expires_at=0;lastSent=null;rt.stop();return true}return false}
  async function sync(){
   if(busy||document.hidden||!real)return;
@@ -499,7 +545,7 @@ async function connectRacing(){
   try{
    if(authDue){
     try{const before=session?.user?.id;await auth();authFails=0;authRetry=0;authError='';if(before!==session.user.id){lastSent=null;lastRead=0;remotePlayers.delete(session.user.id)}}
-    catch(e){authError=errorText('Вход',e);authRetry=Date.now()+backoff(++authFails,3000);console.warn('Racing auth',e);return}
+    catch(e){authError=errorText('Вход',e);authFails++;const wait=e.code==='TIMEOUT'||e.code==='NETWORK'||e.code==='OFFLINE'||e.status===429?Math.min(120000,30000*Math.pow(2,Math.min(authFails-1,2))):Math.min(120000,15000*Math.pow(2,Math.min(authFails-1,3)));authRetry=Date.now()+wait;console.warn('Racing auth',e);return}
    }
    if(!real||document.hidden)return;
    const id=session.user.id,p=racingPayload(id),token=session.access_token;
@@ -540,7 +586,7 @@ async function connectRacing(){
 function installMapPublication(){
  const versionKey='djalka-racing-map-publication-v1';
  const path='/rest/v1/racing_map_publication?id=eq.1';
- let seen=-1, busy=false, owner=null, adminBusy=false, backend=false;
+ let seen=-1, busy=false, owner=null, adminBusy=false, backend=false, mapError='';
  const panel=$('mapAdminPanel'), status=$('mapAdminStatus'), pub=$('mapPublish'), mapPub=$('mapPublishDirect');
  const message=s=>{status.textContent=s;};
  function controls(){
@@ -553,7 +599,7 @@ function installMapPublication(){
   $('mapAdminRefresh').disabled=adminBusy||busy;
   $('mapAdminLoginBtn').disabled=adminBusy||busy;
   $('mapAdminLogout').disabled=adminBusy;$('mapAdminClose').disabled=adminBusy;
-  $('mapPublicationStatus').textContent=seen>0?'Общая карта · версия '+seen:backend?'Общая карта ещё не опубликована':'Общая карта · ожидание';
+  $('mapPublicationStatus').textContent=seen>0?'Общая карта · версия '+seen+(backend?'':' · нет связи'):backend?'Общая карта ещё не опубликована':mapError?'Общая карта · '+mapError:'Общая карта · ожидание';
  }
  function open(){clearKeys();stopStick();panel.classList.remove('hidden');message(owner?'Администратор карты. Изменения публикуются только по кнопке.':'Войдите с разрешённой учётной записью Supabase.');controls()}
  $('mapAdmin').onclick=$('mapAdminSettings').onclick=open;
@@ -607,14 +653,14 @@ function installMapPublication(){
   if(busy||adminBusy||document.hidden)return;
   busy=true;controls();
   try{
-   const v=await head();backend=true;
+   const v=await head();backend=true;mapError='';
    if(v>0&&v!==seen){
     const rows=await racingRequest(path+'&select=version,snapshot',{timeout:20000});
     if(!Array.isArray(rows)||rows.length!==1||rows[0].version<v)throw Error('Версия карты недоступна');
     apply(rows[0].snapshot,rows[0].version);seen=rows[0].version;
    }else if(v===0){seen=0;if(!marketReady)await loadMarketShops()}
   }catch(e){
-   backend=false;
+   backend=false;mapError=e.code==='TIMEOUT'?'нет ответа':e.code==='NETWORK'||e.code==='OFFLINE'?'ошибка сети':String(e.code||e.status||e.message||'ошибка').slice(0,60);
    if(seen<1&&!marketReady)await loadMarketShops();
    console.warn('Shared map sync',e);
   }finally{busy=false;controls()}
@@ -670,5 +716,5 @@ function installMapPublication(){
  window.addEventListener('online',sync);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 }
-$('settingsToggle').onclick=()=>{let p=$('settingsPanel'),open=p.classList.toggle('hidden')===false;$('settingsToggle').setAttribute('aria-expanded',String(open));clearKeys();stopStick()};for(const id of ['real','garageBtn','layersBtn','viewReset','full'])$(id).addEventListener('click',()=>{$('settingsPanel').classList.add('hidden');$('settingsToggle').setAttribute('aria-expanded','false')});try{makeWorld(REAL_ROADS,true)}catch(e){console.error(e);makeWorld(demoRoads(),false);toast('Карта Джалки не загрузилась; доступна демо-карта')}if(real&&garagePoint){x=garagePoint.x;z=garagePoint.z;eye=null;begin()}else if(real){openGarageMap()}connectRacing();installMapPublication();let last=performance.now(),frameCount=0;function frame(t){let dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;updateFlight(dt);if(started&&!garageModal&&$('layerPanel').classList.contains('hidden')&&!turbo&&flightHeight===0){update(dt);garageArrival()}updateBuildingEntry();animateRemote(dt,t);render(dt);if(frameCount++%3===0){drawMap();if(garageModal==='map')drawGarageMap()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+$('settingsToggle').onclick=()=>{let p=$('settingsPanel'),open=p.classList.toggle('hidden')===false;$('settingsToggle').setAttribute('aria-expanded',String(open));clearKeys();stopStick()};for(const id of ['real','garageBtn','layersBtn','viewReset','full'])$(id).addEventListener('click',()=>{$('settingsPanel').classList.add('hidden');$('settingsToggle').setAttribute('aria-expanded','false')});try{makeWorld(REAL_ROADS,true)}catch(e){console.error(e);makeWorld(demoRoads(),false);toast('Карта Джалки не загрузилась; доступна демо-карта')}if(real&&garagePoint){x=garagePoint.x;z=garagePoint.z;eye=null;begin()}else if(real){openGarageMap()}connectRacing();installMapPublication();installNetworkCheck();let last=performance.now(),frameCount=0;function frame(t){let dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;updateFlight(dt);if(started&&!garageModal&&$('layerPanel').classList.contains('hidden')&&!turbo&&flightHeight===0){update(dt);garageArrival()}updateBuildingEntry();animateRemote(dt,t);render(dt);if(frameCount++%3===0){drawMap();if(garageModal==='map')drawGarageMap()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 </script></body></html>
