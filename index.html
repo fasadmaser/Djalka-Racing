@@ -4,7 +4,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101c25;color:#fff;font-family:system-ui,-apple-system,Arial,sans-serif;overscroll-behavior:none;touch-action:none}button{font:inherit;color:inherit;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}#game{position:fixed;inset:0;background:linear-gradient(#75a9d0 0%,#b7d6e5 48%,#d4dfd9 65%);width:100%;height:100%;display:block}#hud{position:absolute;inset:0;pointer-events:none;padding: max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.panel{background:#0b1826df;border:1px solid #ffffff20;border-radius:16px;box-shadow:0 6px 24px #0003;backdrop-filter:blur(8px)}.brand{padding:10px 12px;max-width:48vw}.eyebrow{font-size:9px;letter-spacing:2px;color:#7ce6bc;font-weight:800}.brand h1{font-size:clamp(15px,3vw,23px);line-height:1.1;margin:4px 0}.sub{font-size:10px;color:#aabfce;line-height:1.3}.mapbox{width:clamp(125px,27vw,210px);padding:6px;pointer-events:auto}.maphead{display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.7px;color:#c4d6e3;padding:3px 4px 5px}#mini{width:100%;aspect-ratio:1.12;display:block;background:#101f2a;border-radius:10px;touch-action:none}.mapbox.big{width:min(78vw,360px)}.mapbox.big #mini{aspect-ratio:1.15}.mapfoot{font-size:9px;color:#a4b7c5;padding:4px 2px 0;text-align:center}.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;max-width:55vw;pointer-events:auto}.tool{border:1px solid #ffffff25;background:#0d1d2bdf;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:650;min-height:36px}.tool:active,.tool.active{background:#287b66}.tool:disabled{opacity:.55}.bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.pad{display:flex;gap:8px;pointer-events:auto;align-items:flex-end}.ctrl{border:1px solid #ffffff60;background:#14283ac9;box-shadow:0 4px 12px #0003,inset 0 1px 0 #ffffff20;border-radius:20px;width:clamp(54px,13vw,83px);height:clamp(58px,15vw,88px);display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:29px;font-weight:700;line-height:1;touch-action:none}.ctrl small{font-size:10px;font-weight:800;letter-spacing:.5px;margin-top:5px}.ctrl.gas{background:#167956d9;border-color:#84e7b5}.ctrl.brake{background:#792e32c9;border-color:#e5a0a0}.ctrl.down{transform:scale(.94);background:#d7f7e9;color:#0c2821}.speed{background:#0c1826e8;border:1px solid #ffffff30;border-radius:18px;text-align:center;padding:8px 15px;min-width:83px;box-shadow:0 4px 16px #0003}.speed b{font-size:clamp(25px,5vw,39px);line-height:1;font-variant-numeric:tabular-nums;display:block}.speed small{font-size:10px;color:#a7bac8}.speed .gear{color:#7ce6bc;font-size:11px;font-weight:800}.street{position:absolute;left:50%;bottom:clamp(110px,22vw,145px);transform:translateX(-50%);background:#0b1826c7;border-radius:20px;padding:6px 13px;font-size:11px;max-width:75vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.notice{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;max-width:min(86vw,410px);width:max-content;padding:16px 19px;pointer-events:auto;transition:opacity .25s}.notice h2{margin:0 0 6px;font-size:20px}.notice p{margin:0 0 12px;font-size:13px;color:#c4d4de;line-height:1.5}.notice button{border:0;background:#83e5bb;color:#0b2920;font-weight:800;border-radius:11px;padding:10px 18px}.hidden{display:none!important}.credits{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:8px;color:#d4e2eb;white-space:nowrap;pointer-events:auto;text-shadow:0 1px 3px #000}.credits a{color:inherit}.error{position:absolute;inset:0;background:#10212c;display:grid;place-items:center;padding:24px;text-align:center}.error div{max-width:400px}.toast{position:absolute;left:50%;top:26%;transform:translateX(-50%);padding:8px 13px;font-size:12px;background:#10202eee;border-radius:12px;max-width:82vw;text-align:center;opacity:0;transition:opacity .2s}.toast.show{opacity:1}@media(orientation:portrait){.mapbox{width:39vw;max-width:190px}.brand{max-width:53vw}.ctrl{width:15vw;height:18vw}.speed{padding:8px 9px}.street{bottom:24vw}.tools{max-width:55vw}.notice{top:48%}}@media(max-height:400px) and (orientation:landscape){.mapbox{width:122px}.brand{padding:7px 10px}.tools{margin-top:5px}.tool{padding:5px 8px;min-height:28px}.ctrl{height:60px;width:64px}.street{bottom:82px}.notice{top:49%}}
 #garageMap,#garageMenu{position:fixed;inset:0;z-index:10;background:#091522ed;display:flex;align-items:center;justify-content:center;padding:8px;touch-action:none} .garageCard{background:#122737;border:1px solid #ffffff30;border-radius:16px;padding:12px;width:min(94vw,850px);max-height:96vh;display:flex;flex-direction:column;gap:8px}.garageCard h2{font-size:18px;margin:0}.garageRow{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.garageCard p{font-size:12px;color:#c5d6e0;margin:0}.garageCard button{background:#243e50;border:1px solid #ffffff35;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700}.garageCard button:disabled{opacity:.45}.garageCard button.confirm{background:#7de3b8;color:#102b23}.garageCard button.chosen{border-color:#7de3b8;color:#7de3b8}#garageCanvas{width:100%;height:min(55vh,440px);display:block;background:#10212e;border-radius:10px;touch-action:none}#garageChoices{display:flex;gap:8px;flex-wrap:wrap}#garageChoices button{flex:1;min-width:100px;padding:14px 8px}#garageChoices span{display:block;font-size:25px;margin-bottom:5px}@media(max-height:400px){.garageCard{padding:8px;gap:5px}#garageCanvas{height:48vh}.garageCard button{padding:6px 9px}.garageCard h2{font-size:15px}}#game{touch-action:none;cursor:grab}#game.orbiting{cursor:grabbing}.orbitHint{font-size:10px;color:#c5d6e0;line-height:1.3;margin:5px 0 0 4px;max-width:49vw;text-shadow:0 1px 3px #000}.orbitHint b{color:#fff} @media(max-height:400px){.orbitHint{font-size:9px;margin-top:3px}}#game{z-index:0}#hud{z-index:1}.notice{pointer-events:none}.notice button{pointer-events:auto}#garageCanvas{flex:1;min-height:100px;height:auto;touch-action:none}#garageMap .garageCard{height:min(94vh,700px)}.garageCard p{flex-shrink:0}.garageRow{flex-shrink:0}#buildingEditor{position:fixed;inset:0;z-index:11;background:#091522f5;display:flex;align-items:center;justify-content:center;padding:8px;touch-action:pan-y}#buildingEditor .garageCard{max-width:560px;overflow:auto;touch-action:pan-y}#buildingEditor label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#c5d6e0}#buildingEditor input,#buildingEditor select{font:inherit;color:white;background:#203949;border:1px solid #ffffff40;border-radius:8px;padding:8px;width:100%;touch-action:manipulation}#buildingPreview{max-height:90px;max-width:100%;object-fit:contain;align-self:center}#buildingEnter{position:absolute;left:50%;top:38%;transform:translateX(-50%);pointer-events:auto;background:#102d28ee;border:1px solid #83e5bb;border-radius:12px;padding:8px 14px;text-align:center;max-width:60vw;color:#fff;text-decoration:none;font-size:12px}#buildingEnter strong{display:block;color:#9cf4c8;font-size:15px}#buildingEnter span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#buildingEditor .garageRow button{touch-action:manipulation}#hud,#hud *,#game,#garageCanvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ctrl,.ctrl *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;touch-action:none}.ctrl small{pointer-events:none}#layerPanel{position:fixed;z-index:15;top:8px;left:8px;max-width:min(340px,94vw);max-height:90vh;overflow:auto;padding:12px;touch-action:pan-y}#layerPanel label{display:flex;align-items:center;gap:8px;padding:5px;font-size:13px;touch-action:manipulation}#layerPanel input{width:20px;height:20px;touch-action:manipulation}#layerPanel button{touch-action:manipulation}#flightStick{position:relative;width:clamp(85px,21vw,120px);height:clamp(85px,21vw,120px);border:2px solid #ffffff80;border-radius:50%;background:#102334aa;touch-action:none;pointer-events:auto;flex-shrink:0}#flightKnob{position:absolute;width:42%;height:42%;left:29%;top:29%;border-radius:50%;background:#81e7c7;pointer-events:none;box-shadow:0 0 12px #63e8dc66}#hud.flying .bottom>.pad{display:none}#hud.flying .bottom{align-items:flex-end}#hud.flying #flightStick{display:block}#hud.flying .street{bottom:clamp(95px,23vw,140px)}#settingsToggle{pointer-events:auto;font-size:23px;background:#10233466;padding:4px 12px}#settingsPanel{position:absolute;top:52px;left:12px;max-width:min(300px,75vw);max-height:65vh;overflow:auto;pointer-events:auto;background:#102334ee;border-radius:12px;padding:8px}#settingsPanel .tools{max-width:none}#settingsPanel .brand{max-width:none}#mapbox{background:transparent;border:0;box-shadow:none;backdrop-filter:none;padding:0}#mini{background:transparent;opacity:.78}#mapbox .maphead,#mapbox .mapfoot{display:none}#rightControls{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(clamp(58px,15vw,88px) + 22px);display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:auto}#rightControls .tool{background:#10233499;min-height:36px;font-size:13px}#rightControls #turbo{font-size:16px}.ctrl,.ctrl.gas,.ctrl.brake{background:#14283a88;border-color:#ffffff60}.speed{background:#10233466;box-shadow:none;padding:3px 8px;min-width:50px;border:0}.speed b{font-size:23px}.speed .gear,.speed #dist{display:none}.speed small{font-size:9px}.street{display:none}#hud.flying .street{display:block;bottom:15px}#hud.flying #cam{display:none}@media(max-height:400px) and (orientation:landscape){#rightControls{bottom:76px}#rightControls .tool{min-height:28px;padding:4px 8px}}@media(orientation:portrait){#rightControls{bottom:calc(18vw + 20px)}} </style></head><body>
 <canvas id="game" aria-label="Трёхмерная игра"></canvas>
-<div id="hud"><div class="top"><div><button id="settingsToggle" class="tool" aria-label="Настройки" aria-expanded="false">☰</button><div id="settingsPanel" class="hidden"><div class="panel brand"><div class="eyebrow">95 REGION · FREE DRIVE · V9.4 BETA</div><h1>Гонки по Джалке</h1><div class="sub" id="status">Карта Джалки · реальные улицы</div></div><div class="tools"><button class="tool" id="real">Демо-карта</button><button class="tool" id="layersBtn">Слои</button><button class="tool" id="viewReset" title="Вернуть обзор прямо" aria-label="Вернуть камеру назад">↺ Вид</button><button class="tool" id="garageBtn">Гараж</button><span class="tool" id="onlineStatus" role="status" aria-live="polite">Подключение…</span><button class="tool" id="full">⛶</button><button class="tool" id="mapAdminSettings">Администратор карты</button><span id="mapPublicationStatus" class="sub" role="status"></span></div></div></div><div class="panel mapbox" id="mapbox"><div class="maphead"><span>КАРТА</span><span>С ↑</span></div><canvas id="mini" width="300" height="270" title="Нажмите для увеличения карты"></canvas><div class="mapfoot" id="mapfoot">▲ Игроки · нажмите: карта</div></div></div>
+<div id="hud"><div class="top"><div><button id="settingsToggle" class="tool" aria-label="Настройки" aria-expanded="false">☰</button><div id="settingsPanel" class="hidden"><div class="panel brand"><div class="eyebrow">95 REGION · FREE DRIVE · V9.5 BETA</div><h1>Гонки по Джалке</h1><div class="sub" id="status">Карта Джалки · реальные улицы</div></div><div class="tools"><button class="tool" id="real">Демо-карта</button><button class="tool" id="layersBtn">Слои</button><button class="tool" id="viewReset" title="Вернуть обзор прямо" aria-label="Вернуть камеру назад">↺ Вид</button><button class="tool" id="garageBtn">Гараж</button><span class="tool" id="onlineStatus" role="status" aria-live="polite">Подключение…</span><button class="tool" id="full">⛶</button><button class="tool" id="mapAdminSettings">Администратор карты</button><span id="mapPublicationStatus" class="sub" role="status"></span></div></div></div><div class="panel mapbox" id="mapbox"><div class="maphead"><span>КАРТА</span><span>С ↑</span></div><canvas id="mini" width="300" height="270" title="Нажмите для увеличения карты"></canvas><div class="mapfoot" id="mapfoot">▲ Игроки · нажмите: карта</div></div></div>
 <a id="buildingEnter" class="hidden" target="_blank" rel="noopener noreferrer"><strong>Войти</strong><span id="buildingEnterName"></span></a><div class="street" id="street">Свободная езда · демо</div><div id="rightControls"><button class="tool" id="cam">📷 1</button><button class="tool hidden" id="flyUp">↑ Выше</button><button class="tool hidden" id="flyDown">↓ Ниже</button><button class="tool" id="turbo">🛸 Полёт</button></div><div class="bottom"><div id="flightStick" class="hidden" aria-label="Джойстик полёта"><div id="flightKnob"></div></div><div class="pad"><button class="ctrl" data-key="left" aria-label="Повернуть налево">◀</button><button class="ctrl" data-key="right" aria-label="Повернуть направо">▶</button></div><div class="speed"><div class="gear" id="gear">D</div><b id="speed">0</b><small>КМ/Ч<span id="dist">0.00</span></small></div><div class="pad"><button class="ctrl brake" data-key="brake" aria-label="Тормоз и задний ход">↓</button><button class="ctrl gas" data-key="gas" aria-label="Газ">↑</button></div></div>
 <div class="panel notice" id="intro"><h2>Свободная поездка</h2><p>Держите «ГАЗ» и поворачивайте стрелками. Тормоз при остановке включает задний ход.<br>Проведите пальцем по экрану, чтобы осмотреться на 360°.<br>Вы уже на настоящих улицах Джалки. Дома условные.</p><button id="start">Поехали!</button></div><div class="toast" id="toast"></div><div class="credits" id="credit">Демонстрационная местность · 3D</div></div><div id="error" class="error hidden"><div>Для игры нужен WebGL. Откройте файл в Chrome или Safari с включённым аппаратным ускорением.</div></div>
 <div id="garageMap" class="hidden"><div class="garageCard"><div class="garageRow"><h2>Карта Джалки · гараж</h2><div><button id="mapAdmin">Админ</button> <button id="mapPublishDirect" class="confirm hidden">Опубликовать обновление</button> <button id="mapLayersBtn">Слои</button> <button id="closeGarageMap">Закрыть ✕</button></div></div><p>Один палец — перемещение. Два пальца — масштаб. Нажмите на улицу для отметки гаража.</p><canvas id="garageCanvas" width="800" height="450" aria-label="Карта для выбора гаража"></canvas><div class="garageRow"><div class="garageRow"><button id="mapHere">Машина</button><button id="mapOverview">Вся карта</button><button id="buildingMode">Добавить дом</button><button id="moveObjects">Переместить</button><button id="buildingExport">Экспорт</button></div><div class="garageRow"><button id="garageDelete">Удалить</button><button id="garageSave" class="confirm" disabled>Сохранить гараж</button></div></div><p id="garageInfo">Выберите место на дороге.</p></div></div>
@@ -208,6 +208,7 @@ addEventListener('resize',()=>{if(garageModal==='map')drawGarageMap()});
 // V9.1: read-only shops, separate from local editable buildings.
 let marketBuildings=[],marketStatus='Магазины: загрузка…',marketReady=false;
 let layers=getSaved('djalka-racing-layers-v92',{});if(!layers||typeof layers!=='object')layers={};
+if(!getSaved('djalka-racing-player-layer-v95',false)){layers.players=true;saveLocal('djalka-racing-layers-v92',layers);saveLocal('djalka-racing-player-layer-v95',true)}
 function layerOn(k){return layers[k]!==false}
 function isMarket(b){return String(b.id).startsWith('market-')}
 function categoryKey(b){return 'cat:'+String(b.category||'Другое')}
@@ -341,7 +342,23 @@ function remotePins(c,px,pz){
  }
 }
 function racingPayload(id){const home=garagePoint||spawn;return{id,car:selectedCar,x,z,angle,speed:garageModal?0:speed,garage_x:home.x,garage_z:home.z,updated_at:new Date().toISOString()}}
-function racingRows(rows,id,now=Date.now()){let online=0,moving=0;const players=new Map();for(const p of rows){const age=now-Date.parse(p.updated_at),active=Number.isFinite(age)&&age>=-60000&&age<15000;if(active){online++;if(Math.abs(p.speed)>0.5)moving++}if(p.id===id)continue;const a=active?p.x:p.garage_x,b=active?p.z:p.garage_z;if(Number.isFinite(a)&&Number.isFinite(b)&&Number.isFinite(p.angle))players.set(p.id,{x:a,z:b,angle:p.angle,car:p.car,active,speed:active&&Number.isFinite(p.speed)?p.speed:0,stamp:p.updated_at})}return{players,online,moving}}
+function racingRows(rows,id,now=Date.now(),observed=new Map()){
+ let online=0,moving=0;const players=new Map(),present=new Set();
+ const num=v=>v===null||v===undefined||v===''?NaN:Number(v);
+ for(const p of rows){
+  if(!p||typeof p.id!=='string')continue;
+  present.add(p.id);const stamp=Date.parse(p.updated_at),age=now-stamp,old=observed.get(p.id);
+  const changedAt=old&&old.stamp!==p.updated_at&&Number.isFinite(stamp)?now:old?.changedAt??-Infinity;
+  observed.set(p.id,{stamp:p.updated_at,changedAt});
+  const active=Number.isFinite(stamp)&&((age>=-60000&&age<15000)||now-changedAt<15000);
+  if(active){online++;if(Math.abs(num(p.speed))>.5)moving++}
+  if(p.id===id)continue;
+  const a=num(active?p.x:p.garage_x),b=num(active?p.z:p.garage_z),angle=num(p.angle),speed=num(p.speed);
+  if([a,b,angle].every(Number.isFinite)&&Math.abs(a)<=100000&&Math.abs(b)<=100000)players.set(p.id,{x:a,z:b,angle,car:p.car,active,speed:active&&Number.isFinite(speed)?speed:0,stamp:p.updated_at});
+ }
+ for(const key of observed.keys())if(!present.has(key))observed.delete(key);
+ return{players,online,moving}
+}
 function angleDelta(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a))}
 function setRemote(id,p,now,source){
  const old=remotePlayers.get(id);
@@ -354,7 +371,7 @@ function setRemote(id,p,now,source){
  if(source==='rt'){old.instance=p.instance;old.seq=p.seq}
 }
 function applyRemoteRows(players,now=performance.now()){
- for(const [id,p] of remotePlayers)if(!players.has(id)&&now-p.liveAt>=3000)remotePlayers.delete(id);
+ for(const [id,p] of remotePlayers)if(!players.has(id)&&now-p.liveAt>=15000)remotePlayers.delete(id);
  for(const [id,p] of players){const old=remotePlayers.get(id);if(old&&now-old.liveAt<3000)continue;setRemote(id,p,now,'db')}
 }
 function acceptRemote(p,ownId,now=performance.now()){
@@ -364,7 +381,8 @@ function acceptRemote(p,ownId,now=performance.now()){
  setRemote(p.id,{x:p.x,z:p.z,angle:p.angle,speed:p.speed,car:p.car,height:Number.isFinite(p.height)?clamp(p.height,0,2500):0,active:true,stamp:p.updated_at,instance:p.instance,seq:p.seq},now,'rt');return true;
 }
 function animateRemote(dt,now=performance.now()){
- for(const p of remotePlayers.values()){
+ for(const [id,p] of remotePlayers){
+  if(p.active&&now-p.received>=20000){remotePlayers.delete(id);continue}
   const fresh=p.source==='rt'&&now-p.liveAt<3000;
   const k=1-Math.exp(-dt*(fresh?16:9));
   const lead=p.active?Math.max(0,Math.min(fresh?.20:.45,(now-p.received)/1000)):0;
@@ -392,13 +410,13 @@ function racingChanged(p,last){return !last||p.car!==last.car||Math.hypot(p.x-la
 function racingDelay(payload,last,lastAt,now,fast=false){return !last||now-lastAt>=(fast?5000:(racingChanged(payload,last)?500:5000))}
 function racingRealtime(onDrive,onState){
  const topic='realtime:djalka-racing-v83',url=RACING_URL.replace(/^https:/,'wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(RACING_KEY)+'&vsn=1.0.0';
- let ws=null,joined=false,ref=0,joinRef=null,heartbeatRef=null,heartbeatAt=0,openedAt=0,nextTry=0,failures=0,token=null;
+ let ws=null,joined=false,ref=0,joinRef=null,heartbeatRef=null,heartbeatAt=0,openedAt=0,nextTry=0,failures=0,token=null,lastError='';
  const instance=typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  let seq=0,lastSent=null,lastAt=-Infinity;
  function state(v){if(joined!==v){joined=v;onState(v)}}
  function send(event,payload,channel=topic){
   if(!ws||ws.readyState!==1||ws.bufferedAmount>65536)return null;
-  const r=String(++ref);try{ws.send(JSON.stringify({topic:channel,event,payload,ref:r,join_ref:channel===topic?joinRef:null}));return r}catch{return null}
+  const r=String(++ref);if(event==='phx_join')joinRef=r;try{ws.send(JSON.stringify({topic:channel,event,payload,ref:r,join_ref:channel===topic?joinRef:null}));return r}catch{return null}
  }
  function stop(retry=false){
   const old=ws;ws=null;state(false);joinRef=null;heartbeatRef=null;lastSent=null;lastAt=-Infinity;
@@ -407,24 +425,24 @@ function racingRealtime(onDrive,onState){
  }
  function open(auth,now){
   token=auth;openedAt=now;heartbeatAt=now;
-  let sock;try{sock=new WebSocket(url)}catch{stop(true);return}ws=sock;
-  sock.onopen=()=>{if(ws!==sock)return;joinRef=send('phx_join',{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[],private:false},access_token:token});if(!joinRef)stop(true)};
+  let sock;try{sock=new WebSocket(url)}catch{lastError='WebSocket недоступен';stop(true);return}ws=sock;
+  sock.onopen=()=>{if(ws!==sock)return;joinRef=send('phx_join',{config:{broadcast:{ack:false,self:false},presence:{enabled:false,key:''},postgres_changes:[],private:false},access_token:token});if(!joinRef)stop(true)};
   sock.onmessage=e=>{
    if(ws!==sock)return;let m;try{m=JSON.parse(e.data)}catch{return}if(!m||typeof m!=='object')return;
    if(m.event==='phx_reply'&&m.ref===heartbeatRef&&m.topic==='phoenix'){heartbeatRef=null;return}
    if(m.topic!==topic)return;
-   if(m.event==='phx_reply'&&m.ref===joinRef){if(m.payload?.status==='ok'){failures=0;state(true)}else stop(true);return}
-   if(m.event==='phx_error'||m.event==='phx_close'){stop(true);return}
+   if(m.event==='phx_reply'&&m.ref===joinRef){if(m.payload?.status==='ok'){failures=0;lastError='';state(true)}else{lastError='Realtime: '+String(m.payload?.response?.reason||m.payload?.status||'join').slice(0,100);stop(true)}return}
+   if(m.event==='phx_error'||m.event==='phx_close'){lastError='Realtime: '+m.event;stop(true);return}
    if(joined&&m.event==='broadcast'&&m.payload?.event==='drive')onDrive(m.payload.payload);
   };
-  sock.onerror=()=>{if(ws===sock)stop(true)};sock.onclose=()=>{if(ws===sock)stop(true)};
+  sock.onerror=()=>{if(ws===sock){lastError='WebSocket: ошибка сети';stop(true)}};sock.onclose=e=>{if(ws===sock){lastError='WebSocket: '+(e?.code||'закрыт');stop(true)}};
  }
  function tick(auth,now=Date.now()){
   if(!auth){if(ws)stop();return}
   if(ws&&token!==auth)stop();
   if(!ws){if(now>=nextTry)open(auth,now);return}
-  if(!joined&&now-openedAt>7000){stop(true);return}
-  if(heartbeatRef&&now-heartbeatAt>10000){stop(true);return}
+  if(!joined&&now-openedAt>7000){lastError='Realtime: нет ответа';stop(true);return}
+  if(heartbeatRef&&now-heartbeatAt>10000){lastError='Realtime: потеря связи';stop(true);return}
   if(!heartbeatRef&&now-heartbeatAt>=20000){heartbeatRef=send('heartbeat',{},'phoenix');heartbeatAt=now;if(!heartbeatRef)stop(true)}
  }
  function drive(p,now=Date.now()){
@@ -435,19 +453,23 @@ function racingRealtime(onDrive,onState){
   if(!send('broadcast',{type:'broadcast',event:'drive',payload}))return false;
   lastSent=p;lastAt=now;return true;
  }
- return {tick,drive,stop,ready:()=>joined};
+ return {tick,drive,stop,ready:()=>joined,error:()=>lastError};
 }
 async function connectRacing(){
- const label=$('onlineStatus');let session=readRacingSession(),busy=false,retryAt=0,lastSent=null,lastWrite=0,lastRead=0,failures=0,dbOk=false,dbError='';
- function status(message,detail=''){if(label.textContent!==message)label.textContent=message;label.title=detail}
+ const label=$('onlineStatus'),foot=$('mapfoot'),observed=new Map();
+ let session=readRacingSession(),busy=false,lastSent=null,lastWrite=0,lastRead=0,dbOk=false;
+ let authRetry=0,readRetry=0,writeRetry=0,authFails=0,readFails=0,writeFails=0,authError='',readError='',writeError='';
+ const backoff=(n,base=1000)=>Math.min(15000,base*Math.pow(2,Math.min(n-1,4)));
+ function status(message,detail='',mini=message){if(label.textContent!==message)label.textContent=message;label.title=detail;if(foot.textContent!==mini)foot.textContent=mini}
  function show(){
-  if(!real){status('Демо · без сети');return}
-  if(!session){if(!dbError)status('Вход…');return}
-  if(!rt.ready()&&!dbOk){if(dbError)status(dbError);else status('Подключение…');return}
+  if(!real){status('Демо · без сети','','Демо · без сети');return}
+  const errors=[authError,readError,writeError,rt.error()].filter(Boolean).join(' · ');
+  if(!session){status(authError||'Вход…',errors,'Онлайн: вход…');return}
+  if(!rt.ready()&&!dbOk){status(errors||'Подключение…',errors,'Онлайн: подключение…');return}
   const now=performance.now();let online=1,moving=Math.abs(garageModal?0:speed)>.5?1:0;
   for(const p of remotePlayers.values()){if(p.active&&(p.source==='rt'?now-p.liveAt<15000:now-p.received<15000)){online++;if(Math.abs(p.speed)>.5&&(p.source!=='rt'||now-p.liveAt<3000))moving++}}
-  const mode=rt.ready()?'LIVE':'Резерв';
-  status('Онлайн: '+online+' · Едут: '+moving+' · '+mode,(rt.ready()?'Realtime: до 10 Гц':'Резервное подключение через базу')+(dbError?' · '+dbError:''));
+  const mode=rt.ready()?'LIVE':'Резерв',hidden=!layerOn('players');
+  status('Онлайн: '+online+' · Едут: '+moving+' · '+mode+(hidden?' · игроки скрыты':''),(rt.ready()?'Realtime: до 10 Гц':'Резервное подключение через базу')+(errors?' · '+errors:'')+(hidden?' · Нажмите для показа игроков':''),'Онлайн: '+online+' · '+mode+(hidden?' · скрыты':''));
  }
  const rt=racingRealtime(p=>{if(real&&!document.hidden&&session)acceptRemote(p,session.user.id)},()=>{lastRead=0;show()});
  async function auth(){
@@ -461,50 +483,59 @@ async function connectRacing(){
  function fastMode(){
   if(!rt.ready())return false;
   const now=performance.now();
-  // Keep the database fallback fast if a visible peer has no live socket.
   for(const p of remotePlayers.values())if(p.active&&now-p.liveAt>=3000&&now-p.received<15000)return false;
   return true;
  }
+ function readInterval(){return fastMode()?(remotePlayers.size?3000:1000):500}
+ function errorText(stage,e){return stage+': '+String(e?.code||e?.status||e?.message||'ошибка').slice(0,70)}
+ function invalidAuth(e){if(e?.status===401||e?.code==='PGRST301'){if(session)session.expires_at=0;lastSent=null;rt.stop();return true}return false}
  async function sync(){
-  if(busy||document.hidden||!real||Date.now()<retryAt)return;
-  const now=Date.now(),payload=session?racingPayload(session.user.id):null,fast=fastMode(),readEvery=fast?3000:500;
-  const authDue=!session||session.expires_at<=now/1000+60;
-  if(!authDue&&payload&&!racingDelay(payload,lastSent,lastWrite,now,fast)&&now-lastRead<readEvery)return;
-  busy=true;let stage='вход';
+  if(busy||document.hidden||!real)return;
+  const now=Date.now(),authDue=!session||session.expires_at<=now/1000+60;
+  if(authDue&&now<authRetry)return;
+  const payload=session?racingPayload(session.user.id):null;
+  if(!authDue&&payload&&!(now>=writeRetry&&racingDelay(payload,lastSent,lastWrite,now,fastMode()))&&!(now>=readRetry&&now-lastRead>=readInterval()))return;
+  busy=true;
   try{
-   if(authDue){if(!rt.ready())status('Вход…');await auth()}
+   if(authDue){
+    try{const before=session?.user?.id;await auth();authFails=0;authRetry=0;authError='';if(before!==session.user.id){lastSent=null;lastRead=0;remotePlayers.delete(session.user.id)}}
+    catch(e){authError=errorText('Вход',e);authRetry=Date.now()+backoff(++authFails,3000);console.warn('Racing auth',e);return}
+   }
    if(!real||document.hidden)return;
    const id=session.user.id,p=racingPayload(id),token=session.access_token;
-   if(racingDelay(p,lastSent,lastWrite,Date.now(),fastMode())){
-    stage='запись';await racingRequest('/rest/v1/racing_players?on_conflict=id',{method:'POST',token,body:p,prefer:'resolution=merge-duplicates,return=minimal'});lastSent=p;lastWrite=Date.now();
-   }
-   if(!real||document.hidden)return;
-   if(Date.now()-lastRead>=(fastMode()?3000:500)){
-    stage='чтение';const data=await racingRequest('/rest/v1/racing_players?select=id,car,x,z,angle,speed,garage_x,garage_z,updated_at&order=updated_at.desc&limit=200',{token});
-    if(!real||document.hidden)return;
-    if(!Array.isArray(data)||!data.some(p=>p.id===id)){stage='RLS';throw Error('Собственная запись не видна')}
-    const result=racingRows(data,id);applyRemoteRows(result.players);lastRead=Date.now();dbOk=true;
-   }
-   failures=0;dbError='';show();
-  }catch(e){
-   failures++;dbOk=false;const code=String(e?.code||e?.status||'').slice(0,24);
-   dbError='Сбой: '+stage+(code?' '+code:'');if(!rt.ready())status(dbError,String(e?.message||e));console.warn('Racing '+stage,e);
-   if(e?.status===401||e?.code==='PGRST301'){if(session)session.expires_at=0;lastSent=null}
-   retryAt=Date.now()+Math.min(15000,(stage==='вход'?3000:1000)*Math.pow(2,Math.min(failures-1,4)));
-  }finally{busy=false}
+   // Realtime can start before the database round trip finishes.
+   rt.tick(token);
+   const writeDue=Date.now()>=writeRetry&&racingDelay(p,lastSent,lastWrite,Date.now(),fastMode());
+   const readDue=Date.now()>=readRetry&&Date.now()-lastRead>=readInterval();
+   const tasks=[];
+   if(writeDue)tasks.push((async()=>{
+    try{await racingRequest('/rest/v1/racing_players?on_conflict=id',{method:'POST',token,body:p,prefer:'resolution=merge-duplicates,return=minimal'});lastSent=p;lastWrite=Date.now();writeError='';writeFails=0;writeRetry=0}
+    catch(e){writeError=errorText('Запись',e);writeRetry=Date.now()+backoff(++writeFails);invalidAuth(e);console.warn('Racing write',e)}
+   })());
+   if(readDue)tasks.push((async()=>{
+    try{
+     const data=await racingRequest('/rest/v1/racing_players?select=id,car,x,z,angle,speed,garage_x,garage_z,updated_at&order=updated_at.desc&limit=200',{token});
+     if(!real||document.hidden||session?.user?.id!==id)return;
+     if(!Array.isArray(data))throw Error('Неверный ответ базы');
+     // A failed or not-yet-completed own write must not hide other players.
+     applyRemoteRows(racingRows(data,id,Date.now(),observed).players);lastRead=Date.now();dbOk=true;readError='';readFails=0;readRetry=0;
+    }catch(e){dbOk=false;readError=errorText('Чтение',e);readRetry=Date.now()+backoff(++readFails);invalidAuth(e);console.warn('Racing read',e)}
+   })());
+   await Promise.all(tasks);
+  }finally{busy=false;show()}
  }
  function tick(){
-  if(document.hidden||!real){rt.stop();remotePlayers.clear();lastSent=null;lastRead=0;dbOk=false;if(!real)show();return}
+  if(document.hidden||!real){rt.stop();remotePlayers.clear();observed.clear();lastSent=null;lastRead=0;dbOk=false;if(!real)show();return}
   const valid=session&&session.expires_at>Date.now()/1000;
   rt.tick(valid?session.access_token:null);
   if(valid)rt.drive(racingPayload(session.user.id));
   show();
  }
- function wake(){retryAt=0;lastSent=null;lastRead=0;rt.stop();tick();sync()}
+ function wake(){authRetry=readRetry=writeRetry=0;lastSent=null;lastRead=0;rt.stop();tick();sync()}
  setInterval(tick,100);setInterval(sync,200);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)rt.stop();else wake()});
  window.addEventListener('pagehide',()=>rt.stop());window.addEventListener('online',wake);
- label.addEventListener('click',()=>{if(label.title)toast(label.title);wake()});await sync();tick();
+ label.addEventListener('click',()=>{if(!layerOn('players')){layers.players=true;saveLocal('djalka-racing-layers-v92',layers);drawMap();drawGarageMap()}if(label.title)toast(label.title);wake()});await sync();tick();
 }
 function installMapPublication(){
  const versionKey='djalka-racing-map-publication-v1';
