@@ -487,7 +487,7 @@ function playerContact(px,pz,a,id,now=performance.now()){
 function bounceVelocity(vx,vz,nx,nz,otherX=0,otherZ=0,online=false){
  const vn=vx*nx+vz*nz,closing=vn-otherX*nx-otherZ*nz;
  if(closing>=0)return {vx,vz,closing};
- const target=online?vn-closing*.68:-vn*.32;
+ const target=online?Math.max(-closing*.18,vn-closing*.68):-vn*.32;
  return {vx:(vx-vn*nx)*.76+target*nx,vz:(vz-vn*nz)*.76+target*nz,closing};
 }
 function applyBounce(h,now,otherX=0,otherZ=0){
