@@ -235,7 +235,6 @@ function tankShoot(){
  if(target&&eraseHouse(target)){if(!rubbleMesh)rubbleMesh=makeRubble();toast('💥 Домик разрушен!')}else toast('💥 Выстрел! Целься в условный домик');
 }
 $('tankFire').onclick=tankShoot;
-$('tankFire').classList.toggle('hidden',selectedCar!=='tank');
 function restoreDemolished(){const prefix=real?'real:':'demo:';for(const k of demolishedHouses)if(k.startsWith(prefix))demolishedHouses.delete(k);makeWorld(roads,real,true);drawMap();toast('Домики восстановлены')}
 
 const SITE_HALF=12,SITE_N=8,SITE_CELL=3;
@@ -431,6 +430,7 @@ function paintGaragePreviews(){
  }
 }
 const carNames={white:'Белый Solaris',red:'Красная машина',black:'Чёрный седан',bmw_x6:'BMW X6 M',g63:'Mercedes G63',urus:'Lamborghini Urus',cayenne:'Porsche Cayenne',dozer:'Бульдозер',tank:'Танк',excavator:'Экскаватор'};let selectedCar=getSaved('djalka-racing-car-v3','white');if(selectedCar==='excavator'||!Object.prototype.hasOwnProperty.call(carNames,selectedCar))selectedCar='white';
+$('tankFire').classList.toggle('hidden',selectedCar!=='tank');
 function carMesh(){return makeCarMesh(selectedCar)}
 let car=carMesh(),shadowM=new Mesh();shadowM.quad([-1.15,.06,-2.3],[1.15,.06,-2.3],[1.15,.06,2.3],[-1.15,.06,2.3],rgb('#464c4b'));let shadow=shadowM.upload();
 let driveView=0;let x=0,z=0,angle=0,speed=0,dist=0,trail=[],cameraMode=0,eye=null,orbitYaw=0,orbitPitch=.39,orbitPointer=null,started=false,fullmap=false,keys={left:false,right:false,gas:false,brake:false};function reset(){x=spawn.x;z=spawn.z;angle=spawn.a;speed=0;dist=0;trail=[[x,z]];resetView();for(let k in keys)keys[k]=false;document.querySelectorAll('.ctrl').forEach(b=>b.classList.remove('down'))}
