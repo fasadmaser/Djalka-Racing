@@ -467,7 +467,7 @@ function normalizeTune(id,t){if(!TUNE_IDS.includes(id)||!t||typeof t!=='object'|
 function normalizeTuneMap(v){const o={};for(const id of TUNE_IDS){const t=normalizeTune(id,v?.[id]);if(t)o[id]=t}return o}
 function sameTune(a,b){return JSON.stringify(a||null)===JSON.stringify(b||null)}
 const vehicleSources=new Map(),tunedCars=new Map();
-let tuneDraft=null,tuneAngle=.7,tunePitch=.30,tuneZoom=1,tuneSpin=false,tunePointer=null,tunePreviewDirty=true,tuneLast=0,tuneEditing=false;
+let tuneDraft=null,tuneAngle=.7,tunePitch=.30,tuneZoom=1,tuneSpin=false,tunePointer=null,tunePreviewDirty=true,tuneLast=0,tunePaintAt=-Infinity,tuneEditing=false;
 function tuneParts(id,t){
  const base=detailedCars.get(id);if(!base||!t)return base;
  const style={...t,lights:true},key=id+'|'+JSON.stringify(style);
@@ -483,11 +483,11 @@ function openTunePanel(){const enabled=TUNE_IDS.includes(selectedCar);$('tunePan
 function drawTunePreview(t){
  if(garageModal!=='menu'||!TUNE_IDS.includes(selectedCar))return;
  if(tuneSpin){tuneAngle+=(Math.min(100,t-tuneLast)||0)*.00055;tunePreviewDirty=true}tuneLast=t;
- if(!tunePreviewDirty)return;tunePreviewDirty=false;
+ if(!tunePreviewDirty||t-tunePaintAt<33)return;tunePreviewDirty=false;tunePaintAt=t;
  const c=$('tunePreview'),g=c.getContext('2d'),rect=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5);
  const W=Math.max(200,Math.round(rect.width*d)),H=Math.max(140,Math.round(rect.height*d));if(c.width!==W||c.height!==H){c.width=W;c.height=H}
  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#293b4b');bg.addColorStop(1,'#0b1520');g.fillStyle=bg;g.fillRect(0,0,W,H);
- const parts=tuneParts(selectedCar,tuneDraft);if(!parts){g.fillStyle='#d5e3eb';g.font='14px system-ui';g.textAlign='center';g.fillText('Загрузка 3D-модели…',W/2,H/2);return}
+ const parts=tuneParts(selectedCar,tuneDraft);if(!parts){g.fillStyle='#d5e3eb';g.font='14px system-ui';g.textAlign='center';g.fillText(vehicleLoads.has(selectedCar)?'Загрузка 3D-модели…':'Модель не загружена · повторите вход',W/2,H/2);return}
  const e=[Math.sin(tuneAngle)*Math.cos(tunePitch)*8,1+Math.sin(tunePitch)*8,Math.cos(tuneAngle)*Math.cos(tunePitch)*8],v=look(e,[0,1,0]),sc=Math.min(W/6.1,H/3.5)*tuneZoom;
  const project=p=>[W/2+sc*(v[0]*p[0]+v[4]*p[1]+v[8]*p[2]+v[12]),H*.5-sc*(v[1]*p[0]+v[5]*p[1]+v[9]*p[2]+v[13]),v[2]*p[0]+v[6]*p[1]+v[10]*p[2]+v[14]];
  g.fillStyle='#0006';g.beginPath();g.ellipse(W/2,H*.76,sc*2.15,sc*.34,0,0,Math.PI*2);g.fill();
@@ -541,11 +541,11 @@ function loadDetailedCar(id){
  if(!['white','red','black','bmw_x6','g63','urus','cayenne'].includes(id))return;
  if(vehicleLoads.has(id))return;
  const asset=['white','red','black'].includes(id)?'sedan':id;
- vehicleLoads.set(id,fetch('assets/cars/'+asset+'.glb?v=106').then(r=>{if(!r.ok)throw Error('GLB '+r.status);return r.arrayBuffer()}).then(b=>{vehicleSources.set(id,b);detailedCars.set(id,decodeVehicleGLB(b,id));tunePreviewDirty=true}).catch(e=>{console.warn('Car model fallback',id,e);vehicleLoads.delete(id)}));
+ vehicleLoads.set(id,fetch('assets/cars/'+asset+'.glb?v=106').then(r=>{if(!r.ok)throw Error('GLB '+r.status);return r.arrayBuffer()}).then(b=>{vehicleSources.set(id,b);detailedCars.set(id,decodeVehicleGLB(b,id));tunePreviewDirty=true}).catch(e=>{console.warn('Car model fallback',id,e);vehicleLoads.delete(id);tunePreviewDirty=true}));
 }
 function wheelTransform(p,phase,steer){const c=Math.cos(phase),s=Math.sin(phase),rx=new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]);return mul(model(p[0],p[1],p[2],steer),rx)}
 function vehicleParts(fallback,id,mat,phase,brake,lights,steer=0,far=false,tune=null){
- const parts=tuneParts(id,tune);if(!parts||far)return [[fallback,mat]];
+ if(far)return [[fallback,mat]];const parts=tuneParts(id,tune);if(!parts)return [[fallback,mat]];
  const out=[];for(const p of parts){if(p.name==='Headlights'&&!lights||p.name==='BrakeLights'&&!brake)continue;out.push([p.mesh,p.name.startsWith('Wheel_')?mul(mat,wheelTransform(p.pos,phase,p.pos[2]>0?steer:0)):mat])}return out;
 }
 function ownVehicleParts(){const mat=flightPosition();return turbo||flightHeight>0?[[ufo,mat]]:vehicleParts(car,selectedCar,mat,localWheelPhase,keys.brake,ownTuneFor(selectedCar)?.lights??headlightsOn,((keys.left?1:0)-(keys.right?1:0))*.27,false,ownTuneFor(selectedCar))}
@@ -1458,5 +1458,5 @@ function installMapPublication(){
  window.addEventListener('online',sync);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 }
-$('restoreHouses').onclick=()=>{clearKeys();speed=0;restoreDemolished();$('settingsPanel').classList.add('hidden');$('settingsToggle').setAttribute('aria-expanded','false')};$('settingsToggle').onclick=()=>{let p=$('settingsPanel'),open=p.classList.toggle('hidden')===false;$('settingsToggle').setAttribute('aria-expanded',String(open));clearKeys();stopStick()};for(const id of ['real','garageBtn','layersBtn','viewReset','full'])$(id).addEventListener('click',()=>{$('settingsPanel').classList.add('hidden');$('settingsToggle').setAttribute('aria-expanded','false')});try{makeWorld(REAL_ROADS,true)}catch(e){console.error(e);makeWorld(demoRoads(),false);toast('Карта Джалки не загрузилась; доступна демо-карта')}if(real&&garagePoint){x=garagePoint.x;z=garagePoint.z;eye=null;begin()}else if(real){openGarageMap()}connectRacing();installMapPublication();installNetworkCheck();installExcavatorControls();let last=performance.now(),frameCount=0;function frame(t){let dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;updateFlight(dt);if(started&&!garageModal&&$('layerPanel').classList.contains('hidden')&&!turbo&&flightHeight===0){update(dt);garageArrival()}updateExcavatorControls(dt);updateExcavatorHUD();updateBuildingEntry();animateRemote(dt,t);stepVehicleVisuals(dt);render(dt);drawTunePreview(t);if(frameCount++%3===0){drawMap();if(garageModal==='map')drawGarageMap()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+$('restoreHouses').onclick=()=>{clearKeys();speed=0;restoreDemolished();$('settingsPanel').classList.add('hidden');$('settingsToggle').setAttribute('aria-expanded','false')};$('settingsToggle').onclick=()=>{let p=$('settingsPanel'),open=p.classList.toggle('hidden')===false;$('settingsToggle').setAttribute('aria-expanded',String(open));clearKeys();stopStick()};for(const id of ['real','garageBtn','layersBtn','viewReset','full'])$(id).addEventListener('click',()=>{$('settingsPanel').classList.add('hidden');$('settingsToggle').setAttribute('aria-expanded','false')});try{makeWorld(REAL_ROADS,true)}catch(e){console.error(e);makeWorld(demoRoads(),false);toast('Карта Джалки не загрузилась; доступна демо-карта')}if(real&&garagePoint){x=garagePoint.x;z=garagePoint.z;eye=null;begin()}else if(real){openGarageMap()}connectRacing();installMapPublication();installNetworkCheck();installExcavatorControls();let last=performance.now(),frameCount=0;function frame(t){let dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;updateFlight(dt);if(started&&!garageModal&&$('layerPanel').classList.contains('hidden')&&!turbo&&flightHeight===0){update(dt);garageArrival()}updateExcavatorControls(dt);updateExcavatorHUD();updateBuildingEntry();animateRemote(dt,t);stepVehicleVisuals(dt);if(garageModal!=='menu')render(dt);drawTunePreview(t);if(frameCount++%3===0){drawMap();if(garageModal==='map')drawGarageMap()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 </script></body></html>
