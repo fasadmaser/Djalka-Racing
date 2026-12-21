@@ -3,12 +3,13 @@ function generate(id){
  const cfg={
  sedan:{w:.91,l:2.24,rad:.32,ax:1.35,paint:[.93,.95,.97],roof:[[-1.42,.78,.96,.78,.98],[-.70,.77,.96,.65,1.43],[-.42,.78,.96,.67,1.48],[.18,.79,.96,.67,1.47],[.98,.78,.96,.78,.98]],top:[.83,.92,.97,.98,.92,.77]},
  bmw_x6:{w:1.02,l:2.43,rad:.40,ax:1.48,paint:[.15,.34,.58],roof:[[-1.95,.89,1.09,.89,1.11],[-1.04,.89,1.12,.76,1.70],[-.48,.9,1.12,.79,1.77],[.36,.9,1.12,.78,1.76],[1.18,.89,1.10,.89,1.12]],top:[.96,1.10,1.13,1.14,1.09,.95]},
- g63:{w:1.01,l:2.32,rad:.41,ax:1.44,paint:[.29,.33,.36],roof:[[-2.05,.89,1.12,.88,1.86],[-1.87,.91,1.13,.85,1.98],[-.60,.91,1.14,.85,2.01],[.75,.91,1.14,.85,1.99],[1.12,.89,1.13,.88,1.16]],top:[1.05,1.15,1.18,1.18,1.15,1.08]},
+ g63:{w:1.01,l:2.32,rad:.41,ax:1.44,paint:[.075,.085,.10],roof:[[-2.05,.89,1.12,.88,1.86],[-1.87,.91,1.13,.85,1.98],[-.60,.91,1.14,.85,2.01],[.75,.91,1.14,.85,1.99],[1.12,.89,1.13,.88,1.16]],top:[1.05,1.15,1.18,1.18,1.15,1.08]},
  urus:{w:1.05,l:2.48,rad:.39,ax:1.51,paint:[.91,.58,.055],roof:[[-1.93,.92,1.04,.92,1.06],[-1.03,.91,1.08,.75,1.62],[-.43,.92,1.10,.77,1.72],[.30,.92,1.10,.76,1.70],[1.22,.91,1.08,.91,1.10]],top:[.94,1.07,1.10,1.12,1.06,.84]},
  cayenne:{w:1.01,l:2.40,rad:.39,ax:1.46,paint:[.83,.86,.89],roof:[[-1.95,.88,1.07,.88,1.10],[-1.19,.89,1.12,.76,1.70],[-.48,.90,1.12,.78,1.81],[.35,.90,1.12,.77,1.79],[1.22,.88,1.10,.88,1.12]],top:[.91,1.08,1.13,1.14,1.09,.89]}
  }[id];
  const {w,l,rad,ax,roof,top}=cfg,parts={Body:{},Wheel:{},Headlights:{},BrakeLights:{}};
  const mats=[["Paint",cfg.paint,.7,.27],["Glass",[.12,.23,.32],.25,.17],["Rubber",[.045,.05,.06],0,.91],["Alloy",[.63,.69,.74],.85,.29],["Trim",[.075,.085,.095],.25,.55],["Tail",[.56,.025,.045],.1,.32],["Lens",[.74,.82,.87],.2,.22],["Headlight",[.92,.98,1],0,.18],["Brake",[1,.045,.025],0,.25]];
+ if(id==="g63"){mats[0][2]=.88;mats[0][3]=.16;mats[1][1]=[.065,.105,.15];mats[1][3]=.10;}
  let part="Body";const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
  function tri(a,b,c,mat,k=1){let u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-a[i]),q=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],d=Math.hypot(...q);if(d<1e-8)return;q=q.map(v=>v/d);let p=parts[part][mat]??=([]);for(const x of [a,b,c])p.push(...x,...q,Math.min(1,k))}
  const Q=(a,b,c,d,m,k)=>{tri(a,b,c,m,k);tri(a,c,d,m,k)};
@@ -35,6 +36,7 @@ function generate(id){
  for(const side of [-1,1]){
   const h=top[3]-.18;for(const z of [-.65,.42])box(side*(w+.006),h,z,.035,.038,.17,3);
   box(side*(w+.065),top[3]+.025,.78,.23,.12,.24,0);box(side*(w+.066),top[3]+.025,.65,.19,.085,.018,1);
+  if(id==="g63")continue;
   // Sculpted light strips following the front and rear corners.
   const a=[side*w*.91,top[5]-.04,l-.09],b=[side*w*.42,top[5]-.065,l+.012],c=[side*w*.43,top[5]-.18,l+.016],d=[side*w*.86,top[5]-.17,l-.08];Q(a,b,c,d,6,.94);
   const e=[side*w*.88,top[0]-.02,-l+.03],f=[side*w*.35,top[0]-.055,-l-.016],g=[side*w*.35,top[0]-.18,-l-.016],h2=[side*w*.86,top[0]-.16,-l+.03];Q(e,f,g,h2,5,.9);
@@ -42,11 +44,26 @@ function generate(id){
   part="BrakeLights";Q(...[e,f,g,h2].map(p=>[p[0],p[1],p[2]-.012]),8,1);part="Body";
  }
  const grillY=top[5]-.24,grillW=id==="bmw_x6"?w*.56:id==="g63"?w*1.20:w*1.13;
- if(id==="bmw_x6"){for(const side of [-1,1]){box(side*w*.28,grillY,l+.015,grillW,.26,.025,4);for(let i=0;i<5;i++)box(side*w*.28+(i-2)*.07,grillY,l+.032,.018,.22,.02,3)}}
+ if(id==="g63"){box(0,.84,l+.045,1.05,.40,.065,4);for(let i=0;i<13;i++)box((i-6)*.075,.84,l+.09,.018,.34,.025,3);box(0,.42,l+.035,1.82,.28,.19,4);for(const side of [-1,1]){box(side*.64,.43,l+.14,.45,.16,.025,4);for(let i=0;i<4;i++)box(side*.64,.38+i*.035,l+.16,.39,.009,.015,3)}}else if(id==="bmw_x6"){for(const side of [-1,1]){box(side*w*.28,grillY,l+.015,grillW,.26,.025,4);for(let i=0;i<5;i++)box(side*w*.28+(i-2)*.07,grillY,l+.032,.018,.22,.02,3)}}
  else{box(0,grillY,l+.015,grillW,.23,.028,4);for(let i=0;i<3;i++)box(0,grillY+(i-1)*.067,l+.035,grillW*.91,.014,.016,3)}
  box(0,.30,l-.025,w*1.52,.12,.08,4);box(0,.32,-l+.02,w*1.52,.14,.08,4);box(0,.53,-l-.04,.47,.12,.022,6);
+ if(id==="g63"){
+ function discZ(x,y,z,r,m,inner=0){for(let i=0;i<48;i++){const a=i*Math.PI/24,b=(i+1)*Math.PI/24,p=(r,t)=>[x+r*Math.cos(t),y+r*Math.sin(t),z];if(inner)Q(p(r,a),p(r,b),p(inner,b),p(inner,a),m,1);else tri([x,y,z],p(r,a),p(r,b),m,1)}}
+ for(const side of [-1,1]){
+ const x=side*.70;discZ(x,.99,l+.04,.185,4);discZ(x,.99,l+.055,.16,6);discZ(x,.99,l+.065,.11,4);discZ(x,.99,l+.075,.065,6);discZ(x,.99,l+.08,.15,3,.132);
+ part="Headlights";discZ(x,.99,l+.085,.145,7,.126);discZ(x,.99,l+.087,.052,7);part="Body";
+ box(side*.73,.76,-l-.045,.23,.13,.06,5);part="BrakeLights";box(side*.73,.76,-l-.082,.19,.085,.012,8);part="Body";
+ box(side*1.04,.38,0,.19,.085,2.0,4);box(side*1.10,.425,0,.08,.025,1.85,3);
+ for(const z of [-ax,ax])for(let i=0;i<24;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24,p=(r,t)=>[side*1.035,rad+r*Math.sin(t),z+r*Math.cos(t)];Q(p(rad+.065,a),p(rad+.065,b),p(rad+.15,b),p(rad+.15,a),0,.95)}
+ for(const z of [-1.6,-.53,.61]){box(side*.934,1.12,z,.035,.28,.025,4);box(side*.96,1.02,z,.045,.045,.10,4)}
+ box(side*.93,1.17,.98,.17,.06,.12,6);box(side*.76,2.005,-.55,.09,.055,2.3,4);
+ }
+ discZ(0,.84,l+.12,.14,3,.12);for(let i=0;i<3;i++){let a=Math.PI/2+i*2*Math.PI/3;tri([-.018*Math.sin(a),.84+.018*Math.cos(a),l+.125],[.018*Math.sin(a),.84-.018*Math.cos(a),l+.125],[.12*Math.cos(a),.84+.12*Math.sin(a),l+.125],3)}
+ discZ(0,1.12,-l-.12,.39,2);discZ(0,1.12,-l-.22,.34,0);discZ(0,1.12,-l-.23,.10,3);
+ box(0,.54,l+.14,.48,.12,.025,6);box(0,.54,-l-.08,.48,.12,.025,6);
+ }
  // Wheel is shared by four nodes; shaped tyre, brake hub and 10 spokes on both faces.
- part="Wheel";const N=24,half=.125,rr=rad*.68;
+ part="Wheel";const N=id==="g63"?48:24,half=.125,rr=rad*.68;
  const tire=[[-half*.8,rad*.82],[-half,rad*.92],[-half*.78,rad],[half*.78,rad],[half,rad*.92],[half*.8,rad*.82]];
  const pt=(x,r,i)=>[x,r*Math.cos(i*2*Math.PI/N),r*Math.sin(i*2*Math.PI/N)];
  for(let i=0;i<N;i++){for(let j=1;j<tire.length;j++)Q(pt(...tire[j-1],i),pt(...tire[j],i),pt(...tire[j],i+1),pt(...tire[j-1],i+1),2,.80+(i%2)*.1);
