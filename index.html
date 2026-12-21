@@ -296,17 +296,106 @@ function demolitionCollision(nx,nz,heading,forward){
  if(count){if(!rubbleMesh)rubbleMesh=makeRubble();toast('Домик разрушен! · '+[...demolishedHouses].filter(k=>k.startsWith(real?'real:':'demo:')).length)}
  return candidates.some(h=>!h.destroyed&&(body(h)||blade(h)));
 }
-let tankLastShot=0;
+
+let tankLastShot=0,tankSerial=0,tankDeadUntil=0,tankSafeUntil=0,tankMeshes=null,tankMap=null;
+const tankShots=new Map(),tankKnown=new Map(),tankEffects=[],tankWrecks=[],tankPeerDead=new Map();
+const TANK_GAME_SPEED=42,TANK_GAME_RANGE=100;
+function tankSegment(ax,az,bx,bz,B){
+ const c=Math.cos(B.a||0),s=Math.sin(B.a||0),dx=ax-B.x,dz=az-B.z;
+ const u=dx*c-dz*s,v=dx*s+dz*c,du=(bx-ax)*c-(bz-az)*s,dv=(bx-ax)*s+(bz-az)*c;
+ let lo=0,hi=1;
+ for(const [p,d,w] of [[u,du,B.w],[v,dv,B.l]]){if(Math.abs(d)<1e-8){if(Math.abs(p)>w)return null;continue}let a=(-w-p)/d,b=(w-p)/d;if(a>b)[a,b]=[b,a];lo=Math.max(lo,a);hi=Math.min(hi,b);if(lo>hi)return null}
+ return lo;
+}
+function tankSound(px,pz,blast){
+ try{const c=engineAudio?.ctx;if(!c||c.state!=='running'||engineMuted||document.hidden)return;
+ const t=c.currentTime,d=blast?.48:.24,n=Math.floor(c.sampleRate*d),buf=c.createBuffer(1,n,c.sampleRate),a=buf.getChannelData(0);
+ for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+ const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=blast?480:950;g.gain.value=.45*(engineVol/100)*Math.max(0,1-Math.hypot(px-x,pz-z)/180);src.connect(f);f.connect(g);g.connect(c.destination);src.start(t);
+ }catch{}
+}
+function tankEffect(px,pz,blast=true){if(tankEffects.length>=40)tankEffects.shift();tankEffects.push({x:px,z:pz,blast,age:0});tankSound(px,pz,blast)}
+function tankWreck(px,pz,a){if(tankWrecks.length>=30)tankWrecks.shift();tankWrecks.push({x:px,z:pz,a,until:performance.now()+3500})}
+function tankSend(m){return real&&raceMe&&raceNet?.ready()&&raceNet.tank({...m,from:raceMe})}
+function tankAddShot(q){
+ if(tankKnown.has(q.id)||tankShots.size>=64)return false;
+ const p={...q,px:q.x,pz:q.z,d:0,dx:Math.sin(q.a),dz:Math.cos(q.a),at:performance.now()};
+ tankKnown.set(q.id,p);tankShots.set(q.id,p);tankEffect(q.x,q.z,false);return true
+}
 function tankShoot(){
- if(selectedCar!=='tank'||excavatorActive||turbo||flightHeight>0||garageModal)return;
- if(Date.now()-tankLastShot<850)return;tankLastShot=Date.now();
- let target=null,best=95;
- for(const h of near(houseGrid,x,z,5)){
-  if(h.destroyed||!h.procedural)continue;
-  const dx=h.x-x,dz=h.z-z,forward=dx*Math.sin(angle)+dz*Math.cos(angle),side=Math.abs(dx*Math.cos(angle)-dz*Math.sin(angle));
-  if(forward>3&&forward<best&&side<h.r+2){best=forward;target=h}
+ if(selectedCar!=='tank'||excavatorActive||turbo||flightHeight>0||garageModal||tankDeadUntil||policeHold)return;
+ if(Date.now()-tankLastShot<850)return;tankLastShot=Date.now();unlockEngine();
+ const q={id:(raceMe||'local')+':'+Date.now()+':'+(++tankSerial),from:raceMe||'local',x:x+Math.sin(angle)*4.2,z:z+Math.cos(angle)*4.2,a:angle,own:true};
+ if(tankAddShot(q))tankSend({type:'shot',id:q.id,x:q.x,z:q.z,a:q.a});
+}
+function tankDestroy(q){
+ const now=performance.now();if(tankDeadUntil||now<tankSafeUntil||garageModal||turbo||flightHeight>0)return false;
+ tankDeadUntil=now+3500;speed=0;clearKeys();stopStick();crashTime=crashRisk=crashRoll=crashLift=0;smoothSteer=driveSlip=driftBoost=driftHold=0;cameraMode=0;
+ policeHold=null;policeUntil=0;policeEndChase();
+ if(raceState){raceSend({type:raceState.host===raceMe?'cancel':'leave',id:raceState.id});raceState=null}
+ tankShots.delete(q.id);if(!q.done)tankEffect(x,z);q.done=true;tankWreck(x,z,angle);
+ tankSend({type:'wreck',id:q.id,x,z,a:angle});toast('💥 Машина уничтожена! Возрождение через 3 секунды');return true;
+}
+function tankRespawn(now){
+ if(!tankDeadUntil||now<tankDeadUntil)return;
+ if(excavatorActive){construction.x=x;construction.z=z;construction.angle=angle;excavatorActive=false;parkedCar=null;excavatorHeld.clear()}
+ tankDeadUntil=0;tankSafeUntil=now+5000;closeGarage();reset();if(real&&garagePoint){x=garagePoint.x;z=garagePoint.z;const road=nearest(x,z).s;if(road)angle=Math.atan2(road.dx,road.dz);trail=[[x,z]]}
+ garageLatch=true;policeGrace=Date.now()+5000;flightUI();begin();toast('Машина восстановлена · можно ехать');
+}
+function tankReceive(m){
+ if(!real||document.hidden||!raceIdOk(m?.from)||m.from===raceMe||typeof m.id!=='string'||m.id.length>110||![m.x,m.z].every(Number.isFinite)||Math.abs(m.x)>100000||Math.abs(m.z)>100000)return;
+ const peer=remotePlayers.get(m.from),now=performance.now();
+ if(m.type==='shot'){
+  if(!m.id.startsWith(m.from+':')||!Number.isFinite(m.a)||Math.abs(m.a)>100000||!peer?.active||peer.car!=='tank'||now-peer.received>4000||Math.hypot(m.x-peer.x,m.z-peer.z)>30)return;
+  tankAddShot({id:m.id,from:m.from,x:m.x,z:m.z,a:m.a,own:false});return
  }
- if(target&&eraseHouse(target)){if(!rubbleMesh)rubbleMesh=makeRubble();toast('💥 Домик разрушен!')}else toast('💥 Выстрел! Целься в условный домик');
+ const q=tankKnown.get(m.id);if(!q||now-q.at>8000)return;
+ const dx=m.x-q.x,dz=m.z-q.z,along=dx*q.dx+dz*q.dz,side=Math.abs(dx*q.dz-dz*q.dx);
+ if(along< -6||along>TANK_GAME_RANGE+8||side>8)return;
+ if(m.type==='hit'&&m.from===q.from&&!q.done){
+  tankShots.delete(q.id);q.done=true;tankEffect(m.x,m.z);
+  if(m.target===raceMe&&Math.hypot(x-m.x,z-m.z)<8)tankDestroy(q);
+ }else if(m.type==='wreck'&&m.from!==q.from&&peer?.active&&Math.hypot(peer.x-m.x,peer.z-m.z)<25&&Number.isFinite(m.a)&&!q.wrecked){
+  q.wrecked=true;tankShots.delete(q.id);if(!q.done)tankEffect(m.x,m.z);q.done=true;tankPeerDead.set(m.from,now+3500);tankWreck(m.x,m.z,m.a);
+ }
+}
+function tankStep(dt,now){
+ if(tankMap!==real){tankMap=real;tankShots.clear();tankKnown.clear();tankEffects.length=tankWrecks.length=0;tankPeerDead.clear();tankDeadUntil=0}
+ tankRespawn(now);
+ for(const [id,p] of tankKnown)if(now-p.at>8000)tankKnown.delete(id);
+ for(const [id,t] of tankPeerDead)if(t<=now)tankPeerDead.delete(id);
+ for(let i=tankWrecks.length-1;i>=0;i--)if(tankWrecks[i].until<=now)tankWrecks.splice(i,1);
+ for(let i=tankEffects.length-1;i>=0;i--){const f=tankEffects[i];f.age+=dt;if(f.age>(f.blast?1.8:.65))tankEffects.splice(i,1)}
+ for(const [id,q] of tankShots){
+  const step=Math.min(TANK_GAME_SPEED*dt,TANK_GAME_RANGE-q.d),nx=q.px+q.dx*step,nz=q.pz+q.dz*step;
+  let best=null;const test=(B,kind,obj)=>{const t=tankSegment(q.px,q.pz,nx,nz,B);if(t!==null&&(!best||t<best.t))best={t,kind,obj}};
+  for(const h of near(houseGrid,nx,nz)){if(h.destroyed)continue;test({x:h.x,z:h.z,a:h.hitA||0,w:h.hitW||h.r,l:h.hitL||h.r},'house',h)}
+  if(q.own){
+   for(const p of patrols)if(!(p.tankDeadUntil>now))test(vehicleBox(p.x,p.z,p.a,'white',.2),'patrol',p);
+   if(real&&raceNet?.ready())for(const [peer,p] of remotePlayers)if(p.active&&now-p.received<2500&&!tankPeerDead.has(peer)&&Math.max(p.height||0,p.th||0)<1)test(vehicleBox(p.x,p.z,p.angle,p.car,.25),'peer',peer);
+  }else if(!tankDeadUntil&&now>=tankSafeUntil&&!garageModal&&!turbo&&flightHeight===0)test(vehicleBox(x,z,angle,excavatorActive?'excavator':selectedCar,.25),'own',null);
+  if(best){const px=q.px+(nx-q.px)*best.t,pz=q.pz+(nz-q.pz)*best.t;tankShots.delete(id);
+   if(best.kind==='own'){tankDestroy(q);continue}
+   if(!q.own)continue;
+   q.done=true;tankEffect(px,pz);
+   if(best.kind==='house'&&eraseHouse(best.obj)){if(!rubbleMesh)rubbleMesh=makeRubble();toast('💥 Домик разрушен!')}
+   if(best.kind==='patrol'){const p=best.obj;p.tankDeadUntil=now+3500;p.chase=false;p.returning=true;tankWreck(p.x,p.z,p.a)}
+   tankSend({type:'hit',id,x:px,z:pz,target:best.kind==='peer'?best.obj:null});continue
+  }
+  q.px=nx;q.pz=nz;q.d+=step;if(q.d>=TANK_GAME_RANGE-.001){tankShots.delete(id);if(q.own){q.done=true;tankEffect(nx,nz);tankSend({type:'hit',id,x:nx,z:nz})}}
+ }
+}
+function tankParts(e){
+ if(!tankShots.size&&!tankEffects.length&&!tankWrecks.length)return [];
+ if(!tankMeshes){
+  const make=(w,h,d,col)=>{const m=new Mesh();m.box(0,-h/2,0,w,h,d,rgb(col));return m.upload()};
+  const wreck=new Mesh();wreck.box(0,.15,0,1.9,.45,4,rgb('#292725'),.12);wreck.box(.25,.55,-.2,1.4,.45,1.6,rgb('#44413c'),-.3);for(let i=0;i<4;i++)wreck.box(i%2?1.1:-1.1,.05,i<2?-1.4:1.4,.5,.5,.65,rgb('#151515'),i*.4);
+  tankMeshes=[make(.23,.23,.85,'#ffe184'),make(.13,.13,1.8,'#ff912a'),make(.55,.55,.55,'#ffad27'),make(.6,.6,.6,'#565451'),wreck.upload()];
+ }
+ const out=[],add=(m,px,y,pz,a=0,k=1)=>{if(Math.hypot(px-e[0],pz-e[2])>350)return;const mat=model(px,y,pz,a);for(let i=0;i<12;i++)mat[i]*=k;out.push([tankMeshes[m],mat])};
+ for(const q of tankShots.values()){add(0,q.px,2.1,q.pz,q.a);add(1,q.px-q.dx*1.1,2.1,q.pz-q.dz*1.1,q.a)}
+ for(const f of tankEffects){const n=f.blast?9:4;for(let i=0;i<n;i++){const a=i*2.39996,r=f.age*(f.blast?4:1.8)*(1+i%3*.25);add(f.age<.35?2:3,f.x+Math.sin(a)*r,1.9+f.age*(1+i%3),f.z+Math.cos(a)*r,a,Math.max(.15,(f.blast?1.7:1)*(1-f.age*.4)))}}
+ for(const w of tankWrecks)add(4,w.x,0,w.z,w.a);return out
 }
 $('tankFire').onclick=tankShoot;
 function restoreDemolished(){const prefix=real?'real:':'demo:';for(const k of demolishedHouses)if(k.startsWith(prefix))demolishedHouses.delete(k);makeWorld(roads,real,true);drawMap();toast('Домики восстановлены')}
@@ -406,7 +495,7 @@ function ensureExcavatorMeshes(){
  if(k!==excavatorUpperKey||!excavatorUpper){const next=buildExcavatorUpper(st).upload();disposeMesh(excavatorUpper);excavatorUpper=next;excavatorUpperKey=k}
 }
 function excavatorParts(){
- if(!construction)return [];
+ if(!construction||excavatorActive&&tankDeadUntil)return [];
  ensureExcavatorMeshes();const st=construction,px=excavatorActive?x:st.x,pz=excavatorActive?z:st.z,a=excavatorActive?angle:st.angle,y=excavatorGround(px,pz);
  const parts=[[excavatorBase,model(px,y,pz,a)],[excavatorUpper,model(px,y,pz,a+st.swing)]];
  if(excavatorActive&&parkedCar)parts.push([car,model(parkedCar.x,0,parkedCar.z,parkedCar.angle)]);
@@ -599,8 +688,8 @@ function vehicleParts(fallback,id,mat,phase,brake,lights,steer=0,far=false,tune=
  if(far)return [[fallback,mat]];const parts=tuneParts(id,tune);if(!parts)return [[fallback,mat]];
  const out=[];for(const p of parts){if(p.name==='Headlights'&&!lights||p.name==='BrakeLights'&&!brake)continue;out.push([p.mesh,p.name.startsWith('Wheel_')?mul(mat,wheelTransform(p.pos,phase,p.pos[2]>0?steer:0)):mat])}return out;
 }
-function ownVehicleParts(){const mat=turbo||flightHeight>0?flightPosition():suspensionMatrix();return turbo||flightHeight>0?[[ufo,mat]]:vehicleParts(car,selectedCar,mat,localWheelPhase,keys.brake,ownTuneFor(selectedCar)?.lights??headlightsOn,-smoothSteer*.27,false,ownTuneFor(selectedCar))}
-function peerVehicleParts(p,far=false){const mat=model(p.x,p.height||0,p.z,p.angle);return p.height>1?[[ufo,mat]]:vehicleParts(remoteCarMesh(p.car),p.car,mat,p.wheelPhase||0,p.braking,p.tune?.lights??true,0,far,p.tune)}
+function ownVehicleParts(){if(tankDeadUntil)return [];const mat=turbo||flightHeight>0?flightPosition():suspensionMatrix();return turbo||flightHeight>0?[[ufo,mat]]:vehicleParts(car,selectedCar,mat,localWheelPhase,keys.brake,ownTuneFor(selectedCar)?.lights??headlightsOn,-smoothSteer*.27,false,ownTuneFor(selectedCar))}
+function peerVehicleParts(p,far=false){if(p.tankHidden)return [];const mat=model(p.x,p.height||0,p.z,p.angle);return p.height>1?[[ufo,mat]]:vehicleParts(remoteCarMesh(p.car),p.car,mat,p.wheelPhase||0,p.braking,p.tune?.lights??true,0,far,p.tune)}
 function stepVehicleVisuals(dt){const radius=selectedCar==='white'||selectedCar==='red'||selectedCar==='black'?.32:.40;localWheelPhase=(localWheelPhase+speed*dt/radius)%(Math.PI*2);for(const p of remotePlayers.values()){p.wheelPhase=((p.wheelPhase||0)+(p.speed||0)*dt/.38)%(Math.PI*2);if(Math.abs(p.speed||0)<Math.abs(p.visualSpeed||0)-.15)p.brakeUntil=performance.now()+350;p.visualSpeed=p.speed;p.braking=performance.now()<(p.brakeUntil||0)}}
 function carMesh(){return makeCarMesh(selectedCar)}
 $('headlightsToggle').textContent='Фары: '+(headlightsOn?'вкл.':'выкл.');$('headlightsToggle').onclick=()=>{headlightsOn=!(ownTuneFor(selectedCar)?.lights??headlightsOn);saveLocal('djalka-racing-headlights',headlightsOn);if(TUNE_IDS.includes(selectedCar))saveTune(selectedCar,{...(ownTuneFor(selectedCar)||defaultTune(selectedCar)),lights:headlightsOn});$('headlightsToggle').textContent='Фары: '+(headlightsOn?'вкл.':'выкл.')};let car=carMesh(),shadowM=new Mesh();for(let i=0;i<32;i++){const a=i*Math.PI/16,b=(i+1)*Math.PI/16;shadowM.tri([0,.065,0],[1.18*Math.cos(a),.065,2.40*Math.sin(a)],[1.18*Math.cos(b),.065,2.40*Math.sin(b)],rgb('#333c3d'))}let shadow=shadowM.upload();
@@ -644,10 +733,10 @@ function staticContact(px,pz,a,id){
 function playerContact(px,pz,a,id,now=performance.now()){
  if(!real)return null;const A=vehicleBox(px,pz,a,id);let best=null;
  for(const [peer,p] of remotePlayers){
-  if(!p.active||now-p.received>3000||Math.max(p.height||0,p.th||0)>1||Math.hypot(px-p.x,pz-p.z)>12)continue;
+  if(!p.active||tankPeerDead.has(peer)||now-p.received>3000||Math.max(p.height||0,p.th||0)>1||Math.hypot(px-p.x,pz-p.z)>12)continue;
   const h=boxContact(A,vehicleBox(p.x,p.z,p.angle,p.car));
   if(h&&(!best||h.depth>best.depth))best={...h,peer,p};
- }for(const patrol of patrols){if(Math.hypot(px-patrol.x,pz-patrol.z)>12)continue;const h=boxContact(A,vehicleBox(patrol.x,patrol.z,patrol.a,'white'));if(h&&(!best||h.depth>best.depth))best={...h,patrol,p:{angle:patrol.a,speed:patrol.chase?PATROL_MAX:12}}}return best;
+ }for(const patrol of patrols){if(patrol.tankDeadUntil>now)continue;if(Math.hypot(px-patrol.x,pz-patrol.z)>12)continue;const h=boxContact(A,vehicleBox(patrol.x,patrol.z,patrol.a,'white'));if(h&&(!best||h.depth>best.depth))best={...h,patrol,p:{angle:patrol.a,speed:patrol.chase?PATROL_MAX:12}}}return best;
 }
 function bounceVelocity(vx,vz,nx,nz,otherX=0,otherZ=0,online=false){
  const vn=vx*nx+vz*nz,closing=vn-otherX*nx-otherZ*nz;
@@ -830,7 +919,7 @@ function policeStep(dt){
  else if(policeHold){policeHold=null;policeGrace=now+4000;policeEndChase()}
  const grounded=started&&!turbo&&flightHeight===0&&!garageModal;
  for(const p of patrols){
-  if(performance.now()<(p.bumpUntil||0))continue;
+  if(performance.now()<Math.max(p.bumpUntil||0,p.tankDeadUntil||0))continue;
   if(p.chase){
    if(policeHold)continue;
    if(grounded&&Math.abs(speed)<2&&Math.hypot(p.x-x,p.z-z)<=4){policeUntil=now+30000;policeHold={x,z,a:angle};policeEscapeMs=0;policeEscapeAt=null;speed=0;clearKeys();break}
@@ -857,7 +946,7 @@ function policeStep(dt){
  if(engineAudio?.ctx&&now-policeAudioAt>=100){policeAudioAt=now;try{let c=engineAudio.ctx;if(!policeAudio||policeAudio.ctx!==c){let o=c.createOscillator(),g=c.createGain();o.type='triangle';g.gain.value=0;o.connect(g);g.connect(c.destination);o.start();policeAudio={ctx:c,o,g}}let d=Math.min(...patrols.filter(p=>p.chase).map(p=>Math.hypot(p.x-x,p.z-z)));policeAudio.o.frequency.setTargetAtTime(650+250*Math.sin(now/220),c.currentTime,.04);policeAudio.g.gain.setTargetAtTime(chasing&&!document.hidden?.08*Math.max(0,1-d/180):0,c.currentTime,.08)}catch{}}
 }
 function patrolParts(e){if(!real)return [];initPatrols();if(!patrolMeshes){patrolMeshes=[];for(let k=0;k<3;k++){let m=new Mesh(),w=rgb('#eeeeee'),b=rgb('#2462b5'),glass=rgb('#304658');m.box(0,.35,0,1.9,.65,4.4,w);m.box(0,1,-.15,1.55,.62,2.1,glass);m.box(0,1.62,-.15,1.58,.08,2.1,w);for(let side of [-1,1]){m.box(side*.955,.65,0,.03,.24,3.8,b);for(let end of [-1,1])m.box(side*.92,.05,end*1.35,.35,.65,.7,rgb('#24272a'))}m.box(-.38,1.70,0,.65,.19,.3,rgb(k===1?'#48baff':'#244d9b'));m.box(.38,1.70,0,.65,.19,.3,rgb(k===2?'#ff3e42':'#792d35'));patrolMeshes.push(m.upload())}}
- return patrols.filter(p=>Math.hypot(p.x-e[0],p.z-e[2])<350).map(p=>[patrolMeshes[p.chase?1+Math.floor(Date.now()/180)%2:0],model(p.x,0,p.z,p.a)])}
+ return patrols.filter(p=>!(p.tankDeadUntil>performance.now())&&Math.hypot(p.x-e[0],p.z-e[2])<350).map(p=>[patrolMeshes[p.chase?1+Math.floor(Date.now()/180)%2:0],model(p.x,0,p.z,p.a)])}
 function patrolPins(g,px,pz){if(!real)return;initPatrols();for(const p of patrols){g.save();g.translate(px(p.x),pz(p.z));g.rotate(-p.a);g.fillStyle=p.chase&&Math.floor(Date.now()/200)%2?'#ff4545':'#339dff';g.strokeStyle='#fff';g.lineWidth=1.3;g.beginPath();g.moveTo(0,9);g.lineTo(-5,-5);g.lineTo(0,-2);g.lineTo(5,-5);g.closePath();g.fill();g.stroke();g.restore()}}
 let raceNet=null,raceMe='',raceState=null,raceInvite=null,raceAccept=null,raceLast=0,raceSeen=0,raceResultId='',raceReady=false,racePeerAt=0,racePauseAt=0,raceFrozenAt=0;
 const raceIdOk=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/i.test(v);
@@ -909,7 +998,7 @@ function renderSoft(e,t,portrait){
  let W=canvas.width,H=canvas.height,view=look(e,t),focal=H/(2*Math.tan((portrait?72:62)*Math.PI/360)),fwd=norm(t.map((v,i)=>v-e[i]));
  let horizon=H/2+focal*fwd[1]/Math.max(.01,Math.hypot(fwd[0],fwd[2]));let sky=soft.createLinearGradient(0,0,0,Math.max(1,horizon));sky.addColorStop(0,'#76a8cd');sky.addColorStop(1,'#c6dce4');soft.fillStyle=sky;soft.fillRect(0,0,W,H);soft.fillStyle='#879e6b';soft.fillRect(0,Math.max(0,horizon),W,H);
  let flats=[],objects=[];function add(face,m){if(face.hidden)return;let p=face.p.map(v=>{let a=v[0],b=v[1],c=v[2];if(m){let xx=a*m[0]+b*m[4]+c*m[8]+m[12],yy=a*m[1]+b*m[5]+c*m[9]+m[13];c=a*m[2]+b*m[6]+c*m[10]+m[14];a=xx;b=yy}return[view[0]*a+view[4]*b+view[8]*c+view[12],view[1]*a+view[5]*b+view[9]*c+view[13],-(view[2]*a+view[6]*b+view[10]*c+view[14])]});if(p.every(v=>v[2]<.25))return;let clipped=[];for(let i=0;i<p.length;i++){let a=p[i],b=p[(i+1)%p.length],ai=a[2]>=.25,bi=b[2]>=.25;if(ai)clipped.push(a);if(ai!==bi){let k=(.25-a[2])/(b[2]-a[2]);clipped.push([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,.25])}}if(clipped.length<3)return;let pp=clipped.map(v=>[W/2+focal*v[0]/v[2],H/2-focal*v[1]/v[2]]);if(pp.every(v=>v[0]<0)||pp.every(v=>v[0]>W)||pp.every(v=>v[1]<0)||pp.every(v=>v[1]>H))return;let d=p.reduce((s,v)=>s+v[2],0)/p.length,fog=Math.max(0,Math.min(1,(d-100-Math.max(0,e[1]-20)*2)/(580+Math.max(0,e[1]-20)*4)))**2,col=face.col.map((v,i)=>Math.round(255*(v*(1-fog)+[.69,.78,.81][i]*fog)));let o={pp,d,y:face.p[0][1],color:`rgb(${col.join(',')})`};(face.flat?flats:objects).push(o)}
- let ix=Math.floor(e[0]/50),iz=Math.floor(e[2]/50),reach=turbo||flightHeight>0?Math.min(35,Math.ceil(6+flightHeight/35)):5;for(let i=-reach;i<=reach;i++)for(let j=-reach;j<=reach;j++){let cx=(ix+i+.5)*50-e[0],cz=(iz+j+.5)*50-e[2];if(Math.hypot(cx,cz)>reach*50+40||(!turbo&&flightHeight===0&&cx*fwd[0]+cz*fwd[2]<-70))continue;for(let f of world.bins.get((ix+i)+','+(iz+j))||[])add(f,null)}for(let f of world.large){if(f.flat&&f.p[0][1]<0)continue;add(f,null)}for(const [mesh,mat] of mantyBoardParts(e))for(const f of mesh.faces)add(f,mat);for(const [mesh,mat] of patrolParts(e))for(const f of mesh.faces)add(f,mat);for(const [mesh,mat] of cattleParts(e))for(const f of mesh.faces)add(f,mat);for(const [mesh,mat] of fenceParts(e))for(const f of mesh.faces)add(f,mat);for(const [mesh,mat] of shoulderParts(e))for(const f of mesh.faces)add(f,mat);for(const q of visibleRoadside(e))for(const f of q.getMesh().faces)add(f,roadsideMatrix(q));if(excavatorTerrain)for(const f of excavatorTerrain.faces)add(f,null);for(const [mesh,mat] of excavatorParts())for(const f of mesh.faces)add(f,mat);if(rubbleMesh)for(const h of houses)if(h.destroyed&&Math.hypot(h.x-e[0],h.z-e[2])<reach*50)for(const f of rubbleMesh.faces)add(f,model(h.x,0,h.z,0));if(real&&garagePoint&&garageBeacon)for(let f of garageBeacon.faces)add(f,model(garagePoint.x,0,garagePoint.z,0));if(real&&layerOn('players'))for(const p of remotePlayers.values()){if(Math.hypot(p.x-e[0],p.z-e[2])>290)continue;for(const [mesh,pm] of peerVehicleParts(p,Math.hypot(p.x-e[0],p.z-e[2])>75))for(const f of mesh.faces)add(f,pm)}let cm=model(x,0,z,angle);for(let f of shadow.faces)add(f,cm);if(!excavatorActive&&(!cameraMode||turbo||flightHeight>0))for(const [mesh,mat] of ownVehicleParts())for(const f of mesh.faces)add(f,mat);
+ let ix=Math.floor(e[0]/50),iz=Math.floor(e[2]/50),reach=turbo||flightHeight>0?Math.min(35,Math.ceil(6+flightHeight/35)):5;for(let i=-reach;i<=reach;i++)for(let j=-reach;j<=reach;j++){let cx=(ix+i+.5)*50-e[0],cz=(iz+j+.5)*50-e[2];if(Math.hypot(cx,cz)>reach*50+40||(!turbo&&flightHeight===0&&cx*fwd[0]+cz*fwd[2]<-70))continue;for(let f of world.bins.get((ix+i)+','+(iz+j))||[])add(f,null)}for(let f of world.large){if(f.flat&&f.p[0][1]<0)continue;add(f,null)}for(const [mesh,mat] of mantyBoardParts(e))for(const f of mesh.faces)add(f,mat);for(const [mesh,mat] of patrolParts(e))for(const f of mesh.faces)add(f,mat);for(const [mesh,mat] of tankParts(e))for(const f of mesh.faces)add(f,mat);for(const [mesh,mat] of cattleParts(e))for(const f of mesh.faces)add(f,mat);for(const [mesh,mat] of fenceParts(e))for(const f of mesh.faces)add(f,mat);for(const [mesh,mat] of shoulderParts(e))for(const f of mesh.faces)add(f,mat);for(const q of visibleRoadside(e))for(const f of q.getMesh().faces)add(f,roadsideMatrix(q));if(excavatorTerrain)for(const f of excavatorTerrain.faces)add(f,null);for(const [mesh,mat] of excavatorParts())for(const f of mesh.faces)add(f,mat);if(rubbleMesh)for(const h of houses)if(h.destroyed&&Math.hypot(h.x-e[0],h.z-e[2])<reach*50)for(const f of rubbleMesh.faces)add(f,model(h.x,0,h.z,0));if(real&&garagePoint&&garageBeacon)for(let f of garageBeacon.faces)add(f,model(garagePoint.x,0,garagePoint.z,0));if(real&&layerOn('players'))for(const p of remotePlayers.values()){if(Math.hypot(p.x-e[0],p.z-e[2])>290)continue;for(const [mesh,pm] of peerVehicleParts(p,Math.hypot(p.x-e[0],p.z-e[2])>75))for(const f of mesh.faces)add(f,pm)}let cm=model(x,0,z,angle);for(let f of shadow.faces)add(f,cm);if(!excavatorActive&&(!cameraMode||turbo||flightHeight>0))for(const [mesh,mat] of ownVehicleParts())for(const f of mesh.faces)add(f,mat);
  flats.sort((a,b)=>a.y-b.y||b.d-a.d);objects.sort((a,b)=>b.d-a.d);for(let f of [...flats,...objects]){soft.beginPath();soft.moveTo(...f.pp[0]);for(let i=1;i<f.pp.length;i++)soft.lineTo(...f.pp[i]);soft.closePath();soft.fillStyle=f.color;soft.fill();}
 }
 function resetView(){driftCameraHeading=null;driftCameraAt=0;orbitYaw=0;orbitPitch=.39;orbitPointer=null;eye=null;canvas.classList.remove('orbiting')}
@@ -1158,8 +1247,8 @@ function updateCarLabels(e,t,portrait){
   if(n.textContent!==p.car_label)n.textContent=p.car_label;
  }
  const heightFor=(id,h)=>h>1?h+4.3:id==='excavator'||id==='dozer'?5:id==='tank'?3.5:2.6;
- if(!cameraMode||turbo||flightHeight>0||excavatorActive)drawLabel('own',{...carLabel,x,z},heightFor(excavatorActive?'excavator':selectedCar,flightHeight));
- if(real&&layerOn('players'))for(const [id,p] of remotePlayers)if(p.active&&Math.hypot(p.x-e[0],p.z-e[2])<150)drawLabel(id,p,heightFor(p.car,p.height||0));
+ if(!tankDeadUntil&&(!cameraMode||turbo||flightHeight>0||excavatorActive))drawLabel('own',{...carLabel,x,z},heightFor(excavatorActive?'excavator':selectedCar,flightHeight));
+ if(real&&layerOn('players'))for(const [id,p] of remotePlayers)if(p.active&&!tankPeerDead.has(id)&&Math.hypot(p.x-e[0],p.z-e[2])<150)drawLabel(id,p,heightFor(p.car,p.height||0));
  for(const n of Array.from(host.children))if(!live.has(n.dataset.id))n.remove();
 }
 
@@ -1186,7 +1275,7 @@ function updateMantyLink(e,t,portrait){
  let link=document.getElementById('mantyBoardLink');if(!link){link=document.createElement('a');link.id='mantyBoardLink';link.href='https://fasadmaser.github.io/Djalka/catalog.html?shop=93d4140d-6230-41d6-85d5-758d8bc14c10';link.rel='noopener noreferrer';link.setAttribute('aria-label','Домашние полуфабрикаты — открыть каталог');link.style.cssText='position:fixed;z-index:1;display:none;background:transparent;touch-action:manipulation;';document.getElementById('roadSigns').after(link)}
  link.style.display='none';if(!started||garageModal||!real)return;const parts=mantyBoardParts(e);if(!parts.length)return;const m=parts[0][1];if(Math.hypot(x-m[12],z-m[14])>90)return;const vp=mul(perspective((portrait?72:62)*Math.PI/180,canvas.width/canvas.height,.12,10000),look(e,t));const v=mul(vp,m),p=[];for(const [X,Y] of [[-3,2.4],[3,2.4],[3,5.52],[-3,5.52]]){const w=v[3]*X+v[7]*Y+v[15];if(w<.2)return;p.push([(1+(v[0]*X+v[4]*Y+v[12])/w)*innerWidth/2,(1-(v[1]*X+v[5]*Y+v[13])/w)*innerHeight/2])}const l=Math.min(...p.map(q=>q[0])),r=Math.max(...p.map(q=>q[0])),top=Math.min(...p.map(q=>q[1])),b=Math.max(...p.map(q=>q[1]));if(r-l<8||b-top<8||r<0||l>innerWidth||b<0||top>innerHeight)return;Object.assign(link.style,{display:'block',left:l+'px',top:top+'px',width:(r-l)+'px',height:(b-top)+'px',clipPath:'polygon('+p.map(q=>((q[0]-l)/(r-l)*100)+'% '+((q[1]-top)/(b-top)*100)+'%').join(',')+')'});
 }
-function render(dt){let {portrait,desired,target}=cameraPose();if(!turbo&&flightHeight===0){desired[1]+=suspensionY*.85;target[1]+=suspensionY*.85}if(!eye||cameraMode||orbitPointer!==null)eye=desired;else{let t=1-Math.exp(-dt*12);eye=eye.map((v,i)=>v+(desired[i]-v)*t)}updateRoadSigns(eye,target,portrait);updateMantyLink(eye,target,portrait);updateShopSigns(eye,target,portrait);updateCarLabels(eye,target,portrait);if(!gl){renderSoft(eye,target,portrait);return}let vp=mul(perspective((portrait?72:62)*Math.PI/180,canvas.width/canvas.height,.12,turbo||flightHeight>0?10000:1700),look(eye,target));gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);vehicleVP=vp;gl.uniformMatrix4fv(uvp,false,vp);gl.uniform3fv(ue,eye);draw(world);for(const [mesh,mat] of mantyBoardParts(eye))draw(mesh,mat);for(const [mesh,mat] of patrolParts(eye))draw(mesh,mat);for(const [mesh,mat] of cattleParts(eye))draw(mesh,mat);for(const [mesh,mat] of fenceParts(eye))draw(mesh,mat);for(const [mesh,mat] of shoulderParts(eye))draw(mesh,mat);for(const q of visibleRoadside(eye))draw(q.getMesh(),roadsideMatrix(q));if(excavatorTerrain)draw(excavatorTerrain);for(const [mesh,mat] of excavatorParts())draw(mesh,mat);if(rubbleMesh)for(const h of houses)if(h.destroyed&&Math.hypot(h.x-eye[0],h.z-eye[2])<(turbo||flightHeight>0?5000:1200))draw(rubbleMesh,model(h.x,0,h.z,0));if(real&&garagePoint&&garageBeacon)draw(garageBeacon,model(garagePoint.x,0,garagePoint.z,0));if(real&&layerOn('players'))for(const p of remotePlayers.values())if(Math.hypot(p.x-eye[0],p.z-eye[2])<500){if(p.height<1)drawCarShadow(model(p.x,0,p.z,p.angle));for(const [mesh,mat] of peerVehicleParts(p,Math.hypot(p.x-eye[0],p.z-eye[2])>100))draw(mesh,mat)}if(!excavatorActive)drawCarShadow(model(x,0,z,angle));if(!excavatorActive&&(!cameraMode||turbo||flightHeight>0))for(const [mesh,mat] of ownVehicleParts())draw(mesh,mat)}
+function render(dt){let {portrait,desired,target}=cameraPose();if(!turbo&&flightHeight===0){desired[1]+=suspensionY*.85;target[1]+=suspensionY*.85}if(!eye||cameraMode||orbitPointer!==null)eye=desired;else{let t=1-Math.exp(-dt*12);eye=eye.map((v,i)=>v+(desired[i]-v)*t)}updateRoadSigns(eye,target,portrait);updateMantyLink(eye,target,portrait);updateShopSigns(eye,target,portrait);updateCarLabels(eye,target,portrait);if(!gl){renderSoft(eye,target,portrait);return}let vp=mul(perspective((portrait?72:62)*Math.PI/180,canvas.width/canvas.height,.12,turbo||flightHeight>0?10000:1700),look(eye,target));gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);vehicleVP=vp;gl.uniformMatrix4fv(uvp,false,vp);gl.uniform3fv(ue,eye);draw(world);for(const [mesh,mat] of mantyBoardParts(eye))draw(mesh,mat);for(const [mesh,mat] of patrolParts(eye))draw(mesh,mat);for(const [mesh,mat] of tankParts(eye))draw(mesh,mat);for(const [mesh,mat] of cattleParts(eye))draw(mesh,mat);for(const [mesh,mat] of fenceParts(eye))draw(mesh,mat);for(const [mesh,mat] of shoulderParts(eye))draw(mesh,mat);for(const q of visibleRoadside(eye))draw(q.getMesh(),roadsideMatrix(q));if(excavatorTerrain)draw(excavatorTerrain);for(const [mesh,mat] of excavatorParts())draw(mesh,mat);if(rubbleMesh)for(const h of houses)if(h.destroyed&&Math.hypot(h.x-eye[0],h.z-eye[2])<(turbo||flightHeight>0?5000:1200))draw(rubbleMesh,model(h.x,0,h.z,0));if(real&&garagePoint&&garageBeacon)draw(garageBeacon,model(garagePoint.x,0,garagePoint.z,0));if(real&&layerOn('players'))for(const p of remotePlayers.values())if(Math.hypot(p.x-eye[0],p.z-eye[2])<500){if(p.height<1)drawCarShadow(model(p.x,0,p.z,p.angle));for(const [mesh,mat] of peerVehicleParts(p,Math.hypot(p.x-eye[0],p.z-eye[2])>100))draw(mesh,mat)}if(!excavatorActive)drawCarShadow(model(x,0,z,angle));if(!excavatorActive&&(!cameraMode||turbo||flightHeight>0))for(const [mesh,mat] of ownVehicleParts())draw(mesh,mat)}
 function drawMap(){let W=mini.width,H=mini.height;ctx.clearRect(0,0,W,H);let sc=fullmap?Math.min(W/(bounds.maxX-bounds.minX),H/(bounds.maxZ-bounds.minZ))*.92:W/320,cx=fullmap?(bounds.minX+bounds.maxX)/2:x,cz=fullmap?(bounds.minZ+bounds.maxZ)/2:z;let px=v=>W/2+(v-cx)*sc,pz=v=>H/2+(v-cz)*sc;ctx.strokeStyle='#ffffff18';ctx.lineWidth=1;for(let i=0;i<W;i+=30){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke()}for(let i=0;i<H;i+=30){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(W,i);ctx.stroke()}ctx.fillStyle='#354a51';for(let h of houses){if(h.custom||h.reference||h.destroyed)continue;let a=px(h.x),b=pz(h.z);if(a<0||a>W||b<0||b>H)continue;let r=Math.max(1.3,sc*4);ctx.fillRect(a-r,b-r,r*2,r*2)}ctx.lineCap='round';ctx.lineJoin='round';for(let r of roads){ctx.beginPath();r.p.forEach((p,i)=>i?ctx.lineTo(px(p[0]),pz(p[1])):ctx.moveTo(px(p[0]),pz(p[1])));ctx.strokeStyle=r.main?'#ffffff':'#dce8ed';ctx.lineWidth=Math.max(1,r.w*sc*.68);ctx.stroke()}constructionPin(ctx,px,pz);patrolPins(ctx,px,pz);racePins(ctx,px,pz);if(real&&layerOn('players'))remotePins(ctx,px,pz);if(real&&referencePoint&&layerOn('homes')){ctx.fillStyle='#ffda91';ctx.fillRect(px(referencePoint.x)-3,pz(referencePoint.z)-3,6,6)}if(real){ctx.fillStyle='#ffbd68';for(let b of [...customBuildings,...marketBuildings].filter(visibleBuilding))ctx.fillRect(px(b.x)-3,pz(b.z)-3,6,6)}if(real&&garagePoint&&layerOn('garage'))garagePin(ctx,px(garagePoint.x),pz(garagePoint.z),false);ctx.save();ctx.translate(px(x),pz(z));ctx.rotate(-angle);ctx.fillStyle='#74efc0';ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.globalAlpha=.23;ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(-5,-6);ctx.lineTo(0,-3);ctx.lineTo(5,-6);ctx.closePath();ctx.fill();ctx.restore();ctx.fillStyle='#b8cbd4';ctx.font='10px system-ui';ctx.fillText('С',8,14);ctx.fillRect(11,18,1,9);ctx.fillStyle='#8fa6b3';if(fullmap){ctx.fillText('ОБЗОР',W-46,H-9)}else{let len=50*sc;ctx.fillRect(W-len-10,H-6,len,1);ctx.fillText('50 м',W-len-10,H-10)}}
 function resize(){let d=gl?Math.min(devicePixelRatio||1,1.65):Math.min(devicePixelRatio||1,1.1);canvas.width=Math.max(1,Math.round(innerWidth*d));canvas.height=Math.max(1,Math.round(innerHeight*d));}addEventListener('resize',resize);resize();
 function toast(s){let el=$('toast');el.textContent=s;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),3800)}function begin(){started=true;$('intro').classList.add('hidden');$('start').blur()}const startButton=$('start');startButton.onclick=begin;startButton.addEventListener('pointerup',begin,{passive:true});
@@ -1247,7 +1336,7 @@ function garageDistance(){return real&&garagePoint?Math.hypot(x-garagePoint.x,z-
 function garageNear(){return !excavatorActive&&garageDistance()<=22&&Math.abs(speed)<1.2}
 function closeGarage(){ tuneSpin=false;tunePointer=null;$('tuneSpin').setAttribute('aria-pressed','false');$('tuneSpin').textContent='↻ Авто';$('buildingEditor').classList.add('hidden');garageTouches.clear();garageGesture=null;garageDrag=null;garageModal='';$('garageMap').classList.add('hidden');$('garageMenu').classList.add('hidden');clearKeys();speed=0}
 function openGarageMenu(){if(!garageNear())return false;carLabelEditing=false;cancelOrbit();garageModal='menu';garageLatch=true;clearKeys();speed=0;$('garageMap').classList.add('hidden');$('garageMenu').classList.remove('hidden');paintGaragePreviews();for(let b of document.querySelectorAll('[data-car]'))b.classList.toggle('chosen',b.dataset.car===selectedCar);$('garageCarInfo').textContent='Сейчас: '+carNames[selectedCar];fillCarLabelForm();openTunePanel();return true}
-function chooseGarageCar(id){if(garageModal!=='menu'||!garageNear()||!Object.prototype.hasOwnProperty.call(carNames,id))return false;if(id!==selectedCar){selectedCar=id;let next=carMesh();if(gl)gl.deleteBuffer(car.b);car=next;saveLocal('djalka-racing-car-v3',id)}$('tankFire').classList.toggle('hidden',id!=='tank');if(TUNE_IDS.includes(id)){for(const b of document.querySelectorAll('[data-car]'))b.classList.toggle('chosen',b.dataset.car===id);$('garageCarInfo').textContent='Сейчас: '+carNames[id];openTunePanel();updateTuneHeadlights();return true}closeGarage();toast(id==='tank'?'Танк готов! Нажми ОГОНЬ, чтобы разрушать условные домики.':id==='dozer'?'Бульдозер: направьте отвал на условный домик и нажмите газ.':('Выбрана машина: '+carNames[id]));return true}
+function chooseGarageCar(id){if(garageModal!=='menu'||!garageNear()||!Object.prototype.hasOwnProperty.call(carNames,id))return false;if(id!==selectedCar){selectedCar=id;let next=carMesh();if(gl)gl.deleteBuffer(car.b);car=next;saveLocal('djalka-racing-car-v3',id)}$('tankFire').classList.toggle('hidden',id!=='tank');if(TUNE_IDS.includes(id)){for(const b of document.querySelectorAll('[data-car]'))b.classList.toggle('chosen',b.dataset.car===id);$('garageCarInfo').textContent='Сейчас: '+carNames[id];openTunePanel();updateTuneHeadlights();return true}closeGarage();toast(id==='tank'?'Танк готов! Нажми ОГОНЬ — снаряд летит к игровой цели.':id==='dozer'?'Бульдозер: направьте отвал на условный домик и нажмите газ.':('Выбрана машина: '+carNames[id]));return true}
 function garageArrival(){if(excavatorActive)return;if(!real||!garagePoint){garageLatch=false;return}let d=garageDistance();if(d>35)garageLatch=false;if(!garageLatch&&garageNear()&&!garageModal)openGarageMenu()}
 function garageScale(){return Math.min(garageCanvas.width/(bounds.maxX-bounds.minX),garageCanvas.height/(bounds.maxZ-bounds.minZ))*.92*garageView.zoom}
 function garageXY(e){let b=garageCanvas.getBoundingClientRect();return [(e.clientX-b.left)*garageCanvas.width/b.width,(e.clientY-b.top)*garageCanvas.height/b.height]}
@@ -1506,8 +1595,8 @@ function acceptRemote(p,ownId,now=performance.now()){
  setRemote(p.id,{x:p.x,z:p.z,angle:p.angle,speed:p.speed,car:p.car,tune:normalizeTune(p.car,p.tune===undefined&&old?.car===p.car?old.tune:p.tune),...normalizeCarLabel(typeof p.car_label==='string'?p:old||{}),height:Number.isFinite(p.height)?clamp(p.height,0,2500):0,active:true,stamp:p.updated_at,instance:p.instance,seq:p.seq},now,'rt');receiveImpact(p,ownId,now);receiveHorn(p,now);return true;
 }
 function animateRemote(dt,now=performance.now()){
- for(const p of remotePlayers.values()){
-  const age=Math.max(0,now-p.received);p.stale=p.active&&age>=PEER_STALE;
+ for(const [id,p] of remotePlayers){
+  p.tankHidden=tankPeerDead.has(id);const age=Math.max(0,now-p.received);p.stale=p.active&&age>=PEER_STALE;
   if(age>=PEER_KEEP){p.active=false;p.stale=false}
   const fresh=p.source==='rt'&&now-p.liveAt<2500;
   const k=1-Math.exp(-dt*(fresh?13:7));
@@ -1561,7 +1650,7 @@ function racingRealtime(onDrive,onState){
    if(m.topic!==topic)return;
    if(m.event==='phx_reply'&&m.ref===joinRef){if(m.payload?.status==='ok'){failures=0;lastError='';state(true)}else{lastError='Realtime: '+String(m.payload?.response?.reason||m.payload?.status||'join').slice(0,100);stop(true)}return}
    if(m.event==='phx_error'||m.event==='phx_close'){lastError='Realtime: '+m.event;stop(true);return}
-   if(joined&&m.event==='broadcast'){try{if(m.payload?.event==='drive')onDrive(m.payload.payload);else if(m.payload?.event==='race12')raceReceive(m.payload.payload)}catch(e){console.warn('Racing packet',e)}}
+   if(joined&&m.event==='broadcast'){try{if(m.payload?.event==='drive')onDrive(m.payload.payload);else if(m.payload?.event==='race12')raceReceive(m.payload.payload);else if(m.payload?.event==='tankGame1')tankReceive(m.payload.payload)}catch(e){console.warn('Racing packet',e)}}
   };
   sock.onerror=()=>{if(ws===sock){lastError='WebSocket: ошибка сети';stop(true)}};sock.onclose=e=>{if(ws===sock){lastError='WebSocket: '+(e?.code||'закрыт');stop(true)}};
  }
@@ -1582,7 +1671,7 @@ function racingRealtime(onDrive,onState){
   if(!send('broadcast',{type:'broadcast',event:'drive',payload}))return false;
   lastSent=p;lastAt=now;return true;
  }
- return {tick,drive,stop,race:p=>joined&&!!send('broadcast',{type:'broadcast',event:'race12',payload:p}),ready:()=>joined,error:()=>lastError};
+ return {tick,drive,stop,tank:p=>joined&&!!send('broadcast',{type:'broadcast',event:'tankGame1',payload:p}),race:p=>joined&&!!send('broadcast',{type:'broadcast',event:'race12',payload:p}),ready:()=>joined,error:()=>lastError};
 }
 function racingNetworkError(e){
  const code=e?.code;
@@ -1919,5 +2008,5 @@ function installMapPublication(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 }
 $('restoreHouses').onclick=()=>{clearKeys();speed=0;restoreDemolished();$('settingsPanel').classList.add('hidden');$('settingsToggle').setAttribute('aria-expanded','false')};$('settingsToggle').onclick=()=>{let p=$('settingsPanel'),open=p.classList.toggle('hidden')===false;$('settingsToggle').setAttribute('aria-expanded',String(open));clearKeys();stopStick()};for(const id of ['real','garageBtn','layersBtn','viewReset','full'])$(id).addEventListener('click',()=>{$('settingsPanel').classList.add('hidden');$('settingsToggle').setAttribute('aria-expanded','false')});try{makeWorld(REAL_ROADS,true)}catch(e){console.error(e);makeWorld(demoRoads(),false);toast('Карта Джалки не загрузилась; доступна демо-карта')}if(real&&garagePoint){x=garagePoint.x;z=garagePoint.z;eye=null;begin()}else if(real){openGarageMap()}connectRacing();installMapPublication();installNetworkCheck();installExcavatorControls();installHorn();installVideo();let last=performance.now(),frameCount=0;function updatePositionHUD(){const a="X: "+Math.round(x)+" м",b="Z: "+Math.round(z)+" м";if($("positionX").textContent!==a)$("positionX").textContent=a;if($("positionZ").textContent!==b)$("positionZ").textContent=b}
-function frame(t){let dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;raceStep();policeStep(dt);if(!policeHold&&!raceBlocked())updateFlight(dt);if(started&&!policeHold&&!raceBlocked()&&!garageModal&&$('layerPanel').classList.contains('hidden')&&!turbo&&flightHeight===0){update(dt);garageArrival()}stepSuspension(dt);updateExcavatorControls(dt);updateExcavatorHUD();updateBuildingEntry();animateRemote(dt,t);stepVehicleVisuals(dt);if(garageModal!=='menu')render(dt);else if(videoRecord)stopVideo();drawTunePreview(t);if(frameCount++%5===0){updatePositionHUD();drawMap();if(garageModal==='map')drawGarageMap()}if(garageModal!=='menu')recordFrame(t);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function frame(t){let dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;tankStep(dt,t);raceStep();if(!tankDeadUntil)policeStep(dt);if(!tankDeadUntil&&!policeHold&&!raceBlocked())updateFlight(dt);if(started&&!tankDeadUntil&&!policeHold&&!raceBlocked()&&!garageModal&&$('layerPanel').classList.contains('hidden')&&!turbo&&flightHeight===0){update(dt);garageArrival()}stepSuspension(dt);if(!tankDeadUntil)updateExcavatorControls(dt);updateExcavatorHUD();updateBuildingEntry();animateRemote(dt,t);stepVehicleVisuals(dt);if(garageModal!=='menu')render(dt);else if(videoRecord)stopVideo();drawTunePreview(t);if(frameCount++%5===0){updatePositionHUD();drawMap();if(garageModal==='map')drawGarageMap()}if(garageModal!=='menu')recordFrame(t);requestAnimationFrame(frame)}requestAnimationFrame(frame);
 </script></body></html>
