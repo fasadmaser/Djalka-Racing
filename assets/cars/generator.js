@@ -6,10 +6,12 @@ function generate(id){
  g63:{w:1.01,l:2.32,rad:.41,ax:1.44,paint:[.075,.085,.10],roof:[[-2.05,.89,1.12,.88,1.86],[-1.87,.91,1.13,.85,1.98],[-.60,.91,1.14,.85,2.01],[.75,.91,1.14,.85,1.99],[1.12,.89,1.13,.88,1.16]],top:[1.05,1.15,1.18,1.18,1.15,1.08]},
  urus:{w:1.05,l:2.48,rad:.39,ax:1.51,paint:[.91,.58,.055],roof:[[-1.93,.92,1.04,.92,1.06],[-1.03,.91,1.08,.75,1.62],[-.43,.92,1.10,.77,1.72],[.30,.92,1.10,.76,1.70],[1.22,.91,1.08,.91,1.10]],top:[.94,1.07,1.10,1.12,1.06,.84]},
  cayenne:{w:1.01,l:2.40,rad:.39,ax:1.46,paint:[.83,.86,.89],roof:[[-1.95,.88,1.07,.88,1.10],[-1.19,.89,1.12,.76,1.70],[-.48,.90,1.12,.78,1.81],[.35,.90,1.12,.77,1.79],[1.22,.88,1.10,.88,1.12]],top:[.91,1.08,1.13,1.14,1.09,.89]}
- }[id];
+ }[id==="solaris"?"sedan":id];
+ if(id==="solaris"){cfg.paint=[.98,.98,.97];cfg.roof=[[-1.42,.78,.96,.78,.98],[-.83,.79,.98,.68,1.34],[-.46,.79,.98,.69,1.49],[.15,.79,.98,.69,1.48],[.54,.79,.98,.69,1.38],[1.10,.79,.98,.79,.99]];}
  const {w,l,rad,ax,roof,top}=cfg,parts={Body:{},Wheel:{},Headlights:{},BrakeLights:{}};
  const mats=[["Paint",cfg.paint,.7,.27],["Glass",[.12,.23,.32],.25,.17],["Rubber",[.045,.05,.06],0,.91],["Alloy",[.63,.69,.74],.85,.29],["Trim",[.075,.085,.095],.25,.55],["Tail",[.56,.025,.045],.1,.32],["Lens",[.74,.82,.87],.2,.22],["Headlight",[.92,.98,1],0,.18],["Brake",[1,.045,.025],0,.25]];
  if(id==="g63"){mats[0][2]=.88;mats[0][3]=.16;mats[1][1]=[.065,.105,.15];mats[1][3]=.10;}
+ if(id==="solaris"){mats[0][2]=.48;mats[0][3]=.16;mats[1][1]=[.12,.20,.27];mats[1][3]=.12;}
  let part="Body";const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
  function tri(a,b,c,mat,k=1){let u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-a[i]),q=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],d=Math.hypot(...q);if(d<1e-8)return;q=q.map(v=>v/d);let p=parts[part][mat]??=([]);for(const x of [a,b,c])p.push(...x,...q,Math.min(1,k))}
  const Q=(a,b,c,d,m,k)=>{tri(a,b,c,m,k);tri(a,c,d,m,k)};
@@ -62,8 +64,25 @@ function generate(id){
  discZ(0,1.12,-l-.12,.39,2);discZ(0,1.12,-l-.22,.34,0);discZ(0,1.12,-l-.23,.10,3);
  box(0,.54,l+.14,.48,.12,.025,6);box(0,.54,-l-.08,.48,.12,.025,6);
  }
+ if(id==="solaris"){
+ const front=l+.025,back=-l-.025;
+ box(0,.52,front,1.12,.28,.045,4);
+ for(let i=0;i<5;i++)box(0,.54+i*.045,front+.028,1.05-i*.035,.012,.018,3);
+ box(0,.30,front,.99,.12,.06,4);box(0,.76,front,.13,.06,.025,3);
+ for(const side of [-1,1]){
+ box(side*.69,.34,front,.29,.12,.06,4);box(side*.69,.38,front+.04,.21,.025,.02,6);
+ const p=[[side*.82,.79,l-.08],[side*.48,.74,front],[side*.48,.69,front],[side*.80,.72,l-.07]];
+ part="Headlights";Q(...p,7,1);part="Body";
+ box(side*.66,.63,back,.34,.075,.035,5);part="BrakeLights";box(side*.66,.65,back-.025,.29,.035,.012,8);part="Body";
+ box(side*.91,.37,0,.07,.07,2.1,4);
+ for(const z of [-.85,.22]){box(side*.915,.78,z,.025,.035,.15,3);box(side*.916,.47,z+.35,.012,.37,.012,4)}
+ box(side*.91,.98,.65,.24,.10,.23,0);box(side*.92,.99,.52,.18,.065,.018,1);
+ }
+ box(0,.54,back,.45,.12,.035,6);box(0,.49,front+.05,.45,.11,.025,6);
+ box(0,.88,back,.15,.035,.02,3);
+ }
  // Wheel is shared by four nodes; shaped tyre, brake hub and 10 spokes on both faces.
- part="Wheel";const N=id==="g63"?48:24,half=.125,rr=rad*.68;
+ part="Wheel";const N=id==="g63"||id==="solaris"?48:24,half=.125,rr=rad*.68;
  const tire=[[-half*.8,rad*.82],[-half,rad*.92],[-half*.78,rad],[half*.78,rad],[half,rad*.92],[half*.8,rad*.82]];
  const pt=(x,r,i)=>[x,r*Math.cos(i*2*Math.PI/N),r*Math.sin(i*2*Math.PI/N)];
  for(let i=0;i<N;i++){for(let j=1;j<tire.length;j++)Q(pt(...tire[j-1],i),pt(...tire[j],i),pt(...tire[j],i+1),pt(...tire[j-1],i+1),2,.80+(i%2)*.1);
