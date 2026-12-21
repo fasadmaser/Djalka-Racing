@@ -1261,17 +1261,65 @@ function unlockEngine(){
   if(!engineAudio){
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
    const ctx=new AC(),osc=ctx.createOscillator(),sub=ctx.createOscillator(),mix=ctx.createGain(),low=ctx.createBiquadFilter(),gain=ctx.createGain();
-   osc.type='triangle';sub.type='sine';osc.frequency.value=105;sub.frequency.value=70;mix.gain.value=.45;low.type='lowpass';low.frequency.value=450;gain.gain.value=0;
+   osc.type='triangle';sub.type='sine';osc.frequency.value=43.33;sub.frequency.value=21.67;mix.gain.value=.45;low.type='lowpass';low.frequency.value=230;gain.gain.value=0;
    osc.connect(mix);sub.connect(mix);mix.connect(low);low.connect(gain);gain.connect(ctx.destination);osc.start();sub.start();engineAudio={ctx,osc,sub,low,gain};
   }
   const ctx=engineAudio.ctx;if(ctx.state!=='running')Promise.resolve(ctx.resume()).then(engineTick).catch(e=>console.warn('Engine resume',e));else engineTick();
  }catch(e){console.warn('Engine audio',e)}
 }
+// Audio-only automatic gearbox. No changes to speed, traction or vehicle controls.
+const ENGINE_SOUND_UP=[24,48,80,125,180],ENGINE_SOUND_COAST_UP=[16,32,55,90,135],ENGINE_SOUND_RATIO=[120,70,45,30,21,15];
+const ENGINE_SOUND_BANDS=[
+ {rpm:780,cutoff:230,level:.115}, // idle
+ {rpm:1800,cutoff:340,level:.155}, // low
+ {rpm:3000,cutoff:510,level:.205}, // medium
+ {rpm:4900,cutoff:850,level:.29} // high
+];
+function engineSoundState(){return {rpm:780,load:0,gear:0,shift:0,cooldown:0,id:null,reverse:false}}
+function engineSoundStep(s,dt,v,gas,brake,id,enabled=true){
+ dt=Math.max(0,Math.min(.25,Number(dt)||0));v=Number.isFinite(v)?v:0;
+ const heavy=id==='tank'||id==='dozer',reverse=v<-.2,kmh=Math.abs(v)*3.6;
+ if(s.id!==id||s.reverse!==reverse){s.id=id;s.reverse=reverse;s.gear=0;s.shift=0;s.cooldown=0}
+ const pedal=enabled&&((gas&&!brake)||(brake&&!gas&&v<=.4))?1:0;
+ s.load+=(pedal-s.load)*(1-Math.exp(-dt/(pedal>.5?.17:.22)));
+ s.cooldown=Math.max(0,s.cooldown-dt);s.shift=Math.max(0,s.shift-dt);
+ if(!enabled||kmh<2||reverse||heavy){s.gear=0;s.shift=0;s.cooldown=0}
+ else if(s.cooldown===0){
+  const up=pedal?ENGINE_SOUND_UP:ENGINE_SOUND_COAST_UP;
+  let next=s.gear;
+  // Hysteresis avoids oscillating between two gears near a shift threshold.
+  if(next<5&&kmh>=up[next])next++;
+  else if(next>0&&kmh<ENGINE_SOUND_COAST_UP[next-1]*.76)next--;
+  if(next!==s.gear){s.shift=next>s.gear?.28:0;s.cooldown=.38;s.gear=next}
+ }
+ const idle=heavy?680:780;
+ const ratio=heavy?47:reverse?95:ENGINE_SOUND_RATIO[s.gear];
+ let target=idle;
+ if(enabled){
+  const rolling=kmh*ratio*(.80+.20*s.load);
+  const extra=s.load*(kmh<2?540:650);
+  target=idle+rolling+extra;
+  if(s.shift>0)target=idle+(target-idle)*(.70+.30*(1-s.shift/.28));
+  target=Math.max(idle,Math.min(heavy?3200:4900,target));
+ }
+ s.rpm+=(target-s.rpm)*(1-Math.exp(-dt/(target<s.rpm?.13:.23)));
+ const rpm=s.rpm;
+ let lo=ENGINE_SOUND_BANDS[0],hi=lo;
+ for(let i=1;i<ENGINE_SOUND_BANDS.length;i++){hi=ENGINE_SOUND_BANDS[i];if(rpm<=hi.rpm)break;lo=hi}
+ const f=hi.rpm===lo.rpm?0:Math.max(0,Math.min(1,(rpm-lo.rpm)/(hi.rpm-lo.rpm)));
+ const cutoff=lo.cutoff+(hi.cutoff-lo.cutoff)*f,level=(lo.level+(hi.level-lo.level)*f)*(.72+.28*s.load)*(s.shift>0?.86:1);
+ return {rpm,gear:s.gear+1,mode:rpm<1150?0:rpm<2200?1:rpm<3500?2:3,rate:rpm/(heavy?21:18),cutoff,level};
+}
+let engineSound=engineSoundState(),engineSoundAt=null;
 function engineTick(){
  if(!engineAudio)return;
- const {ctx,osc,sub,low,gain}=engineAudio,t=ctx.currentTime,throttle=!!(keys.gas||(keys.brake&&speed<=.4)),rate=105+Math.min(150,Math.abs(speed)*4.5)+(throttle?45:0);
- osc.frequency.setTargetAtTime(rate,t,.09);sub.frequency.setTargetAtTime(rate*2/3,t,.09);low.frequency.setTargetAtTime(350+rate*2,t,.12);
- gain.gain.setTargetAtTime(!started||document.hidden||garageModal||turbo||flightHeight>0||excavatorActive||engineMuted?0:engineVol/100*(throttle?.32:.19),t,.08);
+ const {ctx,osc,sub,low,gain}=engineAudio,t=ctx.currentTime,now=performance.now();
+ const dt=engineSoundAt===null?.1:Math.max(0,Math.min(.25,(now-engineSoundAt)/1000));engineSoundAt=now;
+ const enabled=started&&!document.hidden&&!garageModal&&!turbo&&flightHeight===0&&!excavatorActive&&!tankDeadUntil;
+ const driveEnabled=enabled&&!policeHold&&!crashTime&&!raceBlocked()&&$('settingsPanel').classList.contains('hidden')&&$('layerPanel').classList.contains('hidden');
+ const a=engineSoundStep(engineSound,dt,driveEnabled?speed:0,driveEnabled&&keys.gas,driveEnabled&&keys.brake,selectedCar,driveEnabled);
+ osc.frequency.setTargetAtTime(a.rate,t,.07);sub.frequency.setTargetAtTime(a.rate*.5,t,.07);low.frequency.setTargetAtTime(a.cutoff,t,.10);
+ gain.gain.setTargetAtTime(!enabled||engineMuted?0:engineVol/100*a.level,t,.08);
 }
 function engineSettings(){engineVol=Number($('engineVolume').value);engineMuted=$('engineMute').checked;$('engineVolumeLabel').textContent=engineVol+'%';try{localStorage.setItem('djalka-engine-volume',String(engineVol));localStorage.setItem('djalka-engine-muted',engineMuted?'1':'0')}catch{}unlockEngine();engineTick()}
 $('engineVolume').addEventListener('input',engineSettings);$('engineMute').addEventListener('change',engineSettings);
