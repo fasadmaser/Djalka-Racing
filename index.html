@@ -1724,13 +1724,39 @@ function animateRemote(dt,now=performance.now()){
  }
 }
 const RACING_URL='https://wnecczvdvybdkwikjpvg.supabase.co',RACING_KEY='sb_publishable_yWqBx0w8TfnL-WT4NL93tA_KgKlPMq6',RACING_AUTH='djalka-racing-auth-v8';
-async function racingRequest(path,{method='GET',token,body,prefer,timeout=path.startsWith('/auth/')?25000:15000}={}){
+// Set only to a verified operator-owned HTTPS origin; empty preserves direct access.
+const RACING_PROXY_URL='';
+function racingRoutes(direct,proxy){
+ const urls=[direct];if(/^https:\/\/[a-z0-9][a-z0-9.-]*(?::[0-9]{1,5})?$/i.test(proxy)&&proxy!==direct)urls.push(proxy);
+ let http=0,ws=0,checked=false,pending=null;
+ const network=e=>e?.code==='NETWORK'||e?.code==='TIMEOUT';
+ return {urls,network,http:()=>urls[http],ws:()=>urls[ws],label:b=>b===direct?'прямой':'прокси',
+ httpFail(base){if(urls.length>1&&urls[http]===base){http=1-http;checked=false}},
+ wsFail(base){if(urls.length>1&&urls[ws]===base)ws=1-ws},
+ async select(probe){if(urls.length===1||checked)return urls[http];if(pending)return pending;
+ pending=(async()=>{for(let i=0;i<urls.length;i++){const b=urls[http];try{await probe(b);checked=true;return b}catch(e){if(!network(e))throw e;this.httpFail(b);if(i===urls.length-1)throw e}}})().finally(()=>{pending=null});return pending}
+ };
+}
+const racingRoute=racingRoutes(RACING_URL,RACING_PROXY_URL);
+function racingSocketUrl(base){return base.replace(/^https:/,'wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(RACING_KEY)+'&vsn=1.0.0'}
+async function racingRequest(path,options={}){
+ const base=await racingRoute.select(b=>racingRequestAt(b,'/auth/v1/settings',{timeout:4000}));
+ try{return await racingRequestAt(base,path,options)}catch(e){
+ if(!racingRoute.network(e)||racingRoute.urls.length===1)throw e;
+ racingRoute.httpFail(base);
+ // Never replay writes/auth POSTs at the transport layer after ambiguous failure.
+ if(!['GET','HEAD'].includes(String(options.method||'GET').toUpperCase()))throw e;
+ const next=racingRoute.http();if(next===base)throw e;
+ try{return await racingRequestAt(next,path,options)}catch(err){if(racingRoute.network(err))racingRoute.httpFail(next);throw err}
+ }
+}
+async function racingRequestAt(base,path,{method='GET',token,body,prefer,timeout=path.startsWith('/auth/')?25000:15000}={}){
  if(typeof navigator!=='undefined'&&navigator.onLine===false){const e=new Error('Нет подключения к интернету');e.code='OFFLINE';throw e}
  const controller=new AbortController();let timer;
  const headers={apikey:RACING_KEY,Accept:'application/json'};
  if(token)headers.Authorization='Bearer '+token;if(body!==undefined)headers['Content-Type']='application/json';if(prefer)headers.Prefer=prefer;
  try{return await Promise.race([
-  (async()=>{const res=await fetch(RACING_URL+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal,cache:'no-store'});
+  (async()=>{const res=await fetch(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal,cache:'no-store'});
    const raw=await res.text();let data=null;if(raw){try{data=JSON.parse(raw)}catch{data={message:raw.slice(0,150)}}}
    if(!res.ok){const e=new Error(data?.msg||data?.message||data?.error_description||('HTTP '+res.status));e.status=res.status;e.code=data?.error_code||data?.code||String(res.status);throw e}return data})(),
   new Promise((_,reject)=>{timer=setTimeout(()=>{const e=new Error('Сервер не ответил за '+Math.round(timeout/1000)+' сек.');e.code='TIMEOUT';reject(e);controller.abort()},timeout)})
@@ -1742,7 +1768,7 @@ function saveRacingSession(s){try{if(s)localStorage.setItem(RACING_AUTH,JSON.str
 function racingChanged(p,last){return !last||p.car!==last.car||!sameTune(p.tune,last.tune)||!sameCarLabel(p,last)||Math.hypot(p.x-last.x,p.z-last.z)>.03||Math.abs(angleDelta(last.angle,p.angle))>.01||Math.abs(p.speed-last.speed)>.05||p.garage_x!==last.garage_x||p.garage_z!==last.garage_z}
 function racingDelay(payload,last,lastAt,now,fast=false){return !last||now-lastAt>=(racingChanged(payload,last)?(fast?2000:1000):5000)}
 function racingRealtime(onDrive,onState){
- const topic='realtime:djalka-racing-v83',url=RACING_URL.replace(/^https:/,'wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(RACING_KEY)+'&vsn=1.0.0';
+ const topic='realtime:djalka-racing-v83';let socketBase=RACING_URL;
  let ws=null,joined=false,ref=0,joinRef=null,heartbeatRef=null,heartbeatAt=0,openedAt=0,nextTry=0,failures=0,token=null,lastError='';
  const instance=typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  let seq=0,lastSent=null,lastAt=-Infinity;
@@ -1751,14 +1777,15 @@ function racingRealtime(onDrive,onState){
   if(!ws||ws.readyState!==1||ws.bufferedAmount>65536)return null;
   const r=String(++ref);if(event==='phx_join')joinRef=r;try{ws.send(JSON.stringify({topic:channel,event,payload,ref:r,join_ref:channel===topic?joinRef:null}));return r}catch{return null}
  }
- function stop(retry=false){
+ function stop(retry=false,networkFailure=false){
+  if(networkFailure)racingRoute.wsFail(socketBase);
   const old=ws;ws=null;state(false);joinRef=null;heartbeatRef=null;lastSent=null;lastAt=-Infinity;
   if(old){old.onopen=old.onmessage=old.onerror=old.onclose=null;try{old.close()}catch{}}
   if(retry){failures++;nextTry=Date.now()+Math.min(8000,500*Math.pow(2,Math.min(failures-1,4)))+Math.floor(Math.random()*250)}else{nextTry=0;failures=0;token=null}
  }
  function open(auth,now){
-  token=auth;openedAt=now;heartbeatAt=now;
-  let sock;try{sock=new WebSocket(url)}catch{lastError='WebSocket недоступен';stop(true);return}ws=sock;
+  token=auth;openedAt=now;heartbeatAt=now;socketBase=racingRoute.ws();
+  let sock;try{sock=new WebSocket(racingSocketUrl(socketBase))}catch{lastError='WebSocket недоступен';stop(true,true);return}ws=sock;
   sock.onopen=()=>{if(ws!==sock)return;joinRef=send('phx_join',{config:{broadcast:{ack:false,self:false},presence:{enabled:false,key:''},postgres_changes:[],private:false},access_token:token});if(!joinRef)stop(true)};
   sock.onmessage=e=>{
    if(ws!==sock)return;let m;try{m=JSON.parse(e.data)}catch{return}if(!m||typeof m!=='object')return;
@@ -1768,14 +1795,14 @@ function racingRealtime(onDrive,onState){
    if(m.event==='phx_error'||m.event==='phx_close'){lastError='Realtime: '+m.event;stop(true);return}
    if(joined&&m.event==='broadcast'){try{if(m.payload?.event==='drive')onDrive(m.payload.payload);else if(m.payload?.event==='race12')raceReceive(m.payload.payload);else if(m.payload?.event==='tankGame1')tankReceive(m.payload.payload);else if(m.payload?.event==='voice1')voiceRadio.receive(m.payload.payload)}catch(e){console.warn('Racing packet',e)}}
   };
-  sock.onerror=()=>{if(ws===sock){lastError='WebSocket: ошибка сети';stop(true)}};sock.onclose=e=>{if(ws===sock){lastError='WebSocket: '+(e?.code||'закрыт');stop(true)}};
+  sock.onerror=()=>{if(ws===sock){lastError='WebSocket: ошибка сети';stop(true,true)}};sock.onclose=e=>{if(ws===sock){lastError='WebSocket: '+(e?.code||'закрыт');stop(true,true)}};
  }
  function tick(auth,now=Date.now()){
   if(!auth||navigator.onLine===false){if(ws)stop();return}
   if(ws&&token!==auth)stop();
   if(!ws){if(now>=nextTry)open(auth,now);return}
-  if(!joined&&now-openedAt>10000){lastError='Realtime: нет ответа';stop(true);return}
-  if(heartbeatRef&&now-heartbeatAt>7000){lastError='Realtime: потеря связи';stop(true);return}
+  if(!joined&&now-openedAt>10000){lastError='Realtime: нет ответа';stop(true,true);return}
+  if(heartbeatRef&&now-heartbeatAt>7000){lastError='Realtime: потеря связи';stop(true,true);return}
   if(!heartbeatRef&&now-heartbeatAt>=15000){heartbeatRef=send('heartbeat',{},'phoenix');heartbeatAt=now;if(!heartbeatRef)stop(true)}
  }
  function drive(p,now=Date.now()){
@@ -1796,10 +1823,14 @@ function racingNetworkError(e){
  if(code==='NETWORK')return 'сетевая ошибка (DNS/TLS/CORS или блокировка)';
  return String(code||e?.status||e?.message||'ошибка').slice(0,120);
 }
-function probeRacingRealtime(session,timeout=20000){
+async function probeRacingRealtime(session,timeout=20000){
+ const bases=[racingRoute.ws(),...racingRoute.urls.filter(b=>b!==racingRoute.ws())],results=[];
+ for(const base of bases){const message=await probeRacingRealtimeAt(base,session,bases.length>1?Math.min(timeout,7000):timeout);results.push(racingRoute.label(base)+': '+message);if(message.startsWith('WebSocket и канал доступны')||message.startsWith('WebSocket доступен;'))break}return results.join(' · ');
+}
+function probeRacingRealtimeAt(base,session,timeout=20000){
  return new Promise(resolve=>{
   let ws=null,timer=null,opened=false,finished=false;
-  const topic='realtime:djalka-racing-v83',url=RACING_URL.replace(/^https:/,'wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(RACING_KEY)+'&vsn=1.0.0';
+  const topic='realtime:djalka-racing-v83',url=racingSocketUrl(base);
   const token=session&&session.expires_at>Date.now()/1000?session.access_token:null;
   function done(message){if(finished)return;finished=true;clearTimeout(timer);if(ws){ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null;try{ws.close()}catch{}}resolve(message)}
   timer=setTimeout(()=>done(opened?'WebSocket открыт, но канал не ответил':'нет ответа WebSocket за '+Math.round(timeout/1000)+' сек.'),timeout);
@@ -1820,7 +1851,7 @@ function installNetworkCheck(){
   if(running)return;running=true;again.disabled=true;
   const session=readRacingSession(),valid=session&&session.expires_at>Date.now()/1000;
   const lines=['Телефон: '+(navigator.onLine===false?'нет интернета':'сеть обнаружена'),'Auth: проверка…','REST: проверка…','Realtime: проверка…','Сессия: '+(valid?'действующая':session?'требует обновления':'ещё нет')];
-  const paint=()=>{result.textContent=lines.join('\n')};paint();
+  const paint=()=>{result.textContent=lines.concat('HTTPS: '+racingRoute.label(racingRoute.http()),'Прокси: '+(racingRoute.urls.length>1?'настроен':'не настроен')).join('\n')};paint();
   async function probe(i,label,fn){const t=performance.now();try{lines[i]=label+': '+await fn()+' ('+Math.round(performance.now()-t)+' мс)'}catch(e){lines[i]=label+': '+racingNetworkError(e)}paint()}
   try{
    await Promise.all([
