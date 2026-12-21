@@ -237,7 +237,7 @@ function makeWorld(data,isReal,preserveDrive=false){roads=data;real=isReal;segme
 for(let i=0;i<32;i++){let a=i*Math.PI*2/32, x=(minX+maxX)/2+Math.cos(a)*((maxX-minX)/2+750),z=(minZ+maxZ)/2+Math.sin(a)*((maxZ-minZ)/2+750);m.roof(x,0,z,350,240,40+rnd()*65,rgb('#8da394'),a)}
 const shoulder=rgb('#b5b4a1'),asphalt=rgb('#666e72'),mark=rgb('#d7d6c6');for(let s of segments){m.strip(s.a,s.b,s.w+3,.01,shoulder);m.disc(s.a[0],s.a[1],(s.w+3)/2,.01,shoulder);m.disc(s.b[0],s.b[1],(s.w+3)/2,.01,shoulder)}for(let s of segments){m.strip(s.a,s.b,s.w,.035,asphalt);m.disc(s.a[0],s.a[1],s.w/2,.035,asphalt);m.disc(s.b[0],s.b[1],s.w/2,.035,asphalt);if(s.main&&s.l>15){for(let t=7;t<s.l-7;t+=13){let p=[s.a[0]+s.dx*t/s.l,s.a[1]+s.dz*t/s.l],q=[p[0]+s.dx*4/s.l,p[1]+s.dz*4/s.l];m.strip(p,q,.12,.045,mark)}}}
 referencePoint=null;if(real){placeReferenceHouse(m);placeCustomBuildings(m)}let wall=['#d9d3c3','#e5d7bd','#c7c7bc','#b9a68d','#e3dfd1','#bfc9c4'],roof=['#5f6b6d','#7b6255','#857f71','#546c68','#a27761'];let made=0;
-for(let s of segments){if(made>3200)break;let ux=s.dx/s.l,uz=s.dz/s.l,nx=-uz,nz=ux,ang=Math.atan2(ux,uz);for(let t=18;t<s.l-12;t+=(real?30:23)){for(let side of [-1,1]){let off=s.w/2+9+rnd()*4,x=s.a[0]+ux*t+nx*off*side,z=s.a[1]+uz*t+nz*off*side;if(nearest(x,z).d<9)continue;let ok=true;for(let h of near(houseGrid,x,z)){if(Math.hypot(h.x-x,h.z-z)<(h.reference?24:h.custom?18:15)){ok=false;break}}if(!ok)continue;let w=8+rnd()*3,d=9+rnd()*5,h=3.1+rnd()*1.7;let obj={x,z,r:Math.max(w,d)*.51,hitW:w/2+.3,hitL:d/2+.3,hitA:ang,hitFence:{x:x-nx*side*(w*.5+1.6),z:z-nz*side*(w*.5+1.6),w:.11,l:(d+3)/2,a:ang},procedural:true,meshStart:gl?m.v.length:m.faces.length,demolitionKey:(real?'real:':'demo:')+x.toFixed(2)+','+z.toFixed(2)};houses.push(obj);put(houseGrid,x,z,obj);made++;let wc=rgb(wall[Math.floor(rnd()*wall.length)]),rc=rgb(roof[Math.floor(rnd()*roof.length)]);m.box(x,.02,z,w,h,d,wc,ang);m.roof(x,h,z,w+.6,d+.6,1.5+rnd()*.8,rc,ang);let fx=x-nx*side*w*.5,fz=z-nz*side*w*.5;for(let v of [-2.7,2.7]){m.box(fx+ux*v,1.1,fz+uz*v,.12,1.25,1.7,rgb('#6f8e9b'),ang);m.box(fx+ux*v,1.1,fz+uz*v,.15,.09,1.8,rgb('#eee9dc'),ang)}let fenceX=x-nx*side*(w*.5+1.6),fenceZ=z-nz*side*(w*.5+1.6);if(!real)m.box(fenceX,0,fenceZ,.22,1.35,d+3,rgb('#b3b0a1'),ang);if(real&&s.name==='Садовая улица'&&Math.abs(s.a[0]+45.2)<.1&&Math.abs(s.a[1]+137.3)<.1&&side===-1&&t===168){if(gl)m.v.length=obj.meshStart;else m.faces.length=obj.meshStart;sadovayaLuxuryHouse(m,x,z,ang+Math.PI,w,d,side);obj.luxury=true;}obj.meshEnd=gl?m.v.length:m.faces.length;const damage=houseDamage.get(obj.demolitionKey)||0;if(damage>0&&damage<10){const scale=1-damage/10;if(gl){for(let j=obj.meshStart+1;j<obj.meshEnd;j+=6)m.v[j]*=scale}else{for(let j=obj.meshStart;j<obj.meshEnd;j++)for(const p of m.faces[j].p)p[1]*=scale}}if(demolishedHouses.has(obj.demolitionKey)){obj.destroyed=true;if(gl)m.v.length=obj.meshStart;else m.faces.length=obj.meshStart;obj.meshEnd=obj.meshStart}if(rnd()>.25){let tx=x+ux*8+nx*side*3,tz=z+uz*8+nz*side*3;if(nearest(tx,tz).d>7)m.tree(tx,tz,4+rnd()*3)}if(made%4===0){let px=s.a[0]+ux*t+nx*side*(s.w/2+2),pz=s.a[1]+uz*t+nz*side*(s.w/2+2);m.box(px,0,pz,.19,7,.19,rgb('#9d9c8c'));m.box(px,6.8,pz,.7,.13,.2,rgb('#777e7a'),ang)}}}}
+for(let s of segments){if(made>3200)break;let ux=s.dx/s.l,uz=s.dz/s.l,nx=-uz,nz=ux,ang=Math.atan2(ux,uz);for(let t=18;t<s.l-12;t+=(real?30:23)){for(let side of [-1,1]){let off=s.w/2+9+rnd()*4,x=s.a[0]+ux*t+nx*off*side,z=s.a[1]+uz*t+nz*off*side;if(nearest(x,z).d<9)continue;let ok=true;for(let h of near(houseGrid,x,z)){if(Math.hypot((h.lotX??h.x)-x,(h.lotZ??h.z)-z)<(h.reference?24:h.custom?18:15)){ok=false;break}}if(!ok)continue;let w=8+rnd()*3,d=9+rnd()*5,h=3.1+rnd()*1.7;let obj={x,z,r:Math.max(w,d)*.51,hitW:w/2+.3,hitL:d/2+.3,hitA:ang,hitFence:{x:x-nx*side*(w*.5+1.6),z:z-nz*side*(w*.5+1.6),w:.11,l:(d+3)/2,a:ang},procedural:true,meshStart:gl?m.v.length:m.faces.length,demolitionKey:(real?'real:':'demo:')+x.toFixed(2)+','+z.toFixed(2)};houses.push(obj);put(houseGrid,x,z,obj);made++;let wc=rgb(wall[Math.floor(rnd()*wall.length)]),rc=rgb(roof[Math.floor(rnd()*roof.length)]);m.box(x,.02,z,w,h,d,wc,ang);m.roof(x,h,z,w+.6,d+.6,1.5+rnd()*.8,rc,ang);let fx=x-nx*side*w*.5,fz=z-nz*side*w*.5;for(let v of [-2.7,2.7]){m.box(fx+ux*v,1.1,fz+uz*v,.12,1.25,1.7,rgb('#6f8e9b'),ang);m.box(fx+ux*v,1.1,fz+uz*v,.15,.09,1.8,rgb('#eee9dc'),ang)}let fenceX=x-nx*side*(w*.5+1.6),fenceZ=z-nz*side*(w*.5+1.6);if(!real)m.box(fenceX,0,fenceZ,.22,1.35,d+3,rgb('#b3b0a1'),ang);if(real&&s.name==='Садовая улица'&&Math.abs(s.a[0]+45.2)<.1&&Math.abs(s.a[1]+137.3)<.1&&side===-1&&t===168){if(gl)m.v.length=obj.meshStart;else m.faces.length=obj.meshStart;sadovayaLuxuryHouse(m,x,z,ang+Math.PI,w,d,side);obj.luxury=true;}obj.meshEnd=gl?m.v.length:m.faces.length;const damage=houseDamage.get(obj.demolitionKey)||0;if(damage>0&&damage<10){const scale=1-damage/10;if(gl){for(let j=obj.meshStart+1;j<obj.meshEnd;j+=6)m.v[j]*=scale}else{for(let j=obj.meshStart;j<obj.meshEnd;j++)for(const p of m.faces[j].p)p[1]*=scale}}if(demolishedHouses.has(obj.demolitionKey)){obj.destroyed=true;if(gl)m.v.length=obj.meshStart;else m.faces.length=obj.meshStart;obj.meshEnd=obj.meshStart}if(rnd()>.25){let tx=x+ux*8+nx*side*3,tz=z+uz*8+nz*side*3;if(nearest(tx,tz).d>7)m.tree(tx,tz,4+rnd()*3)}if(made%4===0){let px=s.a[0]+ux*t+nx*side*(s.w/2+2),pz=s.a[1]+uz*t+nz*side*(s.w/2+2);m.box(px,0,pz,.19,7,.19,rgb('#9d9c8c'));m.box(px,6.8,pz,.7,.13,.2,rgb('#777e7a'),ang)}}}}
 if(real)djalkaEntranceArch(m);prepareConstruction(m,minX-900,maxX+900,minZ-900,maxZ+900,gr);let nextWorld=m.upload();if(world&&gl)gl.deleteBuffer(world.b);world=nextWorld;let sp=segments.reduce((best,s)=>{let x=(s.a[0]+s.b[0])/2,z=(s.a[1]+s.b[1])/2;let score=Math.hypot(x,z)+(s.main?0:60);return !best||score<best.score?{s,x,z,score}:best},null);spawn={x:sp.x,z:sp.z,a:Math.atan2(sp.s.dx,sp.s.dz)};if(!preserveDrive)reset();$('status').textContent=real?'Джалка · реальные улицы · дома по фото':'Учебная карта · не реальные улицы';$('credit').innerHTML=real?'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · ODbL · дома по фото, остальные условные':'Демонстрационная местность · 3D';$('real').textContent=real?'Демо-карта':'Реальная карта';}
 function oldCarMesh(){let m=new Mesh(),red=rgb('#b6252e'),dark=rgb('#20292d'),glass=rgb('#426071');m.box(0,.35,0,1.86,.55,4.35,red);m.box(0,.83,-.13,1.68,.22,3.8,red);m.box(0,1.02,-.25,1.43,.57,2.0,red);m.box(0,1.1,-1.27,1.36,.40,.035,glass);m.box(0,1.1,.77,1.36,.40,.035,glass);for(let side of [-1,1]){m.box(side*.724,1.1,-.25,.04,.39,1.75,glass);for(let z of [-1.32,1.32]){m.box(side*.88,.06,z,.36,.63,.67,dark);m.box(side*1.065,.19,z,.035,.36,.36,rgb('#aeb6b8'))}m.box(side*.66,.60,-2.19,.47,.21,.045,rgb('#ff4c3e'));m.box(side*.64,.63,2.19,.48,.20,.045,rgb('#f9efcc'));m.box(side*.94,1.04,.55,.24,.14,.28,dark)}m.box(0,.33,-2.20,1.72,.16,.08,dark);m.box(0,.58,-2.245,.49,.18,.035,rgb('#e8e8d9'));m.box(0,.58,-2.27,.33,.045,.02,rgb('#333c3d'));return m.upload()}
 // White sedan modeled after the supplied reference: sloped rear glass, separate trunk, dark trim.
@@ -1874,7 +1874,148 @@ function ensureModernHome(){if(!customBuildings.some(b=>b.id==='modern-l-home-1'
    for(let t=u-w*.38;t<=u+w*.39;t+=.64)B(t,h-.21,f-.09,.09,.04,.10,gold);
  }
 
-function placeCustomBuildings(m){ensureModernHome();for(let b of [...customBuildings,...marketBuildings].map(movedPosition)){if(b.id===SUSHI_VILLA_ID){sushiVilla(m,b);let obj={x:b.x,z:b.z,r:5.7,hitW:5.5,hitL:3.7,hitA:buildingAngle(b.x,b.z),custom:true};houses.push(obj);put(houseGrid,b.x,b.z,obj);continue}if(customModel(b)==='modern-l'){modernLHouse(m,b);for(const [u,v,r] of [[3.8,-2,2.3],[3.8,2,2.3],[-2.1,3.1,3.7]]){let x=b.x+u*Math.cos(b.a)+v*Math.sin(b.a),z=b.z-u*Math.sin(b.a)+v*Math.cos(b.a),obj={x,z,r,custom:true};houses.push(obj);put(houseGrid,x,z,obj)}continue}if(customModel(b)==='photo-house-2'){secondHouse(m,b);let obj={x:b.x,z:b.z,r:5.7,custom:true};houses.push(obj);put(houseGrid,b.x,b.z,obj);continue}let a=b.a,c=Math.cos(a),s=Math.sin(a),P=(u,y,v)=>[b.x+u*c+v*s,y,b.z-u*s+v*c];m.box(b.x,0,b.z,10,3.8,8,rgb('#c6b7a5'),a);m.roof(b.x,3.8,b.z,10.5,8.5,1.8,rgb('#4a5054'),a);let photo=b.photo;if(photo&&typeof photo.pixels==='string'&&photo.w>0&&photo.w<=64&&photo.h>0&&photo.h<=48&&photo.pixels.length===photo.w*photo.h*6){for(let j=0;j<photo.h;j++)for(let i=0;i<photo.w;i++){let u=-4.95+i*9.9/photo.w,v=-4.95+(i+1)*9.9/photo.w,y=3.65-j*3.5/photo.h,yy=3.65-(j+1)*3.5/photo.h,col=rgb('#'+photo.pixels.slice((j*photo.w+i)*6,(j*photo.w+i+1)*6));m.quad(P(u,yy,-4.025),P(v,yy,-4.025),P(v,y,-4.025),P(u,y,-4.025),col)}}else{for(let u of [-3,3]){let p=P(u,1.15,-4.04);m.box(...p,1.7,1.45,.12,rgb('#536c79'),a)}let p=P(0,0,-4.05);m.box(...p,1.6,2.4,.15,rgb('#4c4037'),a)}let obj={x:b.x,z:b.z,r:5.7,custom:true};houses.push(obj);put(houseGrid,b.x,b.z,obj)}}
+
+ // Special Equipment: bespoke 3D dark-brick classical villa, not a photo plane.
+ const SPECIAL_VILLA_ID='market-fa6c16ef-2fda-4bab-a155-d9daae0a0619';
+ function specialVillaPose(b){
+  const road=closestGarageRoad(b.x,b.z),a=road&&road.d>.01?Math.atan2(b.x-road.x,b.z-road.z):(Number(b.a)||0);
+  // Keep the shop pin unchanged; set back only the mesh to clear the road shoulder.
+  const setback=road?Math.max(0,10-road.d):0;
+  return {x:b.x+Math.sin(a)*setback,z:b.z+Math.cos(a)*setback,a};
+ }
+ function specialVilla(m,b){
+  const {x,z,a}=specialVillaPose(b),c=Math.cos(a),s=Math.sin(a);
+  const P=(u,y,v)=>[x-u*c+v*s,y,z+u*s+v*c];
+  const B=(u,y,v,w,h,d,col)=>m.box(...P(u,y,v),w,h,d,rgb(col),a);
+  const Q=(p,q,r,t,col)=>m.quad(P(...t),P(...r),P(...q),P(...p),rgb(col));
+  const T=(p,q,r,col)=>m.tri(P(...r),P(...q),P(...p),rgb(col));
+  const white='#f5f0e6',trim='#dcd6ca',black='#20252c',roof='#252a30',mortar='#b5a39a',stone='#25272b',gold='#ffd18a',glass='#426276';
+  const bricks=['#48332e','#533a32','#62453b','#3e302e','#594039'];
+  const F=-2.82,R=2.82,H=3.80;
+  B(0,0,0,10.5,.64,5.64,stone);B(0,.64,0,10.5,H-.64,5.64,mortar);
+  function brickWall(lo,hi,y0,y1,point){
+   for(let row=0,y=y0;y<y1-.02;row++,y+=.18)for(let u=lo-(row%2)*.20;u<hi;u+=.40){
+    const l=Math.max(lo,u+.014),r=Math.min(hi,u+.386),top=Math.min(y1,y+.159);
+    if(r<=l||top<=y)continue;
+    const k=((row*17+Math.round((u-lo)*10))%5+5)%5;
+    Q(point(l,y),point(r,y),point(r,top),point(l,top),bricks[k]);
+   }
+  }
+  brickWall(-5.25,5.25,.66,H,(u,y)=>[u,y,F-.012]);
+  brickWall(-5.25,5.25,.66,H,(u,y)=>[-u,y,R+.012]);
+  for(const k of [-1,1])brickWall(F,R,.66,H,(v,y)=>[k*5.262,y,k*v]);
+  B(0,.58,0,10.62,.10,5.76,white);B(0,H-.18,0,10.65,.13,5.78,white);
+  // Hipped left roof, raised right gable and individual tile courses.
+  const L=-5.46,E=1.58,D=3.10,Y=H+.04,top=5.02;
+  const A=[L,Y,-D],C=[E,Y,-D],J=[E,Y,D],K=[L,Y,D],p=[L+1.50,top,0],q=[E-1.10,top,0];
+  Q(A,C,q,p,roof);Q(K,p,q,J,'#30353d');T(A,p,K,roof);T(C,J,q,roof);
+  for(let t=.12;t<1;t+=.13){
+   const y=Y+(top-Y)*t,l=L+1.5*t,r=E-1.1*t,v=D*(1-t);
+   for(const k of [-1,1])Q([l,y+.018,k*v],[r,y+.018,k*v],[r,y+.018,k*(v+.028)],[l,y+.018,k*(v+.028)],'#42474f');
+  }
+  const gu=3.35,half=2.02,gf=-3.10,gr=3.10,peak=5.45;
+  T([gu-half,H,F-.02],[gu+half,H,F-.02],[gu,peak,F-.02],mortar);
+  T([gu+half,H,R+.02],[gu-half,H,R+.02],[gu,peak,R+.02],bricks[1]);
+  for(let row=0,y=H+.025;y<peak-.05;row++,y+=.18){
+   const h=half*(peak-y-.15)/(peak-H);if(h<=0)continue;
+   for(let u=gu-h-(row%2)*.20;u<gu+h;u+=.40){
+    const l=Math.max(gu-h,u+.014),r=Math.min(gu+h,u+.386);
+    if(r>l)Q([l,y,F-.035],[r,y,F-.035],[r,y+.15,F-.035],[l,y+.15,F-.035],bricks[(row+Math.round((u-gu+3)*10))%5]);
+   }
+  }
+  for(const k of [-1,1]){
+   const edge=gu+k*(half+.15);
+   Q([edge,H+.04,gf],[gu,peak+.12,gf],[gu,peak+.12,gr],[edge,H+.04,gr],roof);
+   Q([edge,H+.04,gf-.02],[gu,peak+.12,gf-.02],[gu,peak-.04,gf-.02],[edge,H-.13,gf-.02],black);
+   for(let v=gf+.14;v<gr;v+=.35)Q([edge,H+.06,v],[gu,peak+.14,v],[gu,peak+.14,v+.025],[edge,H+.06,v+.025],'#3a4048');
+   for(let t=.18;t<1;t+=.18){let u=gu+(edge-gu)*t,y=peak+.14+(H+.06-peak-.14)*t;Q([u,y,gf],[u,y,gr],[u+k*.025,y-.02,gr],[u+k*.025,y-.02,gf],'#171d24')}
+  }
+  B(-1.94,H-.05,0,7.04,.16,6.10,black);B(gu,H-.05,0,4.35,.16,6.10,black);
+  // Deep window surrounds, glazing, curved lintels and black mullions.
+  function window(u,y,w,h,v=F,arched=false){
+   const spring=arched?h*.70:h,arc=h-spring;
+   B(u,y-.09,v-.055,w+.25,spring+.12,.13,white);
+   B(u,y,v-.14,w,spring,.13,black);B(u,y+.075,v-.217,w-.15,spring-.15,.035,glass);
+   if(arched){
+    for(let i=0;i<18;i++){
+     let t=i*Math.PI/18,q=(i+1)*Math.PI/18;
+     const A=(r,k,ang,z)=>[u+r*Math.cos(ang),y+spring+k*Math.sin(ang),z];
+     T([u,y+spring,v-.145],A(w/2,arc,t,v-.145),A(w/2,arc,q,v-.145),black);
+     T([u,y+spring,v-.24],A(w/2-.08,arc-.075,t,v-.24),A(w/2-.08,arc-.075,q,v-.24),glass);
+     Q(A(w/2+.16,arc+.14,t,v-.23),A(w/2+.16,arc+.14,q,v-.23),A(w/2+.015,arc+.015,q,v-.23),A(w/2+.015,arc+.015,t,v-.23),white);
+    }
+    B(u,y+spring-.015,v-.26,w,.055,.035,black);
+   }else{
+    B(u,y+h+.04,v-.14,w+.39,.12,.30,white);B(u,y+h+.16,v-.14,w+.51,.08,.33,trim);
+    B(u,y+h+.06,v-.31,.19,.24,.12,white);
+   }
+   for(const k of [-1,1])B(u+k*(w/2+.08),y-.04,v-.17,.12,spring+.08,.23,white);
+   B(u,y-.15,v-.16,w+.43,.12,.35,white);B(u,y-.20,v-.16,w+.33,.055,.28,trim);
+   B(u,y+.02,v-.27,.065,h-.06,.035,black);
+   if(w>2)for(const k of [-1,1])B(u+k*w*.25,y+.04,v-.27,.055,spring-.06,.035,black);
+   for(const t of [.34,.68])B(u,y+spring*t,v-.27,w-.10,.055,.035,black);
+   Q([u-w*.38,y+.13,v-.266],[u-w*.28,y+.13,v-.266],[u+w*.15,y+spring*.92,v-.266],[u+w*.05,y+spring*.92,v-.266],'#678598');
+  }
+  window(-4.02,1.02,1.24,2.20);window(-2.25,1.02,1.24,2.20);
+  window(3.35,.98,2.72,2.35,F,true);window(3.35,4.02,.63,1.02,F,true);
+  // Glazed double door and projecting portico with four fluted columns.
+  const door=-.08,pf=-3.63;
+  B(door,.65,F-.07,1.85,2.78,.17,white);B(door,.70,F-.18,1.62,2.65,.12,black);
+  for(const k of [-1,1]){
+   B(door+k*.38,.82,F-.26,.66,2.04,.04,glass);
+   for(const yy of [1.48,2.16])B(door+k*.38,yy,F-.30,.66,.055,.04,black);
+   B(door+k*.09,1.70,F-.32,.035,.25,.05,'#c3a46d');
+  }
+  B(door,2.94,F-.26,1.45,.29,.04,glass);B(door,.70,F-.31,.07,2.55,.05,black);B(door,2.88,F-.31,1.55,.065,.05,black);
+  B(door,3.42,-3.27,3.52,.17,1.46,white);B(door,3.59,-3.27,3.68,.16,1.56,trim);B(door,3.75,-3.27,3.84,.18,1.65,black);
+  B(door,3.57,-4.00,3.42,.035,.045,gold);
+  for(const u of [-1.57,-1.12,.96,1.41]){
+   B(u,.65,pf,.43,.12,.43,white);B(u,.77,pf,.34,.46,.34,trim);B(u,1.23,pf,.40,.10,.40,white);
+   for(let i=0;i<24;i++){
+    let t=i*Math.PI/12,q=(i+1)*Math.PI/12;
+    const pt=(ang,y,r)=>[u+Math.cos(ang)*r,y,pf+Math.sin(ang)*r];
+    Q(pt(t,1.33,.145),pt(q,1.33,.145),pt(q,3.22,.13),pt(t,3.22,.13),i%2?white:'#d4cec2');
+   }
+   B(u,3.20,pf,.34,.11,.34,white);B(u,3.31,pf,.42,.11,.42,white);
+  }
+  for(const u of [-5.08,5.08]){
+   B(u,.65,F-.06,.25,2.91,.28,white);B(u,.65,F-.10,.39,.14,.36,white);B(u,3.48,F-.10,.40,.13,.36,white);
+  }
+  // Wide dark stone stairs with warm nosing strips and two round shrubs.
+  for(let i=0;i<5;i++){
+   const front=-4.78+i*.23,back=-2.79,h=(i+1)*.13,w=3.58-i*.10;
+   B(door,0,(front+back)/2,w,h,back-front,stone);B(door,h-.025,front+.025,w,.025,.05,gold);
+   B(door,h-.018,front+.11,w-.12,.018,.025,'#626168');
+  }
+  for(const u of [-2.02,1.86]){
+   B(u,0,-3.92,.55,.45,.55,white);B(u,.45,-3.92,.43,.32,.43,trim);
+   for(let i=0;i<12;i++){
+    let t=i*Math.PI/6,q=(i+1)*Math.PI/6;
+    const pt=(ang,y,r)=>[u+r*Math.cos(ang),y,-3.92+r*Math.sin(ang)];
+    T(pt(t,.88,.28),pt(q,.88,.28),[u,1.19,-3.92],i%2?'#52763a':'#395b2b');
+    T(pt(q,.88,.28),pt(t,.88,.28),[u,.72,-3.92],'#395b2b');
+   }
+  }
+  // Side and rear windows; warm colored sconces and soffit lighting.
+  for(const k of [-1,1])for(const v of [-1.25,1.30]){
+   B(k*5.28,1.22,v,.10,1.52,1.16,white);B(k*5.35,1.31,v,.07,1.34,1.00,black);
+   B(k*5.40,1.39,v,.035,1.18,.86,glass);B(k*5.43,1.39,v,.035,1.18,.045,black);B(k*5.43,1.94,v,.035,.05,.86,black);
+  }
+  for(const u of [-3.5,0,3.5]){
+   B(u,1.18,R+.06,1.35,1.55,.12,white);B(u,1.26,R+.14,1.15,1.39,.08,black);
+   B(u,1.34,R+.20,1.0,1.23,.04,glass);B(u,1.34,R+.23,.055,1.23,.04,black);
+  }
+  for(const u of [-4.82,-3.13,-1.52,1.69,4.91]){
+   B(u,2.04,F-.07,.16,.34,.16,black);B(u,2.32,F-.18,.12,.06,.06,gold);B(u,2.03,F-.18,.12,.06,.06,gold);
+   T([u-.22,2.65,F-.027],[u+.22,2.65,F-.027],[u,2.37,F-.027],'#98754e');
+   T([u-.18,1.78,F-.027],[u+.18,1.78,F-.027],[u,2.02,F-.027],'#98754e');
+  }
+  for(let u=-4.8;u<5;u+=.65)B(u,H-.13,F-.20,.075,.035,.09,gold);
+  for(const u of [-.95,-.08,.79])B(u,3.39,-3.65,.12,.045,.12,gold);
+  for(let u=-4.8;u<5;u+=.76)Q([u,.09,F-.014],[u+.43,.35,F-.014],[u+.47,.35,F-.014],[u+.05,.09,F-.014],'#57565a');
+ }
+
+function placeCustomBuildings(m){ensureModernHome();for(let b of [...customBuildings,...marketBuildings].map(movedPosition)){if(b.id===SPECIAL_VILLA_ID){specialVilla(m,b);const p=specialVillaPose(b),v=-.92;let obj={x:p.x+Math.sin(p.a)*v,z:p.z+Math.cos(p.a)*v,lotX:b.x,lotZ:b.z,r:6.0,hitW:5.50,hitL:3.96,hitA:p.a,custom:true};houses.push(obj);put(houseGrid,b.x,b.z,obj);continue}if(b.id===SUSHI_VILLA_ID){sushiVilla(m,b);let obj={x:b.x,z:b.z,r:5.7,hitW:5.5,hitL:3.7,hitA:buildingAngle(b.x,b.z),custom:true};houses.push(obj);put(houseGrid,b.x,b.z,obj);continue}if(customModel(b)==='modern-l'){modernLHouse(m,b);for(const [u,v,r] of [[3.8,-2,2.3],[3.8,2,2.3],[-2.1,3.1,3.7]]){let x=b.x+u*Math.cos(b.a)+v*Math.sin(b.a),z=b.z-u*Math.sin(b.a)+v*Math.cos(b.a),obj={x,z,r,custom:true};houses.push(obj);put(houseGrid,x,z,obj)}continue}if(customModel(b)==='photo-house-2'){secondHouse(m,b);let obj={x:b.x,z:b.z,r:5.7,custom:true};houses.push(obj);put(houseGrid,b.x,b.z,obj);continue}let a=b.a,c=Math.cos(a),s=Math.sin(a),P=(u,y,v)=>[b.x+u*c+v*s,y,b.z-u*s+v*c];m.box(b.x,0,b.z,10,3.8,8,rgb('#c6b7a5'),a);m.roof(b.x,3.8,b.z,10.5,8.5,1.8,rgb('#4a5054'),a);let photo=b.photo;if(photo&&typeof photo.pixels==='string'&&photo.w>0&&photo.w<=64&&photo.h>0&&photo.h<=48&&photo.pixels.length===photo.w*photo.h*6){for(let j=0;j<photo.h;j++)for(let i=0;i<photo.w;i++){let u=-4.95+i*9.9/photo.w,v=-4.95+(i+1)*9.9/photo.w,y=3.65-j*3.5/photo.h,yy=3.65-(j+1)*3.5/photo.h,col=rgb('#'+photo.pixels.slice((j*photo.w+i)*6,(j*photo.w+i+1)*6));m.quad(P(u,yy,-4.025),P(v,yy,-4.025),P(v,y,-4.025),P(u,y,-4.025),col)}}else{for(let u of [-3,3]){let p=P(u,1.15,-4.04);m.box(...p,1.7,1.45,.12,rgb('#536c79'),a)}let p=P(0,0,-4.05);m.box(...p,1.6,2.4,.15,rgb('#4c4037'),a)}let obj={x:b.x,z:b.z,r:5.7,custom:true};houses.push(obj);put(houseGrid,b.x,b.z,obj)}}
 function allEditableBuildings(){return [...customBuildings,...(referencePoint?[{id:'reference',...referencePoint,name:referenceMeta.name||'Дом по фото',photo:referenceMeta.photo||'',url:referenceMeta.url||''}]:[])]}
 function selectMapPoint(wx,wz){if(mapMode!=='building')return selectGarageAt(wx,wz);if(!real)return false;let hit=allEditableBuildings().map(b=>({b,d:Math.hypot(wx-b.x,wz-b.z)})).sort((a,b)=>a.d-b.d)[0];if(hit&&hit.d<Math.max(7,12/garageScale())){editBuilding(hit.b);return true}let road=closestGarageRoad(wx,wz);if(!road||road.d<8){$('garageInfo').textContent='Отметьте участок рядом с улицей, не на проезжей части.';return false}if(road.d>120){$('garageInfo').textContent='Выберите участок ближе к улице.';return false}editBuilding({id:'b'+Date.now(),x:wx,z:wz,a:buildingAngle(wx,wz),name:'',url:''});return true}
 function editBuilding(b){buildingDraft={...b};photoToken++;photoBusy=false;garageModal='editor';$('buildingEditor').classList.remove('hidden');$('buildingName').value=b.name||'';$('buildingUrl').value=b.url||'';$('buildingDirection').value=b.direction||'auto';$('buildingPhoto').value='';$('buildingModel').value=b.model||'auto';$('buildingModel').disabled=b.id==='reference';$('buildingPhoto').disabled=b.id==='reference';$('buildingDirection').disabled=b.id==='reference';$('buildingRemove').disabled=b.id==='reference'||!customBuildings.some(v=>v.id===b.id);$('buildingSave').disabled=false;$('buildingPreview').classList.add('hidden');$('buildingLocation').textContent=b.id==='reference'?'Существующий дом по фотографии':'Координаты карты: '+b.x.toFixed(1)+', '+b.z.toFixed(1);$('buildingMessage').textContent=b.id==='reference'?'Для готового дома можно изменить название и ссылку.':'Фото фасада (необязательно). Объект сохраняется на этом устройстве.'}
