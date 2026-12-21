@@ -662,13 +662,14 @@ function updateExcavatorControls(dt){
 }
 function updateExcavatorHUD(){
  const st=construction,visible=!!st&&started&&!garageModal&&!turbo&&flightHeight===0;
- const d=st?Math.hypot(x-st.x,z-st.z):Infinity,near=visible&&d<=12&&Math.abs(speed)<=1.2,show=visible&&(excavatorActive||d<65||excavatorGuide);
+ const d=st?Math.hypot(x-st.x,z-st.z):Infinity,near=visible&&d<=12&&Math.abs(speed)<=1.2,show=visible&&(excavatorActive||near);
  $('excavatorHUD').classList.toggle('hidden',!show);
  $('excavatorControls').classList.toggle('hidden',!excavatorActive);
  $('excavatorSwitch').classList.toggle('hidden',!(near||excavatorActive));
  $('excavatorSwitch').disabled=Math.abs(speed)>1.2;
  $('excavatorSwitch').textContent=excavatorActive?'Вернуться в машину':'Пересесть в экскаватор';
- if(show)$('excavatorInfo').textContent=excavatorActive?'Ковш: '+(st.load?'с землёй':'пуст')+' · высота '+excavatorTip().y.toFixed(1)+' м':'Экскаватор · '+Math.round(d)+' м · жёлтая метка на карте';
+ $('excavatorInfo').classList.toggle('hidden',!excavatorActive);
+ if(excavatorActive&&st)$('excavatorInfo').textContent='Ковш: '+(st.load?'с землёй':'пуст')+' · высота '+excavatorTip().y.toFixed(1)+' м';
 }
 function constructionPin(c,px,pz){
  if(!construction)return;const st=construction,a=px(excavatorActive?x:st.x),b=pz(excavatorActive?z:st.z);
@@ -1244,11 +1245,13 @@ function roadsideMatrix(q){
  return mul(model(q.x+q.vx*d,h,q.z+q.vz*d,q.a+t*.7),new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]));
 }
 function updateRoadSigns(){const host=$('roadSigns');if(host.childElementCount)host.replaceChildren()}
+// Only commercial points get floating world-space signs; ordinary houses never do.
+function commercialWorldSign(b){return isMarket(b)||!!safeBuildingUrl(b.url)||b.billboard===true||/^(?:advertisement|advert|banner|billboard|реклама|рекламный баннер)$/i.test(String(b.type||b.category||''))}
 function updateShopSigns(e,t,portrait){
  const host=$('shopSigns');if(!real||garageModal||!started){host.replaceChildren();return}
  const vp=mul(perspective((portrait?72:62)*Math.PI/180,canvas.width/canvas.height,.12,10000),look(e,t));
  const width=host.clientWidth,height=host.clientHeight;if(!width||!height)return;
- const candidates=[...allEditableBuildings(),...marketBuildings].filter(b=>b.name&&Number.isFinite(b.x)&&Number.isFinite(b.z)).map(b=>({...b,d:Math.hypot(x-b.x,z-b.z)})).filter(b=>b.d<140).sort((a,b)=>a.d-b.d);
+ const candidates=[...allEditableBuildings(),...marketBuildings].filter(b=>commercialWorldSign(b)&&b.name&&Number.isFinite(b.x)&&Number.isFinite(b.z)).map(b=>({...b,d:Math.hypot(x-b.x,z-b.z)})).filter(b=>b.d<140).sort((a,b)=>a.d-b.d);
  const live=new Set(),placed=[],nodes=new Map(Array.from(host.children,n=>[n.dataset.id,n]));
  function place(ax,ay,w,h){if(w>width-8||h>height-8)return null;const stepX=w+6,stepY=h+5;for(let ring=0;ring<=5;ring++){for(let dy=-ring;dy<=ring;dy++)for(let dx=-ring;dx<=ring;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==ring)continue;const left=Math.max(4,Math.min(width-w-4,ax-w/2+dx*stepX)),top=Math.max(4,Math.min(height-h-4,ay-h+dy*stepY));const box={left,top,right:left+w,bottom:top+h};if(!placed.some(p=>box.left<p.right+3&&box.right>p.left-3&&box.top<p.bottom+3&&box.bottom>p.top-3))return box}}return null}
  for(const b of candidates){if(live.size>=12)break;const X=b.x,Y=7,Z=b.z,w=vp[3]*X+vp[7]*Y+vp[11]*Z+vp[15];if(w<=0)continue;const px=(vp[0]*X+vp[4]*Y+vp[8]*Z+vp[12])/w,py=(vp[1]*X+vp[5]*Y+vp[9]*Z+vp[13])/w;if(Math.abs(px)>.94||Math.abs(py)>.92)continue;
