@@ -301,6 +301,16 @@ function demolitionCollision(nx,nz,heading,forward){
 let tankLastShot=0,tankSerial=0,tankDeadUntil=0,tankSafeUntil=0,tankMeshes=null,tankMap=null;
 const tankShots=new Map(),tankKnown=new Map(),tankEffects=[],tankWrecks=[],tankPeerDead=new Map();
 const TANK_GAME_SPEED=42,TANK_GAME_RANGE=100;
+const craters=[],craterEvents=new Map();let craterMesh=null;
+function craterAdd(id,x,z,now=Date.now()){
+ if(craterEvents.has(id))return;craterEvents.set(id,now+120000);
+ let p=craters.find(p=>Math.hypot(p.x-x,p.z-z)<2);
+ if(p){p.r=Math.min(4,p.r+.5);p.until=now+120000}else{if(craters.length>=100)craters.shift();craters.push({x,z,r:2.5,until:now+120000})}
+}
+function craterTick(now=Date.now()){for(let i=craters.length-1;i>=0;i--)if(craters[i].until<=now)craters.splice(i,1);for(const [id,t] of craterEvents)if(t<=now)craterEvents.delete(id)}
+function craterBlocked(ox,oz,nx,nz,id){return craters.some(p=>{if(p.until<=Date.now()||id==='tank'&&p.r<3.5)return false;const a=Math.hypot(ox-p.x,oz-p.z),b=Math.hypot(nx-p.x,nz-p.z);return b<p.r+1&&b<a-.0001})}
+function craterParts(e){if(!craters.length)return [];if(!craterMesh){const m=new Mesh();m.disc(0,0,1,.09,rgb('#292725'));for(let i=0;i<20;i++){const a=i*Math.PI/10,b=a+Math.PI/10;const p=(t,r,y)=>[Math.cos(t)*r,y,Math.sin(t)*r];m.quad(p(a,.67,.10),p(b,.67,.10),p(b,.9,.20),p(a,.9,.20),rgb('#554333'));m.quad(p(a,.9,.20),p(b,.9,.20),p(b,1.15,.06),p(a,1.15,.06),rgb('#89745a'))}craterMesh=m.upload()}return craters.filter(p=>Math.hypot(p.x-e[0],p.z-e[2])<350).map(p=>{const mat=model(p.x,0,p.z,0);mat[0]*=p.r;mat[10]*=p.r;return [craterMesh,mat]})}
+
 function tankSegment(ax,az,bx,bz,B){
  const c=Math.cos(B.a||0),s=Math.sin(B.a||0),dx=ax-B.x,dz=az-B.z;
  const u=dx*c-dz*s,v=dx*s+dz*c,du=(bx-ax)*c-(bz-az)*s,dv=(bx-ax)*s+(bz-az)*c;
@@ -354,15 +364,15 @@ function tankReceive(m){
  const dx=m.x-q.x,dz=m.z-q.z,along=dx*q.dx+dz*q.dz,side=Math.abs(dx*q.dz-dz*q.dx);
  if(along< -6||along>TANK_GAME_RANGE+8||side>8)return;
  if(m.type==='hit'&&m.from===q.from&&!q.done){
-  tankShots.delete(q.id);q.done=true;tankEffect(m.x,m.z);
+  tankShots.delete(q.id);q.done=true;tankEffect(m.x,m.z);if(m.ground===true&&along>TANK_GAME_RANGE-3&&!m.target)craterAdd(q.id,m.x,m.z);
   if(m.target===raceMe&&Math.hypot(x-m.x,z-m.z)<8)tankDestroy(q);
  }else if(m.type==='wreck'&&m.from!==q.from&&peer?.active&&Math.hypot(peer.x-m.x,peer.z-m.z)<25&&Number.isFinite(m.a)&&!q.wrecked){
   q.wrecked=true;tankShots.delete(q.id);if(!q.done)tankEffect(m.x,m.z);q.done=true;tankPeerDead.set(m.from,now+3500);tankWreck(m.x,m.z,m.a);
  }
 }
 function tankStep(dt,now){
- if(tankMap!==real){tankMap=real;tankShots.clear();tankKnown.clear();tankEffects.length=tankWrecks.length=0;tankPeerDead.clear();tankDeadUntil=0}
- tankRespawn(now);
+ if(tankMap!==real){tankMap=real;craters.length=0;craterEvents.clear();tankShots.clear();tankKnown.clear();tankEffects.length=tankWrecks.length=0;tankPeerDead.clear();tankDeadUntil=0}
+ craterTick();tankRespawn(now);
  for(const [id,p] of tankKnown)if(now-p.at>8000)tankKnown.delete(id);
  for(const [id,t] of tankPeerDead)if(t<=now)tankPeerDead.delete(id);
  for(let i=tankWrecks.length-1;i>=0;i--)if(tankWrecks[i].until<=now)tankWrecks.splice(i,1);
@@ -383,11 +393,11 @@ function tankStep(dt,now){
    if(best.kind==='patrol'){const p=best.obj;p.tankDeadUntil=now+3500;p.chase=false;p.returning=true;tankWreck(p.x,p.z,p.a)}
    tankSend({type:'hit',id,x:px,z:pz,target:best.kind==='peer'?best.obj:null});continue
   }
-  q.px=nx;q.pz=nz;q.d+=step;if(q.d>=TANK_GAME_RANGE-.001){tankShots.delete(id);if(q.own){q.done=true;tankEffect(nx,nz);tankSend({type:'hit',id,x:nx,z:nz})}}
+  q.px=nx;q.pz=nz;q.d+=step;if(q.d>=TANK_GAME_RANGE-.001){tankShots.delete(id);if(q.own){q.done=true;tankEffect(nx,nz);craterAdd(id,nx,nz);tankSend({type:'hit',id,x:nx,z:nz,ground:true})}}
  }
 }
 function tankParts(e){
- if(!tankShots.size&&!tankEffects.length&&!tankWrecks.length)return [];
+ if(!tankShots.size&&!tankEffects.length&&!tankWrecks.length)return craterParts(e);
  if(!tankMeshes){
   const make=(w,h,d,col)=>{const m=new Mesh();m.box(0,-h/2,0,w,h,d,rgb(col));return m.upload()};
   const wreck=new Mesh();wreck.box(0,.15,0,1.9,.45,4,rgb('#292725'),.12);wreck.box(.25,.55,-.2,1.4,.45,1.6,rgb('#44413c'),-.3);for(let i=0;i<4;i++)wreck.box(i%2?1.1:-1.1,.05,i<2?-1.4:1.4,.5,.5,.65,rgb('#151515'),i*.4);
@@ -396,7 +406,7 @@ function tankParts(e){
  const out=[],add=(m,px,y,pz,a=0,k=1)=>{if(Math.hypot(px-e[0],pz-e[2])>350)return;const mat=model(px,y,pz,a);for(let i=0;i<12;i++)mat[i]*=k;out.push([tankMeshes[m],mat])};
  for(const q of tankShots.values()){add(0,q.px,2.1,q.pz,q.a);add(1,q.px-q.dx*1.1,2.1,q.pz-q.dz*1.1,q.a)}
  for(const f of tankEffects){const n=f.blast?9:4;for(let i=0;i<n;i++){const a=i*2.39996,r=f.age*(f.blast?4:1.8)*(1+i%3*.25);add(f.age<.35?2:3,f.x+Math.sin(a)*r,1.9+f.age*(1+i%3),f.z+Math.cos(a)*r,a,Math.max(.15,(f.blast?1.7:1)*(1-f.age*.4)))}}
- for(const w of tankWrecks)add(4,w.x,0,w.z,w.a);return out
+ for(const w of tankWrecks)add(4,w.x,0,w.z,w.a);return out.concat(craterParts(e))
 }
 $('tankFire').onclick=tankShoot;
 function restoreDemolished(){const prefix=real?'real:':'demo:';for(const k of houseDamage.keys())if(k.startsWith(prefix))houseDamage.delete(k);for(const k of demolishedHouses)if(k.startsWith(prefix))demolishedHouses.delete(k);makeWorld(roads,real,true);drawMap();toast('Домики восстановлены')}
@@ -765,7 +775,7 @@ function driveContactMove(dt,id,slip=0){
  for(const [peer,t] of impactCooldown)if(now-t>5000)impactCooldown.delete(peer);
  for(let i=0;i<steps;i++){
   const ox=x,oz=z,nx=x+Math.sin(angle+slip)*speed*dt/steps,nz=z+Math.cos(angle+slip)*speed*dt/steps;
-  const boardHit=mantyBoardContact(nx,nz,angle,id);if(boardHit){const oldBoard=mantyBoardContact(ox,oz,angle,id);if(!oldBoard||boardHit.depth>=oldBoard.depth-.001){speed=0;driveSlip=0;driftBoost=0;driftHold=0;break}}
+  if(craterBlocked(ox,oz,nx,nz,id)){speed=0;driveSlip=0;driftBoost=0;driftHold=0;break}const boardHit=mantyBoardContact(nx,nz,angle,id);if(boardHit){const oldBoard=mantyBoardContact(ox,oz,angle,id);if(!oldBoard||boardHit.depth>=oldBoard.depth-.001){speed=0;driveSlip=0;driftBoost=0;driftHold=0;break}}
   // Preserve the existing demolition and excavator rules.
   if(special&&(nx<bounds.minX||nx>bounds.maxX||nz<bounds.minZ||nz>bounds.maxZ||parkedExcavatorCollision(nx,nz)||(id==='excavator'?excavatorCollision(nx,nz):demolitionCollision(nx,nz,angle,keys.gas&&speed>.7)))){speed=0;break}
   const wall=special?null:staticContact(nx,nz,angle,id),peer=playerContact(nx,nz,angle,id,now),h=wall||peer;
