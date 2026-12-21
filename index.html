@@ -15,7 +15,7 @@
 #positionHUD{position:absolute;left:50%;bottom:calc(clamp(110px,22vw,145px) + 32px);transform:translateX(-50%);display:flex;justify-content:space-between;gap:18px;padding:4px 10px;background:#0b1826c7;border-radius:12px;color:#fff;font:600 11px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
 </style></head><body>
 <canvas id="game" aria-label="Трёхмерная игра"></canvas>
-<div id="hud"><button id="raceButton" class="tool" style="position:absolute;left:12px;top:76px;pointer-events:auto;z-index:5">🏁 Гонка</button><div id="raceInfo" style="position:absolute;left:12px;top:122px;max-width:45%;background:#102334dd;color:white;border-radius:8px;padding:6px 9px;font-size:12px;pointer-events:none;display:none"></div><div id="policeInfo" style="position:absolute;left:50%;top:26%;transform:translateX(-50%);background:#17345be8;color:white;border-radius:9px;padding:10px;font-weight:bold;text-align:center;pointer-events:none;display:none"></div><div class="top"><div><button id="settingsToggle" class="tool" aria-label="Настройки" aria-expanded="false">☰</button><button id="recordToggle" class="tool" type="button" aria-label="Начать запись видео" title="Запись видео" data-recording="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/><circle cx="9" cy="12" r="2" fill="#ff5151" stroke="none"/></svg><span id="recordTime"></span></button><div id="settingsPanel" class="hidden"><div class="panel brand" hidden><div class="eyebrow">95 REGION · FREE DRIVE · V12.0 · ГОНКИ И ПАТРУЛЬ</div><h1>Гонки по Джалке</h1><div class="sub" id="status">Карта Джалки · реальные улицы</div></div><div class="tools"><button class="tool" id="real" hidden>Демо-карта</button><button class="tool" id="layersBtn">Слои</button><button class="tool" id="viewReset" title="Вернуть обзор прямо" aria-label="Вернуть камеру назад">↺ Вид</button><button class="tool" id="garageBtn">Гараж</button><button class="tool" id="onlineStatus" type="button" aria-live="polite">Подключение…</button><button class="tool" id="networkCheck" hidden>Проверить связь</button><button class="tool" id="full">⛶</button><button class="tool" id="mapAdminSettings">Администратор карты</button><button class="tool" id="headlightsToggle">Фары: вкл.</button><button class="tool" id="restoreHouses" hidden>↺ Восстановить домики</button><button class="tool" id="findExcavator" hidden>🚜 Найти экскаватор</button><div style="width:100%;padding:8px;background:#102334;border-radius:8px;touch-action:pan-x"><label><input id="engineMute" type="checkbox"> Без звука двигателя</label><label style="display:block">Громкость <span id="engineVolumeLabel">40%</span><input id="engineVolume" type="range" min="0" max="100" value="40" style="width:100%;touch-action:pan-x"></label></div><div style="width:100%;padding:8px;background:#102334;border-radius:8px;touch-action:pan-x"><label>Громкость сигнала <span id="hornVolumeLabel">65%</span><input id="hornVolume" type="range" min="0" max="100" value="65" style="width:100%;touch-action:pan-x"></label></div><span id="mapPublicationStatus" class="sub" role="status"></span></div></div></div><div class="panel mapbox" id="mapbox"><button id="onlineBadge" type="button" data-connected="false" aria-controls="onlinePlayersPanel" aria-expanded="false" title="Список игроков"><span id="onlineDot" aria-hidden="true"></span><span id="onlineBadgeText" aria-live="polite">Онлайн: —</span></button><div class="maphead"><span>КАРТА</span><span>С ↑</span></div><canvas id="mini" width="300" height="270" title="Нажмите для увеличения карты"></canvas><div class="mapfoot" id="mapfoot">▲ Игроки · нажмите: карта</div></div></div>
+<div id="hud"><button id="raceButton" class="tool" style="position:absolute;left:12px;top:76px;pointer-events:auto;z-index:5">🏁 Гонка</button><div id="raceInfo" style="position:absolute;left:12px;top:122px;max-width:45%;background:#102334dd;color:white;border-radius:8px;padding:6px 9px;font-size:12px;pointer-events:none;display:none"></div><div id="policeInfo" style="position:absolute;left:50%;top:26%;transform:translateX(-50%);background:#17345be8;color:white;border-radius:9px;padding:10px;font-weight:bold;text-align:center;pointer-events:none;display:none"></div><div class="top"><div><button id="settingsToggle" class="tool" aria-label="Настройки" aria-expanded="false">☰</button><button id="recordToggle" class="tool" type="button" aria-label="Начать запись видео" title="Запись видео" data-recording="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/><circle cx="9" cy="12" r="2" fill="#ff5151" stroke="none"/></svg><span id="recordTime"></span></button><div id="settingsPanel" class="hidden"><div class="panel brand" hidden><div class="eyebrow">95 REGION · FREE DRIVE · V12.1 · СТАБИЛЬНЫЙ ОНЛАЙН</div><h1>Гонки по Джалке</h1><div class="sub" id="status">Карта Джалки · реальные улицы</div></div><div class="tools"><button class="tool" id="real" hidden>Демо-карта</button><button class="tool" id="layersBtn">Слои</button><button class="tool" id="viewReset" title="Вернуть обзор прямо" aria-label="Вернуть камеру назад">↺ Вид</button><button class="tool" id="garageBtn">Гараж</button><button class="tool" id="onlineStatus" type="button" aria-live="polite">Подключение…</button><button class="tool" id="networkCheck" hidden>Проверить связь</button><button class="tool" id="full">⛶</button><button class="tool" id="mapAdminSettings">Администратор карты</button><button class="tool" id="headlightsToggle">Фары: вкл.</button><button class="tool" id="restoreHouses" hidden>↺ Восстановить домики</button><button class="tool" id="findExcavator" hidden>🚜 Найти экскаватор</button><div style="width:100%;padding:8px;background:#102334;border-radius:8px;touch-action:pan-x"><label><input id="engineMute" type="checkbox"> Без звука двигателя</label><label style="display:block">Громкость <span id="engineVolumeLabel">40%</span><input id="engineVolume" type="range" min="0" max="100" value="40" style="width:100%;touch-action:pan-x"></label></div><div style="width:100%;padding:8px;background:#102334;border-radius:8px;touch-action:pan-x"><label>Громкость сигнала <span id="hornVolumeLabel">65%</span><input id="hornVolume" type="range" min="0" max="100" value="65" style="width:100%;touch-action:pan-x"></label></div><span id="mapPublicationStatus" class="sub" role="status"></span></div></div></div><div class="panel mapbox" id="mapbox"><button id="onlineBadge" type="button" data-connected="false" aria-controls="onlinePlayersPanel" aria-expanded="false" title="Список игроков"><span id="onlineDot" aria-hidden="true"></span><span id="onlineBadgeText" aria-live="polite">Онлайн: —</span></button><div class="maphead"><span>КАРТА</span><span>С ↑</span></div><canvas id="mini" width="300" height="270" title="Нажмите для увеличения карты"></canvas><div class="mapfoot" id="mapfoot">▲ Игроки · нажмите: карта</div></div></div>
 <div id="recordResult" class="panel hidden" role="status"><span id="recordMessage">Видео готово</span><a id="recordDownload" download>Сохранить видео</a><button id="recordClose" type="button" aria-label="Закрыть">✕</button></div><div id="carLabels" aria-hidden="true"></div><div id="roadSigns" style="position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden"></div><div id="shopSigns" style="position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden"></div><a id="buildingEnter" class="hidden" target="_blank" rel="noopener noreferrer"><strong>Войти</strong><span id="buildingEnterName"></span></a><div class="street" id="street">Свободная езда · демо</div><div id="positionHUD"><span id="positionX">X: —</span><span id="positionZ">Z: —</span></div><div id="excavatorHUD" class="hidden"><div id="excavatorInfo"></div><div id="excavatorControls" class="hidden"><button data-exc="swingLeft">↶ Кабина</button><button data-exc="swingRight">Кабина ↷</button><button data-exc="boomUp">Стрела ↑</button><button data-exc="boomDown">Стрела ↓</button><button data-exc="reachOut">Рука ↗</button><button data-exc="reachIn">Рука ↙</button><button data-exc="curlIn">Ковш ↶</button><button data-exc="curlOut">Ковш ↷</button><button id="excavatorDig">⛏ Копать / ломать</button><button id="excavatorDump">Выгрузить</button></div><button id="excavatorSwitch" class="hidden">Пересесть</button></div><button id="tankFire" class="tool hidden" style="position:absolute;right:12px;bottom:190px;pointer-events:auto;background:#a54228;font-weight:800;z-index:5">🔥 ОГОНЬ</button><div id="rightControls"><button id="hornBtn" class="tool" type="button" aria-label="Звуковой сигнал" aria-pressed="false" title="Удерживайте для сигнала"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h5l7-5v16l-7-5H3zM6 15l2 5h3l-2-5M18 8a6 6 0 0 1 0 8M21 5a10 10 0 0 1 0 14"/></svg></button><button class="tool" id="cam">📷 1</button><button class="tool hidden" id="flyUp">↑ Выше</button><button class="tool hidden" id="flyDown">↓ Ниже</button><button class="tool" id="turbo">🛸 Полёт</button></div><div class="bottom"><div id="flightStick" class="hidden" aria-label="Джойстик полёта"><div id="flightKnob"></div></div><div class="pad"><button class="ctrl" data-key="left" aria-label="Повернуть налево">◀</button><button class="ctrl" data-key="right" aria-label="Повернуть направо">▶</button></div><div class="speed"><div class="gear" id="gear">D</div><b id="speed">0</b><small>КМ/Ч<span id="dist">0.00</span></small></div><div class="pad"><button class="ctrl brake" data-key="brake" aria-label="Тормоз и задний ход">↓</button><button class="ctrl gas" data-key="gas" aria-label="Газ">↑</button></div></div>
 <div class="panel notice" id="intro"><h2>Свободная поездка</h2><p>Держите «ГАЗ» и поворачивайте стрелками. Тормоз при остановке включает задний ход.<br>Проведите пальцем по экрану, чтобы осмотреться на 360°.<br>Вы уже на настоящих улицах Джалки. Дома условные.</p><button id="start">Поехали!</button></div><div class="toast" id="toast"></div><div class="credits" id="credit">Демонстрационная местность · 3D</div></div><div id="error" class="error hidden"><div>Для игры нужен WebGL. Откройте файл в Chrome или Safari с включённым аппаратным ускорением.</div></div>
 <div id="garageMap" class="hidden"><div class="garageCard"><div class="garageRow"><h2>Карта Джалки · гараж</h2><div><button id="mapAdmin">Админ</button> <button id="mapPublishDirect" class="confirm hidden">Опубликовать обновление</button> <button id="mapLayersBtn">Слои</button> <button id="closeGarageMap">Закрыть ✕</button></div></div><p>Один палец — перемещение. Два пальца — масштаб. Нажмите на улицу для отметки гаража.</p><canvas id="garageCanvas" width="800" height="450" aria-label="Карта для выбора гаража"></canvas><div class="garageRow"><div class="garageRow"><button id="mapHere">Машина</button><button id="mapOverview">Вся карта</button><button id="buildingMode">Добавить дом</button><button id="moveObjects">Переместить</button><button id="buildingExport">Экспорт</button></div><div class="garageRow"><button id="garageDelete">Удалить</button><button id="garageSave" class="confirm" disabled>Сохранить гараж</button></div></div><button id="findModernHome" style="width:100%;background:#ffe066;color:#17212b;font-weight:700;padding:10px;border-radius:10px">Найти новый дом</button><p id="garageInfo">Выберите место на дороге.</p></div></div>
@@ -709,29 +709,29 @@ function update(dt){
 }
 
 // V11.7: deterministic village cattle, shared clock, local horn avoidance.
-let cattleRoads=null,cattle=[],cattleMeshes=null;
+let cattleRoads=null,cattle=[],cattleMeshes=null,cattleCache=[],cattleAt=-Infinity,cattleEye=null;
 function cattleParts(e){
  if(!real)return [];
- if(cattleRoads!==roads){cattleRoads=roads;cattle=[];let groups=Array.from({length:53},(_,i)=>i<20?1:i<40?2:5),pool=segments.filter(q=>q.l>24&&!q.main);for(let i=0;i<53;i++){let q=pool[Math.floor(i*pool.length/53)];if(!q)continue;let ux=q.dx/q.l,uz=q.dz/q.l,side=i%2?1:-1;for(let j=0;j<groups[i];j++){let t=q.l*(.35+.3*((i*17%19)/19))+(j-2)*2.5,off=q.w/2+3.8;cattle.push({x:q.a[0]+ux*t-uz*off*side,z:q.a[1]+uz*t+ux*off*side,a:Math.atan2(ux,uz),phase:i*1.73+(i>=48?0:j*2.1),color:i>=48?3:(i+j)%3,sheep:i>=48,nx:-uz*side,nz:ux*side,offset:0,until:0,hitUntil:0})}}}
+ if(cattleRoads!==roads){cattleRoads=roads;cattle=[];cattleAt=-Infinity;let groups=Array.from({length:53},(_,i)=>i<20?1:i<40?2:5),pool=segments.filter(q=>q.l>24&&!q.main);for(let i=0;i<53;i++){let q=pool[Math.floor(i*pool.length/53)];if(!q)continue;let ux=q.dx/q.l,uz=q.dz/q.l,side=i%2?1:-1;for(let j=0;j<groups[i];j++){let t=q.l*(.35+.3*((i*17%19)/19))+(j-2)*2.5,off=q.w/2+3.8;cattle.push({x:q.a[0]+ux*t-uz*off*side,z:q.a[1]+uz*t+ux*off*side,a:Math.atan2(ux,uz),phase:i*1.73+(i>=48?0:j*2.1),color:i>=48?3:(i+j)%3,sheep:i>=48,nx:-uz*side,nz:ux*side,offset:0,until:0,hitUntil:0})}}}
  if(!cattleMeshes){cattleMeshes=[];for(let k=0;k<4;k++){let frames=[];for(let f=0;f<4;f++){let m=new Mesh();if(k===3){let wool=rgb('#e6dfce'),dark=rgb('#4a443d');m.box(0,.35,0,.68,.65,1.05,wool);m.box(0,.48,.54,.35,.40,.40,dark);for(let side of [-1,1]){m.box(side*.22,.72,.54,.22,.10,.13,dark);for(let end of [-1,1])m.box(side*.21,0,end*.33+Math.sin(f*Math.PI/2)*side*end*.09,.10,.40,.11,dark)}frames.push(m.upload());continue}let hide=rgb(['#e7e2d4','#a86c40','#373331'][k]),dark=rgb('#39312c');m.box(0,.68,0,.76,.76,1.65,hide);m.box(0,.85,.85,.46,.54,.53,hide);m.box(0,.85,1.18,.49,.42,.45,hide);m.box(0,.82,1.43,.43,.22,.15,rgb('#ad9180'));for(let side of [-1,1]){m.box(side*.32,1.19,1.12,.28,.12,.19,hide);m.box(side*.20,1.32,1.10,.10,.19,.12,rgb('#c6b89a'));m.box(side*.25,1.14,1.29,.035,.065,.065,dark);for(let end of [-1,1]){let swing=Math.sin(f*Math.PI/2)*side*end*.13;m.box(side*.26,0,end*.59+swing,.16,.73,.18,hide);m.box(side*.26,0,end*.59+swing,.17,.12,.19,dark)}}m.box(0,.48,-.89,.09,.75,.10,dark);if(k===0){m.box(.384,.88,-.28,.018,.42,.65,dark);m.box(-.384,.98,.30,.018,.36,.53,dark)}frames.push(m.upload())}cattleMeshes.push(frames)}}
- let t=Date.now()/1000,out=[],now=performance.now();for(let q of cattle){if(Math.hypot(q.x-e[0],q.z-e[2])>125)continue;let p=t*.12+q.phase,walk=Math.sin(p)*2.6,px=q.x+Math.sin(q.a)*walk,pz=q.z+Math.cos(q.a)*walk,a=q.a+(Math.cos(p)<0?Math.PI:0);let honk=hornActive(now)&&Math.hypot(px-x,pz-z)<20;for(const h of remoteHorns.values())if(h.until>now&&Math.hypot(px-h.x,pz-h.z)<20)honk=true;if(honk)q.until=now+10000;let dt=Math.min(.05,Math.max(0,(now-(q.last||now))/1000));q.last=now;let goal=now<q.until?3:0;q.offset+=Math.sign(goal-q.offset)*Math.min(Math.abs(goal-q.offset),dt*(q.sheep?2.8:1.4));px+=q.nx*q.offset;pz+=q.nz*q.offset;q.px=px;q.pz=pz;if(Math.abs(goal-q.offset)>.1)a=Math.atan2(q.nx,q.nz)+(goal<q.offset?Math.PI:0);let f=Math.abs(Math.cos(p))<.25?0:Math.floor(t*4+q.phase)%4,mat=model(px,0,pz,a);if(now<q.hitUntil){let c=Math.cos(1.45),v=Math.sin(1.45);mat=mul(mat,new Float32Array([c,v,0,0,-v,c,0,0,0,0,1,0,0,.5,0,1]));f=0}out.push([cattleMeshes[q.color][f],mat])}return out;
+ let now=performance.now();if(now-cattleAt<50&&cattleEye&&Math.hypot(e[0]-cattleEye[0],e[2]-cattleEye[2])<5)return cattleCache;cattleAt=now;cattleEye=[...e];let t=Date.now()/1000,out=[],radius=gl?125:80,localHorn=hornActive(now),horns=[...remoteHorns.values()].filter(h=>h.until>now);for(let q of cattle){let visible=Math.hypot(q.x-e[0],q.z-e[2])<=radius;if(!visible&&Math.hypot(q.x-x,q.z-z)>35)continue;let p=t*.12+q.phase,walk=Math.sin(p)*2.6,px=q.x+Math.sin(q.a)*walk,pz=q.z+Math.cos(q.a)*walk,a=q.a+(Math.cos(p)<0?Math.PI:0);let honk=localHorn&&Math.hypot(px-x,pz-z)<20;for(const h of horns)if(Math.hypot(px-h.x,pz-h.z)<20)honk=true;if(honk)q.until=now+10000;let dt=Math.min(.05,Math.max(0,(now-(q.last||now))/1000));q.last=now;let goal=now<q.until?3:0;q.offset+=Math.sign(goal-q.offset)*Math.min(Math.abs(goal-q.offset),dt*(q.sheep?2.8:1.4));px+=q.nx*q.offset;pz+=q.nz*q.offset;q.px=px;q.pz=pz;if(!visible)continue;if(Math.abs(goal-q.offset)>.1)a=Math.atan2(q.nx,q.nz)+(goal<q.offset?Math.PI:0);let f=Math.abs(Math.cos(p))<.25?0:Math.floor(t*4+q.phase)%4,mat=model(px,0,pz,a);if(now<q.hitUntil){let c=Math.cos(1.45),v=Math.sin(1.45);mat=mul(mat,new Float32Array([c,v,0,0,-v,c,0,0,0,0,1,0,0,.5,0,1]));f=0}out.push([cattleMeshes[q.color][f],mat])}return cattleCache=out;
 }
 
-function hitAnimals(px,pz,id){if(!real||Math.abs(speed)<.7)return;let now=performance.now();for(let q of cattle){if(!Number.isFinite(q.px)||now<(q.cooldown||0)||Math.hypot(px-q.px,pz-q.pz)>2.1)continue;q.cooldown=now+3500;policeViolation();q.until=now+10000;if(Math.abs(speed)>5)q.hitUntil=now+2500;speed*=q.sheep?.83:.55;}}
+function hitAnimals(px,pz,id){if(!real||Math.abs(speed)<.7)return;let now=performance.now();for(let q of cattle){if(!Number.isFinite(q.px)||now-(q.last||0)>500||now<(q.cooldown||0)||Math.hypot(px-q.px,pz-q.pz)>2.1)continue;q.cooldown=now+3500;policeViolation();q.until=now+10000;if(Math.abs(speed)>5)q.hitUntil=now+2500;speed*=q.sheep?.83:.55;}}
 
 /* V12.0: local patrol simulation and two-player races on the existing Realtime channel. */
-let patrols=[],patrolRoads=null,patrolMeshes=null,policeUntil=0,policeHold=null,policeGrace=0,policeAudio=null;
+let patrols=[],patrolRoads=null,patrolMeshes=null,policeUntil=0,policeHold=null,policeGrace=0,policeAudio=null,patrolLinks=new Map(),policeAudioAt=0,policeClearAt=0;
 function initPatrols(){
- if(!real)return;if(patrolRoads===roads)return;patrolRoads=roads;patrols=[];
+ if(!real)return;if(patrolRoads===roads)return;patrolRoads=roads;patrols=[];patrolLinks.clear();
  const pool=segments.filter(q=>q.l>40&&q.main);const list=pool.length?pool:segments.filter(q=>q.l>20);
  for(let i=0;i<3;i++){let q=list[Math.floor((i+.5)*list.length/3)];if(!q)continue;let t=q.l*.45;patrols.push({x:q.a[0]+q.dx*t/q.l,z:q.a[1]+q.dz*t/q.l,a:Math.atan2(q.dx,q.dz),q,t,dir:1,chase:false,route:[],planAt:0})}
 }
 function policeViolation(){if(!real||!started||turbo||flightHeight>0||Date.now()<Math.max(policeUntil,policeGrace))return;initPatrols();for(const p of patrols)if(Math.hypot(p.x-x,p.z-z)<=100){p.chase=true;p.planAt=0}}
-function patrolNext(p){let end=p.dir>0?p.q.b:p.q.a,choices=segments.filter(q=>q!==p.q&&(Math.hypot(q.a[0]-end[0],q.a[1]-end[1])<.25||Math.hypot(q.b[0]-end[0],q.b[1]-end[1])<.25));if(!choices.length){p.dir*=-1;return}p.q=choices[Math.floor(Math.random()*choices.length)];p.dir=Math.hypot(p.q.a[0]-end[0],p.q.a[1]-end[1])<.25?1:-1;p.t=p.dir>0?0:p.q.l}
+function patrolNext(p){let end=p.dir>0?p.q.b:p.q.a,choices=patrolLinks.get(p.q)?.[p.dir];if(!choices){choices=segments.filter(q=>q!==p.q&&(Math.hypot(q.a[0]-end[0],q.a[1]-end[1])<.25||Math.hypot(q.b[0]-end[0],q.b[1]-end[1])<.25));let links=patrolLinks.get(p.q)||{};links[p.dir]=choices;patrolLinks.set(p.q,links)}if(!choices.length){p.dir*=-1;return}p.q=choices[Math.floor(Math.random()*choices.length)];p.dir=Math.hypot(p.q.a[0]-end[0],p.q.a[1]-end[1])<.25?1:-1;p.t=p.dir>0?0:p.q.l}
 function policeStep(dt){
  const now=Date.now();if(!real){$('policeInfo').style.display='none';return}initPatrols();
  if(started&&Math.abs(speed)*3.6>100&&!garageModal)policeViolation();
- if(policeHold&&now<policeUntil){x=policeHold.x;z=policeHold.z;angle=policeHold.a;speed=0;turbo=false;flightHeight=0;clearKeys();$('speed').textContent='0'}
+ if(policeHold&&now<policeUntil){x=policeHold.x;z=policeHold.z;angle=policeHold.a;speed=0;turbo=false;flightHeight=0;if(now-policeClearAt>150){policeClearAt=now;clearKeys()}if($('speed').textContent!=='0')$('speed').textContent='0'}
  else if(policeHold){policeHold=null;policeGrace=now+4000;for(const p of patrols){p.chase=false;let n=nearest(p.x,p.z);if(n.s){p.q=n.s;p.t=clamp(((p.x-p.q.a[0])*p.q.dx+(p.z-p.q.a[1])*p.q.dz)/p.q.l,0,p.q.l)}}}
  for(const p of patrols){
   if(p.chase){if(policeHold)continue;if(turbo||flightHeight>0||garageModal)continue;let dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d<4){policeUntil=now+30000;policeHold={x,z,a:angle};speed=0;clearKeys();break}
@@ -739,13 +739,13 @@ function policeStep(dt){
    if(!staticContact(nx,nz,a,'sedan')){p.x=nx;p.z=nz;p.a=a}else{for(const turn of [.65,-.65,1.3,-1.3,2,-2]){let b=a+turn,xx=p.x+Math.sin(b)*step,zz=p.z+Math.cos(b)*step;if(!staticContact(xx,zz,b,'sedan')){p.x=xx;p.z=zz;p.a=b;break}}}
   }else{p.t+=p.dir*dt*12;if(p.t>=p.q.l||p.t<=0){p.t=clamp(p.t,0,p.q.l);patrolNext(p)}p.x=p.q.a[0]+p.q.dx*p.t/p.q.l;p.z=p.q.a[1]+p.q.dz*p.t/p.q.l;p.a=Math.atan2(p.q.dx*p.dir,p.q.dz*p.dir)}
  }
- let chasing=patrols.some(p=>p.chase),info=$('policeInfo');info.style.display=policeHold||chasing?'block':'none';info.textContent=policeHold?'ДПС · задержание '+Math.max(1,Math.ceil((policeUntil-now)/1000))+' сек.':'🚨 ДПС требует остановиться!';
- if(engineAudio?.ctx){try{let c=engineAudio.ctx;if(!policeAudio||policeAudio.ctx!==c){let o=c.createOscillator(),g=c.createGain();o.type='triangle';g.gain.value=0;o.connect(g);g.connect(c.destination);o.start();policeAudio={ctx:c,o,g}}let d=Math.min(...patrols.filter(p=>p.chase).map(p=>Math.hypot(p.x-x,p.z-z)));policeAudio.o.frequency.setTargetAtTime(650+250*Math.sin(now/220),c.currentTime,.04);policeAudio.g.gain.setTargetAtTime(chasing&&!document.hidden?.08*Math.max(0,1-d/180):0,c.currentTime,.08)}catch{}}
+ let chasing=patrols.some(p=>p.chase),info=$('policeInfo');let display=policeHold||chasing?'block':'none',message=policeHold?'ДПС · задержание '+Math.max(1,Math.ceil((policeUntil-now)/1000))+' сек.':'🚨 ДПС требует остановиться!';if(info.style.display!==display)info.style.display=display;if(info.textContent!==message)info.textContent=message;
+ if(engineAudio?.ctx&&now-policeAudioAt>=100){policeAudioAt=now;try{let c=engineAudio.ctx;if(!policeAudio||policeAudio.ctx!==c){let o=c.createOscillator(),g=c.createGain();o.type='triangle';g.gain.value=0;o.connect(g);g.connect(c.destination);o.start();policeAudio={ctx:c,o,g}}let d=Math.min(...patrols.filter(p=>p.chase).map(p=>Math.hypot(p.x-x,p.z-z)));policeAudio.o.frequency.setTargetAtTime(650+250*Math.sin(now/220),c.currentTime,.04);policeAudio.g.gain.setTargetAtTime(chasing&&!document.hidden?.08*Math.max(0,1-d/180):0,c.currentTime,.08)}catch{}}
 }
 function patrolParts(e){if(!real)return [];initPatrols();if(!patrolMeshes){patrolMeshes=[];for(let k=0;k<3;k++){let m=new Mesh(),w=rgb('#eeeeee'),b=rgb('#2462b5'),glass=rgb('#304658');m.box(0,.35,0,1.9,.65,4.4,w);m.box(0,1,-.15,1.55,.62,2.1,glass);m.box(0,1.62,-.15,1.58,.08,2.1,w);for(let side of [-1,1]){m.box(side*.955,.65,0,.03,.24,3.8,b);for(let end of [-1,1])m.box(side*.92,.05,end*1.35,.35,.65,.7,rgb('#24272a'))}m.box(-.38,1.70,0,.65,.19,.3,rgb(k===1?'#48baff':'#244d9b'));m.box(.38,1.70,0,.65,.19,.3,rgb(k===2?'#ff3e42':'#792d35'));patrolMeshes.push(m.upload())}}
  return patrols.filter(p=>Math.hypot(p.x-e[0],p.z-e[2])<350).map(p=>[patrolMeshes[p.chase?1+Math.floor(Date.now()/180)%2:0],model(p.x,0,p.z,p.a)])}
 function patrolPins(g,px,pz){if(!real)return;initPatrols();for(const p of patrols){g.save();g.translate(px(p.x),pz(p.z));g.rotate(-p.a);g.fillStyle=p.chase&&Math.floor(Date.now()/200)%2?'#ff4545':'#339dff';g.strokeStyle='#fff';g.lineWidth=1.3;g.beginPath();g.moveTo(0,9);g.lineTo(-5,-5);g.lineTo(0,-2);g.lineTo(5,-5);g.closePath();g.fill();g.stroke();g.restore()}}
-let raceNet=null,raceMe='',raceState=null,raceInvite=null,raceAccept=null,raceLast=0,raceSeen=0,raceResultId='',raceReady=false;
+let raceNet=null,raceMe='',raceState=null,raceInvite=null,raceAccept=null,raceLast=0,raceSeen=0,raceResultId='',raceReady=false,racePeerAt=0,racePauseAt=0,raceFrozenAt=0;
 const raceIdOk=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/i.test(v);
 function raceSend(p){return raceNet?.ready()&&raceNet.race({...p,from:raceMe})}
 function racePoint(){let q=segments[Math.floor(Math.random()*segments.length)],t=.2+Math.random()*.6;return{x:q.a[0]+q.dx*t,z:q.a[1]+q.dz*t}}
@@ -754,26 +754,39 @@ function raceWins(){return Math.max(0,Number(getSaved('djalka-race-wins:'+raceMe
 function raceRecord(){if(raceState?.phase==='done'&&raceState.id!==raceResultId){raceResultId=raceState.id;if(raceState.winner===raceMe)saveLocal('djalka-race-wins:'+raceMe,raceWins()+1)}}
 function raceReceive(m){if(!real||!raceIdOk(m?.from)||m.from===raceMe||!raceIdOk(m.id))return;let now=Date.now();
  if(m.type==='invite'&&!raceState&&!raceAccept){raceInvite={id:m.id,host:m.from,until:now+3500};return}
- if(m.type==='accept'&&raceState?.host===raceMe&&raceState.id===m.id&&raceState.phase==='invite'){let start=racePoint(),finish=racePoint();for(let i=0;i<80&&Math.hypot(finish.x-start.x,finish.z-start.z)<400;i++)finish=racePoint();raceState={...raceState,guest:m.from,start,finish,phase:'meet',until:now+180000,rev:1};return}
+ if(m.type==='accept'&&raceState?.host===raceMe&&raceState.id===m.id&&raceState.phase==='invite'){let start=racePoint(),finish=racePoint();for(let i=0;i<80&&Math.hypot(finish.x-start.x,finish.z-start.z)<400;i++)finish=racePoint();racePeerAt=now;racePauseAt=0;raceState={...raceState,guest:m.from,start,finish,phase:'meet',until:now+180000,rev:1};return}
+ if(m.type==='pulse'&&raceState?.host===raceMe&&raceState.id===m.id&&raceState.guest===m.from){racePeerAt=now;return}
+ if(m.type==='cancel'&&raceState?.host===m.from&&raceState.id===m.id){raceState=null;return}
  if(m.type==='leave'&&raceState?.host===raceMe&&raceState.id===m.id&&raceState.guest===m.from){raceState=null;return}
  if(m.type!=='state'||m.host!==m.from||m.guest!==raceMe||!['meet','count','run','done'].includes(m.phase)||!raceValidPoint(m.start)||!raceValidPoint(m.finish)||!Number.isInteger(m.rev)||!Number.isFinite(m.remaining))return;
  if(!(raceAccept?.id===m.id&&raceAccept.host===m.host)&&!(raceState?.id===m.id&&raceState.host===m.host))return;
- if(raceState&&raceState.rev>m.rev)return;raceAccept=null;raceSeen=now;raceState={id:m.id,host:m.host,guest:m.guest,start:m.start,finish:m.finish,phase:m.phase,rev:m.rev,winner:m.winner,until:now+clamp(m.remaining,0,300000)};raceRecord();
+ if(raceState&&raceState.rev>m.rev)return;raceAccept=null;raceSeen=now;raceState={id:m.id,host:m.host,guest:m.guest,start:m.start,finish:m.finish,phase:m.phase,rev:m.rev,winner:m.winner,paused:m.paused===true,until:now+clamp(m.remaining,0,300000)};raceRecord();
 }
-function raceClick(){if(!real||!raceNet?.ready()||!raceMe){toast('Для гонки нужно подключение LIVE');return}if(raceState){if(raceState.host!==raceMe)raceSend({type:'leave',id:raceState.id});raceState=null;raceInvite=null;return}if(raceAccept){raceAccept=null;return}if(raceInvite&&raceInvite.until>Date.now()){raceAccept={...raceInvite,until:Date.now()+6000};raceSend({type:'accept',id:raceAccept.id});return}raceState={id:crypto.randomUUID(),host:raceMe,phase:'invite',until:Date.now()+30000,rev:0};raceLast=0}
-function raceStep(){let now=Date.now(),b=$('raceButton'),info=$('raceInfo');if(!real){raceState=raceInvite=raceAccept=null;b.style.display='none';info.style.display='none';return}b.style.display='';if(raceInvite&&raceInvite.until<now)raceInvite=null;if(raceAccept&&raceAccept.until<now)raceAccept=null;
- let r=raceState;if(r&&r.host!==raceMe&&now-raceSeen>6000){raceState=r=null}
- if(r&&r.host===raceMe){let peer=remotePlayers.get(r.guest),fresh=peer?.active&&performance.now()-peer.received<3000,nearPoint=(p,pt)=>Math.hypot(p.x-pt.x,p.z-pt.z)<9,own={x,z},ground=!turbo&&flightHeight===0&&!garageModal&&!excavatorActive&&!policeHold;
-  if(r.phase==='meet'&&fresh&&ground&&nearPoint(own,r.start)&&nearPoint(peer,r.start)&&Math.abs(speed)<2&&Math.abs(peer.speed)<2&&peer.height<1){r.phase='count';r.until=now+3000;r.rev++}
-  else if(r.phase==='count'&&now>=r.until){r.phase='run';r.until=now+300000;r.rev++}
-  else if(r.phase==='run'){let a=ground&&nearPoint(own,r.finish),c=fresh&&peer.height<1&&nearPoint(peer,r.finish);if(a||c){r.winner=a?raceMe:r.guest;r.phase='done';r.until=now+12000;r.rev++;raceRecord()}}
-  if(now>=r.until&&r.phase!=='count'){raceState=r=null}
+function raceClick(){if(!real||!raceNet?.ready()||!raceMe){toast('Для гонки нужно подключение LIVE');return}if(raceState){raceSend({type:raceState.host!==raceMe?'leave':'cancel',id:raceState.id});raceState=null;raceInvite=null;return}if(raceAccept){raceAccept=null;return}if(raceInvite&&raceInvite.until>Date.now()){raceAccept={...raceInvite,until:Date.now()+30000};raceSend({type:'accept',id:raceAccept.id});return}raceState={id:crypto.randomUUID(),host:raceMe,phase:'invite',until:Date.now()+30000,rev:0};raceLast=0}
+function raceBlocked(){let r=raceState;return !!(r&&['meet','count','run'].includes(r.phase)&&(r.phase==='count'||r.paused||!raceNet?.ready()||(r.host!==raceMe&&Date.now()-raceSeen>3500)))}
+function raceStep(){let now=Date.now(),b=$('raceButton'),info=$('raceInfo');if(!real){raceState=raceInvite=raceAccept=null;b.style.display='none';info.style.display='none';return}if(b.style.display==='none')b.style.display='';if(raceInvite&&raceInvite.until<now)raceInvite=null;if(raceAccept&&raceAccept.until<now)raceAccept=null;
+ let r=raceState;if(r&&r.host!==raceMe&&now-raceSeen>65000){raceState=r=null;toast('Гонка отменена: соперник не вернулся')}
+ if(r&&r.host===raceMe){
+  let peer=remotePlayers.get(r.guest),fresh=peer?.active&&performance.now()-peer.received<4000,nearPoint=(p,pt)=>Math.hypot(p.x-pt.x,p.z-pt.z)<9,own={x,z},ground=!turbo&&flightHeight===0&&!garageModal&&!excavatorActive&&!policeHold;
+  if(['meet','count','run'].includes(r.phase)){
+   const connected=raceNet?.ready()&&now-racePeerAt<3500&&fresh;
+   if(!connected&&!r.paused){r.paused=true;r.remaining=Math.max(0,r.until-now);racePauseAt=now;r.rev++}
+   if(r.paused&&connected){r.paused=false;r.until=now+r.remaining;if(r.phase==='count'){r.phase='meet';r.until=now+180000}r.rev++}
+   if(r.paused&&now-racePauseAt>60000){raceSend({type:'cancel',id:r.id});raceState=r=null;toast('Гонка отменена: нет связи')}
+  }
+  if(r&&!r.paused){
+   if(r.phase==='meet'&&fresh&&ground&&nearPoint(own,r.start)&&nearPoint(peer,r.start)&&Math.abs(speed)<2&&Math.abs(peer.speed)<2&&peer.height<1){r.phase='count';r.until=now+3000;r.rev++}
+   else if(r.phase==='count'&&now>=r.until){r.phase='run';r.until=now+300000;r.rev++}
+   else if(r.phase==='run'){let a=ground&&nearPoint(own,r.finish),c=fresh&&peer.height<1&&nearPoint(peer,r.finish);if(a||c){r.winner=a?raceMe:r.guest;r.phase='done';r.until=now+60000;r.rev++;raceRecord()}}
+   if(now>=r.until&&r.phase!=='count'){raceState=r=null}
+  }
  }
- if(now-raceLast>=300){raceLast=now;if(raceAccept)raceSend({type:'accept',id:raceAccept.id});if(r?.host===raceMe){if(r.phase==='invite')raceSend({type:'invite',id:r.id});else raceSend({type:'state',...r,remaining:Math.max(0,r.until-now)})}}
- if(r&&r.phase==='count'){speed=0;clearKeys()}
+ if(now-raceLast>=350){raceLast=now;if(raceAccept)raceSend({type:'accept',id:raceAccept.id});if(r?.host===raceMe){if(r.phase==='invite')raceSend({type:'invite',id:r.id});else raceSend({type:'state',...r,remaining:r.paused?r.remaining:Math.max(0,r.until-now)})}else if(r)raceSend({type:'pulse',id:r.id})}
+ if(raceBlocked()){speed=0;if(now-raceFrozenAt>150){raceFrozenAt=now;clearKeys()}}
  if(r?.phase==='done'&&now>=r.until)raceState=r=null;
- b.textContent=r?'✕ Гонка':raceAccept?'Ожидание…':raceInvite?'🏁 Принять вызов':'🏁 Гонка';
- info.style.display=r||raceInvite||raceAccept?'block':'none';info.textContent=(r?({invite:'Ожидание соперника',meet:'Подъедьте к зелёной точке старта и остановитесь',count:'Старт через '+Math.max(1,Math.ceil((r.until-now)/1000)),run:'🏁 К жёлтой точке финиша!',done:r.winner===raceMe?'🏆 Победа!':'Соперник победил'}[r.phase]):raceAccept?'Подключение к гонке…':'Вас вызывают на гонку')+' · Побед: '+raceWins();
+ let label=r?'✕ Гонка':raceAccept?'Ожидание…':raceInvite?'🏁 Принять вызов':'🏁 Гонка',display=r||raceInvite||raceAccept?'block':'none';
+ if(b.textContent!==label)b.textContent=label;if(info.style.display!==display)info.style.display=display;
+ if(display==='block'){let waiting=r&&['meet','count','run'].includes(r.phase)&&(r.paused||!raceNet?.ready()||(r.host!==raceMe&&now-raceSeen>3500));let message=(waiting?'Связь прервана · гонка на паузе':r?({invite:'Ожидание соперника',meet:'Подъедьте к зелёной точке старта и остановитесь',count:'Старт через '+Math.max(1,Math.ceil((r.until-now)/1000)),run:'🏁 К жёлтой точке финиша!',done:r.winner===raceMe?'🏆 Победа!':'Соперник победил'}[r.phase]):raceAccept?'Подключение к гонке…':'Вас вызывают на гонку')+' · Побед: '+raceWins();if(info.textContent!==message)info.textContent=message}
 }
 function racePins(g,px,pz){let r=raceState;if(!r||!r.start)return;let p=r.phase==='run'||r.phase==='done'?r.finish:r.start;g.save();g.fillStyle=r.phase==='run'||r.phase==='done'?'#ffda45':'#3ef28c';g.strokeStyle='white';g.lineWidth=2;g.beginPath();g.arc(px(p.x),pz(p.z),7,0,Math.PI*2);g.fill();g.stroke();g.font='bold 11px system-ui';g.fillText(r.phase==='run'||r.phase==='done'?'ФИНИШ':'СТАРТ',px(p.x)+10,pz(p.z)-6);g.restore()}
 $('raceButton').onclick=raceClick;
@@ -1292,7 +1305,7 @@ function remotePins(c,px,pz){
   if(!p.active){if(a<4||a>W-4||b<4||b>H-4)continue;c.fillStyle='#81929e';c.beginPath();c.arc(a,b,3,0,Math.PI*2);c.fill();continue}
   const ownX=px(x),ownZ=pz(z);if(Math.hypot(a-ownX,b-ownZ)<15){a=ownX+17;b=ownZ}
   a=Math.max(11,Math.min(W-11,a));b=Math.max(11,Math.min(H-11,b));
-  c.save();c.translate(a,b);c.rotate(-p.angle);c.fillStyle='#ffd064';c.strokeStyle='#101b26';c.lineWidth=2.2;
+  c.save();c.translate(a,b);c.rotate(-p.angle);c.fillStyle=p.stale?'#9ca9b3':'#ffd064';c.strokeStyle='#101b26';c.lineWidth=2.2;
   c.beginPath();c.moveTo(0,10);c.lineTo(-6,-7);c.lineTo(0,-3);c.lineTo(6,-7);c.closePath();c.stroke();c.fill();c.restore();
  }
 }
@@ -1310,7 +1323,7 @@ function racingRows(rows,id,now=Date.now(),observed=new Map()){
   present.add(p.id);const stamp=Date.parse(p.updated_at),age=now-stamp,old=observed.get(p.id);
   const changedAt=old&&old.stamp!==p.updated_at&&Number.isFinite(stamp)?now:old?.changedAt??-Infinity;
   observed.set(p.id,{stamp:p.updated_at,changedAt});
-  const active=Number.isFinite(stamp)&&((age>=-60000&&age<15000)||now-changedAt<15000);
+  const active=Number.isFinite(stamp)&&((age>=-60000&&age<25000)||now-changedAt<25000);
   if(active){online++;if(Math.abs(num(p.speed))>.5)moving++}
   if(p.id===id)continue;
   const a=num(active?p.x:p.garage_x),b=num(active?p.z:p.garage_z),angle=num(p.angle),speed=num(p.speed);
@@ -1320,19 +1333,26 @@ function racingRows(rows,id,now=Date.now(),observed=new Map()){
  return{players,online,moving}
 }
 function angleDelta(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a))}
+// V12.1: never replace a fresh live packet with an older REST snapshot.
+const PEER_STALE=8000,PEER_KEEP=60000;
 function setRemote(id,p,now,source){
  const old=remotePlayers.get(id);
- if(!old||old.active!==p.active||Math.hypot(old.x-p.x,old.z-p.z)>100){
-  remotePlayers.set(id,{...p,tx:p.x,tz:p.z,ta:p.angle,th:p.height||0,received:now,source,liveAt:source==='rt'?now:-Infinity});return
+ if(source==='db'&&old){
+  if(now-old.liveAt<2500)return;
+  if(!p.active&&old.active)return;
+  if(p.stamp===old.dbStamp||p.stamp===old.stamp)return;
+  const incoming=Date.parse(p.stamp),previous=Date.parse(old.stamp);
+  if(Number.isFinite(incoming)&&Number.isFinite(previous)&&incoming<previous)return;
  }
- if(source==='db'&&old.source==='rt'&&now-old.liveAt<3000)return;
- if(source==='db'&&old.stamp===p.stamp&&old.tx===p.x&&old.tz===p.z&&old.ta===p.angle&&old.car===p.car&&sameCarLabel(old,p)&&sameTune(old.tune,p.tune)&&old.source==='db')return;
- Object.assign(old,{tx:p.x,tz:p.z,ta:p.angle,th:p.height||0,car:p.car,tune:p.tune,...normalizeCarLabel(p),active:p.active,speed:p.speed,stamp:p.stamp,received:now,source,liveAt:source==='rt'?now:old.liveAt});
- if(source==='rt'){old.instance=p.instance;old.seq=p.seq}
+ if(!old){remotePlayers.set(id,{...p,tx:p.x,tz:p.z,ta:p.angle,th:p.height||0,received:now,source,liveAt:source==='rt'?now:-Infinity,dbStamp:source==='db'?p.stamp:null,stale:false});return}
+ const gap=Math.hypot(old.x-p.x,old.z-p.z);
+ if(gap>120){old.x=p.x;old.z=p.z;old.angle=p.angle;old.height=p.height||0}
+ Object.assign(old,{tx:p.x,tz:p.z,ta:p.angle,th:p.height||0,car:p.car,tune:p.tune,...normalizeCarLabel(p),active:p.active,speed:p.speed,stamp:p.stamp,received:now,source,stale:false,liveAt:source==='rt'?now:old.liveAt});
+ if(source==='rt'){old.instance=p.instance;old.seq=p.seq}else old.dbStamp=p.stamp;
 }
 function applyRemoteRows(players,now=performance.now()){
- for(const [id,p] of remotePlayers)if(!players.has(id)&&now-p.liveAt>=15000)remotePlayers.delete(id);
- for(const [id,p] of players){const old=remotePlayers.get(id);if(old&&now-old.liveAt<3000)continue;setRemote(id,p,now,'db')}
+ for(const [id,p] of remotePlayers)if(!players.has(id)&&now-p.received>PEER_KEEP)remotePlayers.delete(id);
+ for(const [id,p] of players)setRemote(id,p,now,'db');
 }
 function acceptRemote(p,ownId,now=performance.now()){
  if(!p||typeof p.id!=='string'||p.id===ownId||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p.id)||typeof p.instance!=='string'||p.instance.length>80||!Number.isSafeInteger(p.seq)||p.seq<1)return false;
@@ -1341,14 +1361,16 @@ function acceptRemote(p,ownId,now=performance.now()){
  setRemote(p.id,{x:p.x,z:p.z,angle:p.angle,speed:p.speed,car:p.car,tune:normalizeTune(p.car,p.tune===undefined&&old?.car===p.car?old.tune:p.tune),...normalizeCarLabel(typeof p.car_label==='string'?p:old||{}),height:Number.isFinite(p.height)?clamp(p.height,0,2500):0,active:true,stamp:p.updated_at,instance:p.instance,seq:p.seq},now,'rt');receiveImpact(p,ownId,now);receiveHorn(p,now);return true;
 }
 function animateRemote(dt,now=performance.now()){
- for(const [id,p] of remotePlayers){
-  if(p.active&&now-p.received>=20000){remotePlayers.delete(id);continue}
-  const fresh=p.source==='rt'&&now-p.liveAt<3000;
-  const k=1-Math.exp(-dt*(fresh?16:9));
-  const lead=p.active?Math.max(0,Math.min(fresh?.20:.45,(now-p.received)/1000)):0;
+ for(const p of remotePlayers.values()){
+  const age=Math.max(0,now-p.received);p.stale=p.active&&age>=PEER_STALE;
+  if(age>=PEER_KEEP){p.active=false;p.stale=false}
+  const fresh=p.source==='rt'&&now-p.liveAt<2500;
+  const k=1-Math.exp(-dt*(fresh?13:7));
+  const lead=p.active&&age<4000?Math.min(fresh?.24:.65,age/1000):0;
   const v=Math.max(-7,Math.min(vehicleSpeedLimit(p.car),p.speed||0));
   const tx=p.tx+Math.sin(p.ta)*v*lead,tz=p.tz+Math.cos(p.ta)*v*lead;
   p.x+=(tx-p.x)*k;p.z+=(tz-p.z)*k;p.angle+=angleDelta(p.angle,p.ta)*k;p.height=(p.height||0)+((p.th||0)-(p.height||0))*k;
+  if(age>=4000)p.speed=0;
  }
 }
 const RACING_URL='https://wnecczvdvybdkwikjpvg.supabase.co',RACING_KEY='sb_publishable_yWqBx0w8TfnL-WT4NL93tA_KgKlPMq6',RACING_AUTH='djalka-racing-auth-v8';
@@ -1368,7 +1390,7 @@ function racingSession(data,old){if(!data?.access_token||!data?.refresh_token||!
 function readRacingSession(){try{const s=JSON.parse(localStorage.getItem(RACING_AUTH)||'null');return s?.user?.id&&s.access_token&&s.refresh_token?s:null}catch{return null}}
 function saveRacingSession(s){try{if(s)localStorage.setItem(RACING_AUTH,JSON.stringify(s));else localStorage.removeItem(RACING_AUTH)}catch{}}
 function racingChanged(p,last){return !last||p.car!==last.car||!sameTune(p.tune,last.tune)||!sameCarLabel(p,last)||Math.hypot(p.x-last.x,p.z-last.z)>.03||Math.abs(angleDelta(last.angle,p.angle))>.01||Math.abs(p.speed-last.speed)>.05||p.garage_x!==last.garage_x||p.garage_z!==last.garage_z}
-function racingDelay(payload,last,lastAt,now,fast=false){return !last||now-lastAt>=(fast?5000:(racingChanged(payload,last)?500:5000))}
+function racingDelay(payload,last,lastAt,now,fast=false){return !last||now-lastAt>=(racingChanged(payload,last)?(fast?2000:1000):5000)}
 function racingRealtime(onDrive,onState){
  const topic='realtime:djalka-racing-v83',url=RACING_URL.replace(/^https:/,'wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(RACING_KEY)+'&vsn=1.0.0';
  let ws=null,joined=false,ref=0,joinRef=null,heartbeatRef=null,heartbeatAt=0,openedAt=0,nextTry=0,failures=0,token=null,lastError='';
@@ -1382,7 +1404,7 @@ function racingRealtime(onDrive,onState){
  function stop(retry=false){
   const old=ws;ws=null;state(false);joinRef=null;heartbeatRef=null;lastSent=null;lastAt=-Infinity;
   if(old){old.onopen=old.onmessage=old.onerror=old.onclose=null;try{old.close()}catch{}}
-  if(retry){failures++;nextTry=Date.now()+Math.min(15000,1000*Math.pow(2,Math.min(failures-1,4)))}else{nextTry=0;failures=0;token=null}
+  if(retry){failures++;nextTry=Date.now()+Math.min(8000,500*Math.pow(2,Math.min(failures-1,4)))+Math.floor(Math.random()*250)}else{nextTry=0;failures=0;token=null}
  }
  function open(auth,now){
   token=auth;openedAt=now;heartbeatAt=now;
@@ -1394,17 +1416,17 @@ function racingRealtime(onDrive,onState){
    if(m.topic!==topic)return;
    if(m.event==='phx_reply'&&m.ref===joinRef){if(m.payload?.status==='ok'){failures=0;lastError='';state(true)}else{lastError='Realtime: '+String(m.payload?.response?.reason||m.payload?.status||'join').slice(0,100);stop(true)}return}
    if(m.event==='phx_error'||m.event==='phx_close'){lastError='Realtime: '+m.event;stop(true);return}
-   if(joined&&m.event==='broadcast'&&m.payload?.event==='drive')onDrive(m.payload.payload);if(joined&&m.event==='broadcast'&&m.payload?.event==='race12')raceReceive(m.payload.payload);
+   if(joined&&m.event==='broadcast'){try{if(m.payload?.event==='drive')onDrive(m.payload.payload);else if(m.payload?.event==='race12')raceReceive(m.payload.payload)}catch(e){console.warn('Racing packet',e)}}
   };
   sock.onerror=()=>{if(ws===sock){lastError='WebSocket: ошибка сети';stop(true)}};sock.onclose=e=>{if(ws===sock){lastError='WebSocket: '+(e?.code||'закрыт');stop(true)}};
  }
  function tick(auth,now=Date.now()){
-  if(!auth){if(ws)stop();return}
+  if(!auth||navigator.onLine===false){if(ws)stop();return}
   if(ws&&token!==auth)stop();
   if(!ws){if(now>=nextTry)open(auth,now);return}
-  if(!joined&&now-openedAt>20000){lastError='Realtime: нет ответа';stop(true);return}
-  if(heartbeatRef&&now-heartbeatAt>10000){lastError='Realtime: потеря связи';stop(true);return}
-  if(!heartbeatRef&&now-heartbeatAt>=20000){heartbeatRef=send('heartbeat',{},'phoenix');heartbeatAt=now;if(!heartbeatRef)stop(true)}
+  if(!joined&&now-openedAt>10000){lastError='Realtime: нет ответа';stop(true);return}
+  if(heartbeatRef&&now-heartbeatAt>7000){lastError='Realtime: потеря связи';stop(true);return}
+  if(!heartbeatRef&&now-heartbeatAt>=15000){heartbeatRef=send('heartbeat',{},'phoenix');heartbeatAt=now;if(!heartbeatRef)stop(true)}
  }
  function drive(p,now=Date.now()){
   if(!joined)return false;
@@ -1521,12 +1543,12 @@ async function syncCarTuning(id,token){
 installTuneControls();updateTuneHeadlights();
 
 function onlineRoster(players,now,own){
- const fresh=[...players.values()].filter(p=>p.active&&(p.source==='rt'?now-p.liveAt<15000:now-p.received<15000));
+ const fresh=[...players.values()].filter(p=>p.active&&now-p.received<PEER_KEEP);
  const entries=[{...own,self:true},...fresh];
  return {count:entries.length,moving:entries.filter(p=>Math.abs(p.speed)>.5&&(p.self||p.source!=='rt'||now-p.liveAt<3000)).length,rows:entries.map(p=>{
   const model=Object.prototype.hasOwnProperty.call(carNames,p.car)?carNames[p.car]:'Автомобиль';
   const label=p.car_label_visible!==false&&p.car_label?p.car_label:'';
-  return (p.self?'Вы':'Игрок')+' · '+(label?label+' · ':'')+model;
+  return (p.self?'Вы':'Игрок')+' · '+(label?label+' · ':'')+model+(p.stale?' · связь потеряна':'');
  })};
 }
 async function connectRacing(){
@@ -1545,7 +1567,7 @@ async function connectRacing(){
   const rows=connected?roster.rows:[],signature=JSON.stringify(rows);
   if(signature!==rosterSignature){rosterSignature=signature;playerList.replaceChildren(...rows.map(name=>{const li=document.createElement('li');li.textContent=name;return li}))}
  }
- let session=readRacingSession(),busy=false,lastSent=null,lastWrite=0,lastRead=0,dbOk=false;
+ let session=readRacingSession(),authBusy=false,readBusy=false,writeBusy=false,lastSent=null,lastWrite=0,lastRead=0,dbOk=false,lastShow=0;
  let authRetry=0,readRetry=0,writeRetry=0,authFails=0,readFails=0,writeFails=0,authError='',readError='',writeError='';
  const backoff=(n,base=1000)=>Math.min(15000,base*Math.pow(2,Math.min(n-1,4)));
  function status(message,detail='',mini=message){if(label.textContent!==message)label.textContent=message;label.title=detail;if(foot.textContent!==mini)foot.textContent=mini}
@@ -1574,53 +1596,46 @@ async function connectRacing(){
   for(const p of remotePlayers.values())if(p.active&&now-p.liveAt>=3000&&now-p.received<15000)return false;
   return true;
  }
- function readInterval(){return fastMode()?(remotePlayers.size?3000:1000):500}
+ function readInterval(){return fastMode()?3000:1200}
  function errorText(stage,e){const code=e?.code;return stage+': '+(code==='TIMEOUT'?'нет ответа':code==='NETWORK'?'ошибка сети':code==='OFFLINE'?'нет интернета':String(code||e?.status||e?.message||'ошибка').slice(0,70))}
  function invalidAuth(e){if(e?.status===401||e?.code==='PGRST301'){if(session)session.expires_at=0;lastSent=null;rt.stop();return true}return false}
  async function sync(){
-  if(busy||document.hidden||!real)return;
+  if(document.hidden||!real||navigator.onLine===false)return;
   const now=Date.now(),authDue=!session||session.expires_at<=now/1000+60;
-  if(authDue&&now<authRetry)return;
-  const payload=session?racingPayload(session.user.id):null;
-  if(!authDue&&payload&&!(now>=writeRetry&&racingDelay(payload,lastSent,lastWrite,now,fastMode()))&&!(now>=readRetry&&now-lastRead>=readInterval()))return;
-  busy=true;
-  try{
-   if(authDue){
-    try{const before=session?.user?.id;await auth();authFails=0;authRetry=0;authError='';if(before!==session.user.id){lastSent=null;lastRead=0;remotePlayers.delete(session.user.id)}}
-    catch(e){authError=errorText('Вход',e);authFails++;const wait=e.code==='TIMEOUT'||e.code==='NETWORK'||e.code==='OFFLINE'||e.status===429?Math.min(120000,30000*Math.pow(2,Math.min(authFails-1,2))):Math.min(120000,15000*Math.pow(2,Math.min(authFails-1,3)));authRetry=Date.now()+wait;console.warn('Racing auth',e);return}
-   }
-   if(!real||document.hidden)return;
-   const id=session.user.id,p=racingPayload(id),token=session.access_token;
-   // Realtime can start before the database round trip finishes.
-   rt.tick(token);
-   const writeDue=Date.now()>=writeRetry&&racingDelay(p,lastSent,lastWrite,Date.now(),fastMode());
-   const readDue=Date.now()>=readRetry&&Date.now()-lastRead>=readInterval();
-   const tasks=[];
-   if(writeDue)tasks.push((async()=>{
-    try{await racingRequest('/rest/v1/racing_players?on_conflict=id',{method:'POST',token,body:p,prefer:'resolution=merge-duplicates,return=minimal'});lastSent=p;lastWrite=Date.now();writeError='';writeFails=0;writeRetry=0}
-    catch(e){writeError=errorText('Запись',e);writeRetry=Date.now()+backoff(++writeFails);invalidAuth(e);console.warn('Racing write',e)}
-   })());
-   if(readDue)tasks.push((async()=>{
-    try{
-     const data=await racingRequest('/rest/v1/racing_players?select=id,car,x,z,angle,speed,garage_x,garage_z,updated_at,car_label,car_label_color,car_label_visible,car_tuning&order=updated_at.desc&limit=200',{token});
-     if(!real||document.hidden||session?.user?.id!==id)return;
-     if(!Array.isArray(data))throw Error('Неверный ответ базы');
-     // A failed or not-yet-completed own write must not hide other players.
-     applyRemoteRows(racingRows(data,id,Date.now(),observed).players);lastRead=Date.now();dbOk=true;readError='';readFails=0;readRetry=0;
-    }catch(e){dbOk=false;readError=errorText('Чтение',e);readRetry=Date.now()+backoff(++readFails);invalidAuth(e);console.warn('Racing read',e)}
-   })());
-   await Promise.all(tasks);
-  }finally{busy=false;show()}
+  if(authDue){
+   if(authBusy||now<authRetry)return;
+   authBusy=true;
+   try{const before=session?.user?.id;await auth();authFails=0;authRetry=0;authError='';if(before!==session.user.id){lastSent=null;lastRead=0;remotePlayers.delete(session.user.id)}}
+   catch(e){authError=errorText('Вход',e);authFails++;authRetry=Date.now()+Math.min(30000,(e.status===429?10000:2000)*Math.pow(2,Math.min(authFails-1,4)));return}
+   finally{authBusy=false;show()}
+  }
+  if(!real||document.hidden||!session)return;
+  const id=session.user.id,p=racingPayload(id),token=session.access_token;
+  rt.tick(token);
+  if(!writeBusy&&Date.now()>=writeRetry&&racingDelay(p,lastSent,lastWrite,Date.now(),fastMode())){
+   writeBusy=true;
+   (async()=>{try{await racingRequest('/rest/v1/racing_players?on_conflict=id',{method:'POST',token,body:p,prefer:'resolution=merge-duplicates,return=minimal',timeout:6500});if(session?.user?.id!==id)return;lastSent=p;lastWrite=Date.now();writeError='';writeFails=0;writeRetry=0}
+   catch(e){writeError=errorText('Запись',e);writeRetry=Date.now()+backoff(++writeFails);if(session?.access_token===token)invalidAuth(e)}
+   finally{writeBusy=false;show()}})();
+  }
+  if(!readBusy&&Date.now()>=readRetry&&Date.now()-lastRead>=readInterval()){
+   readBusy=true;
+   (async()=>{try{const data=await racingRequest('/rest/v1/racing_players?select=id,car,x,z,angle,speed,garage_x,garage_z,updated_at,car_label,car_label_color,car_label_visible,car_tuning&order=updated_at.desc&limit=200',{token,timeout:6500});
+    if(!real||document.hidden||session?.user?.id!==id)return;if(!Array.isArray(data))throw Error('Неверный ответ базы');
+    applyRemoteRows(racingRows(data,id,Date.now(),observed).players);lastRead=Date.now();dbOk=true;readError='';readFails=0;readRetry=0;
+   }catch(e){readError=errorText('Чтение',e);readRetry=Date.now()+backoff(++readFails);if(session?.access_token===token)invalidAuth(e)}
+   finally{readBusy=false;show()}})();
+  }
  }
  function tick(){
-  if(document.hidden||!real){rt.stop();remotePlayers.clear();observed.clear();lastSent=null;lastRead=0;dbOk=false;if(!real)show();return}
+  if(document.hidden||!real){rt.stop();if(!real){remotePlayers.clear();observed.clear();show()}lastSent=null;lastRead=0;dbOk=false;return}
   const valid=session&&session.expires_at>Date.now()/1000;
   rt.tick(valid?session.access_token:null);
   if(valid){raceMe=session.user.id;syncCarLabel(session.user.id,session.access_token);syncCarTuning(session.user.id,session.access_token);rt.drive(racingPayload(session.user.id))}
-  show();
+  if(Date.now()-lastShow>=500){lastShow=Date.now();show()}
  }
- function wake(){authRetry=readRetry=writeRetry=0;lastSent=null;lastRead=0;rt.stop();tick();sync()}
- setInterval(tick,100);setInterval(sync,200);
+ function wake(){authRetry=readRetry=writeRetry=0;lastSent=null;lastRead=0;if(!rt.ready())rt.stop();tick();sync()}
+ setInterval(tick,100);setInterval(sync,250);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)rt.stop();else wake()});
  window.addEventListener('pagehide',()=>rt.stop());window.addEventListener('online',wake);window.addEventListener('offline',()=>{dbOk=false;show()});
  label.addEventListener('click',()=>{if(!layerOn('players')){layers.players=true;saveLocal('djalka-racing-layers-v92',layers);drawMap();drawGarageMap()}if(label.title)toast(label.title);wake()});await sync();tick();
@@ -1759,5 +1774,5 @@ function installMapPublication(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 }
 $('restoreHouses').onclick=()=>{clearKeys();speed=0;restoreDemolished();$('settingsPanel').classList.add('hidden');$('settingsToggle').setAttribute('aria-expanded','false')};$('settingsToggle').onclick=()=>{let p=$('settingsPanel'),open=p.classList.toggle('hidden')===false;$('settingsToggle').setAttribute('aria-expanded',String(open));clearKeys();stopStick()};for(const id of ['real','garageBtn','layersBtn','viewReset','full'])$(id).addEventListener('click',()=>{$('settingsPanel').classList.add('hidden');$('settingsToggle').setAttribute('aria-expanded','false')});try{makeWorld(REAL_ROADS,true)}catch(e){console.error(e);makeWorld(demoRoads(),false);toast('Карта Джалки не загрузилась; доступна демо-карта')}if(real&&garagePoint){x=garagePoint.x;z=garagePoint.z;eye=null;begin()}else if(real){openGarageMap()}connectRacing();installMapPublication();installNetworkCheck();installExcavatorControls();installHorn();installVideo();let last=performance.now(),frameCount=0;function updatePositionHUD(){const a="X: "+Math.round(x)+" м",b="Z: "+Math.round(z)+" м";if($("positionX").textContent!==a)$("positionX").textContent=a;if($("positionZ").textContent!==b)$("positionZ").textContent=b}
-function frame(t){let dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;raceStep();policeStep(dt);if(!policeHold&&raceState?.phase!=='count')updateFlight(dt);if(started&&!policeHold&&raceState?.phase!=='count'&&!garageModal&&$('layerPanel').classList.contains('hidden')&&!turbo&&flightHeight===0){update(dt);garageArrival()}stepSuspension(dt);updateExcavatorControls(dt);updateExcavatorHUD();updateBuildingEntry();animateRemote(dt,t);stepVehicleVisuals(dt);if(garageModal!=='menu')render(dt);else if(videoRecord)stopVideo();drawTunePreview(t);if(frameCount++%3===0){updatePositionHUD();drawMap();if(garageModal==='map')drawGarageMap()}if(garageModal!=='menu')recordFrame(t);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function frame(t){let dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;raceStep();policeStep(dt);if(!policeHold&&!raceBlocked())updateFlight(dt);if(started&&!policeHold&&!raceBlocked()&&!garageModal&&$('layerPanel').classList.contains('hidden')&&!turbo&&flightHeight===0){update(dt);garageArrival()}stepSuspension(dt);updateExcavatorControls(dt);updateExcavatorHUD();updateBuildingEntry();animateRemote(dt,t);stepVehicleVisuals(dt);if(garageModal!=='menu')render(dt);else if(videoRecord)stopVideo();drawTunePreview(t);if(frameCount++%5===0){updatePositionHUD();drawMap();if(garageModal==='map')drawGarageMap()}if(garageModal!=='menu')recordFrame(t);requestAnimationFrame(frame)}requestAnimationFrame(frame);
 </script></body></html>
