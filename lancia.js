@@ -26,14 +26,6 @@ for(const z of [-1,1]) for(const x of [-1,1]){
 function install(mesh){
   const g=mesh.geometry.applyMatrix4(transform);
   const m=mesh.material;
-  // Avoid the extra transmission render pass on mobile.
-  if(m.transmission){
-    m.transmission=0;
-    m.transparent=true;
-    m.opacity=.32;
-    m.depthWrite=false;
-  }
-  m.metalness=Math.min(m.metalness,.35);
   if(!['SsrFormulaSpf1Mtl','Brakes1Mtl','Brakes2Mtl'].includes(m.name)){
     car.add(mesh);
     return;
@@ -79,6 +71,7 @@ function wheelSpeedFactor(v){return 1-.32*Math.max(0,Math.min(1,(Math.abs(v)-12)
 function steeringInput(){return (keys.right?1:0)-(keys.left?1:0)}
 let speed,angle,smoothSteer,driveSlip,driftHold,driftBoost,driftTapAge,driftGasWas;
 function reset(){
+  orbit=0;
   speed=angle=smoothSteer=driveSlip=driftHold=driftBoost=0;
   driftTapAge=10;
   driftGasWas=false;
@@ -86,13 +79,18 @@ function reset(){
   camera.position.set(3,1.8,76);
 }
 document.getElementById('reset').onclick=reset;
-onblur=()=>{for(const key in keys)keys[key]=false};
+function releaseControls(){
+  for(const key in keys)keys[key]=false;
+  document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'));
+}
+window.addEventListener('blur',releaseControls);
+document.addEventListener('visibilitychange',releaseControls);
 function step(dt){
  const id='lancia', race=false, onRoad=Math.min(Math.abs(car.position.x),Math.abs(car.position.z))<9;
  speed=racingSpeedStep(dt,speed,keys.gas,keys.brake,id,onRoad,race);
  const steer=steeringInput();
   const v=Math.abs(speed),fast=Math.max(0,Math.min(1,(v-9)/22));
-  if(v<.25){smoothSteer=0;driveSlip=0}
+  if(v<.25) driveSlip=0;
   smoothSteer+=(steer-smoothSteer)*(1-Math.exp(-dt*(steer?7:10)));
   const yaw=smoothSteer*Math.sign(speed)*Math.min(v/4,1)*(1.35-Math.min(v/45,.65))*wheelSpeedFactor(v);
   driftHold=keys.gas&&steer&&speed>7?Math.min(1,driftHold+dt*.85):Math.max(0,driftHold-dt*3);
@@ -114,28 +112,41 @@ function step(dt){
   car.rotation.y=angle;
   car.position.x-=Math.sin(angle+driveSlip)*speed*dt;
   car.position.z-=Math.cos(angle+driveSlip)*speed*dt;
-  car.position.clampScalar(-230,230);
+  if(Math.max(Math.abs(car.position.x),Math.abs(car.position.z))>230){
+    car.position.clampScalar(-230,230);
+    speed=0;
+  }
   for(const {pivot,hub,front} of wheels){
     pivot.rotation.y=front?-smoothSteer*.55:0;
     hub.rotation.x-=speed*dt/radius;
   }
 }
 const clock=new THREE.Clock(), follow=new THREE.Vector3(), aim=new THREE.Vector3();
-let side=false;
-document.getElementById('view').onclick=()=>{side=!side};
+let orbit=0, drag=null;
+const canvas=renderer.domElement;
+canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,start:orbit};
+};
+canvas.onpointermove=e=>{
+  if(drag?.id===e.pointerId) orbit=drag.start-(e.clientX-drag.x)*Math.PI*2/innerWidth;
+};
+canvas.onlostpointercapture=()=>{drag=null};
+document.getElementById('view').onclick=()=>{orbit=(Math.round(orbit/(Math.PI/2))+1)*Math.PI/2};
 function animate(){
   const dt=Math.min(.05,clock.getDelta());
   step(dt);
   const distance=Math.max(1,1/camera.aspect);
-  follow.set(side?4.6:.65,1.65,side?-2.8:5.6).multiplyScalar(distance).applyQuaternion(car.quaternion).add(car.position);
+  follow.set(5.4*Math.sin(orbit),1.65,5.4*Math.cos(orbit)).multiplyScalar(distance).applyQuaternion(car.quaternion).add(car.position);
   camera.position.lerp(follow,1-Math.exp(-dt*8));
-  aim.set(0,.65,side?0:-1).applyQuaternion(car.quaternion).add(car.position);
+  aim.set(0,.65,-.65*Math.max(0,Math.cos(orbit))).applyQuaternion(car.quaternion).add(car.position);
   camera.lookAt(aim);
   document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6)+' км/ч';
   renderer.render(scene,camera);
   requestAnimationFrame(animate);
 }
 onresize=()=>{
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.35,Math.sqrt(1000000/(innerWidth*innerHeight))));
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
