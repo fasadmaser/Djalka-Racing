@@ -35,7 +35,9 @@ function wheelSpeedFactor(v){return 1-.32*Math.max(0,Math.min(1,(Math.abs(v)-12)
 function steeringInput(){return (keys.right?1:0)-(keys.left?1:0)}
 let speed,angle,smoothSteer,driveSlip,driftHold,driftBoost,driftTapAge,driftGasWas;
 function reset(){
-  orbit=phase=0;
+  dirty=true;
+  drag=null;
+  orbit=viewAngle=phase=0;
   releaseControls();
   speed=angle=smoothSteer=driveSlip=driftHold=driftBoost=0;
   driftTapAge=10;
@@ -81,11 +83,12 @@ function step(dt){
     car.position.clampScalar(-230,230);
     speed=0;
   }
+  if(!steer && Math.abs(smoothSteer)<.001)smoothSteer=0;
   phase=(phase+speed*dt/.335)%(2*Math.PI);
   rig.pose(phase,-smoothSteer*.48);
 }
 const clock=new THREE.Clock(), follow=new THREE.Vector3(), aim=new THREE.Vector3();
-let orbit=0, drag=null;
+let orbit=0, viewAngle=0, drag=null, dirty=true;
 const canvas=renderer.domElement;
 canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId);
@@ -98,17 +101,26 @@ canvas.onlostpointercapture=()=>{drag=null};
 document.getElementById('view').onclick=()=>{orbit=(Math.round(orbit/(Math.PI/2))+1)*Math.PI/2};
 function animate(){
   const dt=Math.min(.05,clock.getDelta());
+  requestAnimationFrame(animate);
+  // Skip GPU work when parked, including after the steering has centred.
+  if(!dirty && !speed && !smoothSteer && viewAngle===orbit &&
+     !keys.gas && !keys.brake && !keys.left && !keys.right)return;
+  dirty=false;
   step(dt);
+  // Interpolate the angle so quick swipes cannot cut through the body.
+  viewAngle+=(orbit-viewAngle)*(1-Math.exp(-dt*10));
+  if(Math.abs(orbit-viewAngle)<.001)viewAngle=orbit;
   const distance=Math.max(1,1/camera.aspect);
-  follow.set(5.4*Math.sin(orbit),1.65,5.4*Math.cos(orbit)).multiplyScalar(distance).applyQuaternion(car.quaternion).add(car.position);
-  camera.position.lerp(follow,1-Math.exp(-dt*8));
-  aim.set(0,.65,-.65*Math.max(0,Math.cos(orbit))).applyQuaternion(car.quaternion).add(car.position);
+  follow.set(5.4*Math.sin(viewAngle),1.65,5.4*Math.cos(viewAngle)).multiplyScalar(distance).applyQuaternion(car.quaternion).add(car.position);
+  camera.position.copy(follow);
+  aim.set(0,.65,-.65*Math.max(0,Math.cos(viewAngle))).applyQuaternion(car.quaternion).add(car.position);
   camera.lookAt(aim);
   document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6)+' км/ч';
   renderer.render(scene,camera);
-  requestAnimationFrame(animate);
 }
+canvas.addEventListener('webglcontextrestored',()=>{dirty=true});
 onresize=()=>{
+  dirty=true;
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.35,Math.sqrt(1000000/(innerWidth*innerHeight))));
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
