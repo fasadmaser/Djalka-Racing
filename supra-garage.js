@@ -1,0 +1,39 @@
+import * as THREE from 'three';
+import {loadSupra} from './supra-model.js';
+
+// Share the game's depth buffer so buildings and other vehicles occlude the Supra.
+export async function loadGarageSupra(gl,restore){
+  const rig=await loadSupra();
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera();
+  const sunlight=new THREE.DirectionalLight(0xfff7e8,4.2);
+  sunlight.position.set(-20,35,18);
+  scene.add(rig.root,sunlight,new THREE.HemisphereLight(0xeaf5ff,0xbbb8b0,3.6));
+  rig.root.matrixAutoUpdate=false;
+  let renderer;
+  try{
+    renderer=new THREE.WebGLRenderer({canvas:gl.canvas,context:gl,alpha:true});
+    renderer.autoClear=false;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.resetState();
+  }finally{restore()}
+  return function drawSupra(world,vp,eye,phase,steer){
+    rig.pose(phase,steer);
+    rig.root.matrix.fromArray(world);
+    rig.root.matrixWorldNeedsUpdate=true;
+    // The game passes combined projection/view. Keep the actual camera
+    // translation for specular lighting and fold view rotation into projection.
+    camera.position.fromArray(eye);
+    camera.updateMatrixWorld();
+    camera.projectionMatrix.fromArray(vp).multiply(camera.matrixWorld);
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    try{
+      renderer.resetState();
+      renderer.setViewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
+      renderer.render(scene,camera);
+    }finally{
+      renderer.resetState();
+      restore();
+    }
+  };
+}

@@ -1,34 +1,14 @@
 import * as THREE from 'three';
-import {GLTFLoader} from './vendor/GLTFLoader.js';
+import {loadSupra} from './supra-model.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc9e3);scene.fog=new THREE.Fog(0x9fc9e3,90,300);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500),renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35,Math.sqrt(1000000/(innerWidth*innerHeight))));renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdff4ff,0x52634c,2.1));const sun=new THREE.DirectionalLight(0xfff1d5,3);sun.position.set(-20,35,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xdff4ff,0x90908a,3.4));const sun=new THREE.DirectionalLight(0xfff1d5,4.2);sun.position.set(-20,35,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
 const mat=(c,metal=0,rough=.45)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough});const asphalt=mat(0x383c40),grass=mat(0x547b4b),white=mat(0xe4e4df);
 function box(parent,w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 box(scene,500,.1,500,grass,0,-.12,0);box(scene,18,.08,500,asphalt,0,-.05,0);box(scene,500,.08,18,asphalt,0,-.045,0);for(let i=-240;i<250;i+=14){box(scene,.16,.015,5,white,0,.01,i);box(scene,5,.015,.16,white,i,.015,0)}
 for(let i=-220;i<230;i+=24){for(let s of [-1,1]){let z=i,x=s*(20+(i%3)*2);let b=box(scene,8,4+(Math.abs(i)%5),8,mat(s>0?0xb0b5b0:0xc6b8a5),x,2,z);b.castShadow=false;box(scene,2,1,.05,mat(0x385566),x,2.3,z+(s>0?4:-4));}}
 const car=new THREE.Group();scene.add(car);
-// Keep the original Supra GLB intact; normalise its scene dimensions.
-const wheels=[];
-const radius=.34;
-function installSupra(model){
- const bounds=new THREE.Box3().setFromObject(model);
- const size=bounds.getSize(new THREE.Vector3());
- if(size.x<.01||size.y<.01||size.z<.01)throw Error('Пустая геометрия Supra');
- const longX=size.x>size.z;
- const length=Math.max(size.x,size.z);
- const scale=4.5/length;
- model.scale.setScalar(scale);
- if(longX)model.rotation.y=-Math.PI/2;
- model.updateMatrixWorld(true);
- const bb=new THREE.Box3().setFromObject(model);
- const c=bb.getCenter(new THREE.Vector3());
- model.position.x-=c.x;
- model.position.z-=c.z;
- model.position.y-=bb.min.y;
- model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;}});
- car.add(model);
-}
+let rig,phase=0;
 const shade=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.38}));
 shade.rotation.x=-Math.PI/2;
 shade.scale.set(1.05,2.2,1);
@@ -55,7 +35,8 @@ function wheelSpeedFactor(v){return 1-.32*Math.max(0,Math.min(1,(Math.abs(v)-12)
 function steeringInput(){return (keys.right?1:0)-(keys.left?1:0)}
 let speed,angle,smoothSteer,driveSlip,driftHold,driftBoost,driftTapAge,driftGasWas;
 function reset(){
-  orbit=0;
+  orbit=phase=0;
+  releaseControls();
   speed=angle=smoothSteer=driveSlip=driftHold=driftBoost=0;
   driftTapAge=10;
   driftGasWas=false;
@@ -100,7 +81,8 @@ function step(dt){
     car.position.clampScalar(-230,230);
     speed=0;
   }
-  
+  phase=(phase+speed*dt/.335)%(2*Math.PI);
+  rig.pose(phase,-smoothSteer*.48);
 }
 const clock=new THREE.Clock(), follow=new THREE.Vector3(), aim=new THREE.Vector3();
 let orbit=0, drag=null;
@@ -133,8 +115,9 @@ onresize=()=>{
   renderer.setSize(innerWidth,innerHeight);
 };
 try{
-  const {scene:model}=await new GLTFLoader().loadAsync('./toyota_supra_mk4_a80.glb');
-  installSupra(model);
+  rig=await loadSupra();
+  rig.root.rotation.y=Math.PI;
+  car.add(rig.root);
   reset();
   animate();
   document.getElementById('status').textContent='Toyota Supra · тестовая площадка';
