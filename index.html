@@ -61,23 +61,33 @@
 #hud.flying #voiceRadioStatus{bottom:calc(190px + env(safe-area-inset-bottom))}
 </style></head><body>
 <canvas id="game" aria-label="Трёхмерная игра"></canvas>
-<div id="hud"><button id="voiceRadioBtn" type="button" aria-label="Рация: удерживайте, чтобы говорить" aria-pressed="false" hidden><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><div id="voiceRadioStatus" role="status" hidden></div><button id="raceButton" class="tool" style="position:absolute;left:12px;top:76px;pointer-events:auto;z-index:5">🏁 Гонка</button><div id="raceInfo" style="position:absolute;left:12px;top:122px;max-width:45%;background:#102334dd;color:white;border-radius:8px;padding:6px 9px;font-size:12px;pointer-events:none;display:none"></div><div id="policeInfo" style="position:absolute;left:50%;top:26%;transform:translateX(-50%);background:#17345be8;color:white;border-radius:9px;padding:10px;font-weight:bold;text-align:center;pointer-events:none;display:none"></div><div class="top"><div><button class="tool" type="button" style="pointer-events:auto" onclick="location.href=\'home.html\'">🏠 Дом</button><button id="settingsToggle" class="tool" aria-label="Настройки" aria-expanded="false">☰</button><button id="recordToggle" class="tool" type="button" aria-label="Начать запись видео" title="Запись видео" data-recording="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/><circle cx="9" cy="12" r="2" fill="#ff5151" stroke="none"/></svg><span id="recordTime"></span></button><div id="settingsPanel" class="hidden"><div class="panel brand" hidden><div class="eyebrow">95 REGION · FREE DRIVE · V13.7 · АРКА ДЖАЛКИ</div><h1>Гонки по Джалке</h1><div class="sub" id="status">Карта Джалки · реальные улицы</div></div><div class="tools"><button class="tool" id="real" hidden>Демо-карта</button><button class="tool" id="viewReset" title="Вернуть обзор прямо" aria-label="Вернуть камеру назад">↺ Вид</button><button class="tool" id="garageBtn">Гараж</button><button class="tool" id="onlineStatus" type="button" aria-live="polite">Подключение…</button><button class="tool" id="networkCheck" hidden>Проверить связь</button><button class="tool" id="full">⛶</button><button class="tool" id="mapAdminSettings">Администратор карты</button><button class="tool" id="headlightsToggle">Фары: вкл.</button><button class="tool" id="restoreHouses" hidden>↺ Восстановить домики</button><button class="tool" id="findExcavator" hidden>🚜 Найти экскаватор</button><div style="width:100%;padding:8px;background:#102334;border-radius:8px;touch-action:pan-x"><label><input id="engineMute" type="checkbox"> Без звука двигателя</label><label style="display:block">Громкость <span id="engineVolumeLabel">40%</span><input id="engineVolume" type="range" min="0" max="100" value="40" style="width:100%;touch-action:pan-x"></label></div><div style="width:100%;padding:8px;background:#102334;border-radius:8px;touch-action:pan-x"><label>Громкость сигнала <span id="hornVolumeLabel">65%</span><input id="hornVolume" type="range" min="0" max="100" value="65" style="width:100%;touch-action:pan-x"></label></div><label class="tool" style="display:flex;align-items:center;gap:6px"><input id="voiceRadioMute" type="checkbox"> Не слышать рацию</label><span id="mapPublicationStatus" class="sub" role="status"></span></div></div></div><div class="panel mapbox" id="mapbox"><button id="onlineBadge" type="button" data-connected="false" aria-controls="onlinePlayersPanel" aria-expanded="false" title="Список игроков"><span id="onlineDot" aria-hidden="true"></span><span id="onlineBadgeText" aria-live="polite">Онлайн: —</span></button><div class="maphead"><span>КАРТА</span><span>С ↑</span></div><canvas id="mini" width="300" height="270" title="Нажмите для увеличения карты"></canvas><div class="mapfoot" id="mapfoot">▲ Игроки · нажмите: карта</div></div></div>
+<div id="hud"><button id="voiceRadioBtn" type="button" aria-label="Рация: удерживайте, чтобы говорить" aria-pressed="false" hidden><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><div id="voiceRadioStatus" role="status" hidden></div><button id="raceButton" class="tool" style="position:absolute;left:12px;top:76px;pointer-events:auto;z-index:5">🏁 Гонка</button><div id="raceInfo" style="position:absolute;left:12px;top:122px;max-width:45%;background:#102334dd;color:white;border-radius:8px;padding:6px 9px;font-size:12px;pointer-events:none;display:none"></div><div id="policeInfo" style="position:absolute;left:50%;top:26%;transform:translateX(-50%);background:#17345be8;color:white;border-radius:9px;padding:10px;font-weight:bold;text-align:center;pointer-events:none;display:none"></div><div class="top"><div><button class="tool" type="button" style="pointer-events:auto" onclick="location.href='home.html'">🏠 Дом</button><button id="settingsToggle" class="tool" aria-label="Настройки" aria-expanded="false">☰</button><button id="recordToggle" class="tool" type="button" aria-label="Начать запись видео" title="Запись видео" data-recording="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/><circle cx="9" cy="12" r="2" fill="#ff5151" stroke="none"/></svg><span id="recordTime"></span></button><div id="settingsPanel" class="hidden"><div class="panel brand" hidden><div class="eyebrow">95 REGION · FREE DRIVE · V13.7 · АРКА ДЖАЛКИ</div><h1>Гонки по Джалке</h1><div class="sub" id="status">Карта Джалки · реальные улицы</div></div><div class="tools"><button class="tool" id="real" hidden>Демо-карта</button><button class="tool" id="viewReset" title="Вернуть обзор прямо" aria-label="Вернуть камеру назад">↺ Вид</button><button class="tool" id="garageBtn">Гараж</button><button class="tool" id="onlineStatus" type="button" aria-live="polite">Подключение…</button><button class="tool" id="networkCheck" hidden>Проверить связь</button><button class="tool" id="full">⛶</button><button class="tool" id="mapAdminSettings">Администратор карты</button><button class="tool" id="pairBtn">Связь вдвоём</button><button class="tool" id="headlightsToggle">Фары: вкл.</button><button class="tool" id="restoreHouses" hidden>↺ Восстановить домики</button><button class="tool" id="findExcavator" hidden>🚜 Найти экскаватор</button><div style="width:100%;padding:8px;background:#102334;border-radius:8px;touch-action:pan-x"><label><input id="engineMute" type="checkbox"> Без звука двигателя</label><label style="display:block">Громкость <span id="engineVolumeLabel">40%</span><input id="engineVolume" type="range" min="0" max="100" value="40" style="width:100%;touch-action:pan-x"></label></div><div style="width:100%;padding:8px;background:#102334;border-radius:8px;touch-action:pan-x"><label>Громкость сигнала <span id="hornVolumeLabel">65%</span><input id="hornVolume" type="range" min="0" max="100" value="65" style="width:100%;touch-action:pan-x"></label></div><label class="tool" style="display:flex;align-items:center;gap:6px"><input id="voiceRadioMute" type="checkbox"> Не слышать рацию</label><span id="mapPublicationStatus" class="sub" role="status"></span></div></div></div><div class="panel mapbox" id="mapbox"><button id="onlineBadge" type="button" data-connected="false" aria-controls="onlinePlayersPanel" aria-expanded="false" title="Список игроков"><span id="onlineDot" aria-hidden="true"></span><span id="onlineBadgeText" aria-live="polite">Онлайн: —</span></button><div class="maphead"><span>КАРТА</span><span>С ↑</span></div><canvas id="mini" width="300" height="270" title="Нажмите для увеличения карты"></canvas><div class="mapfoot" id="mapfoot">▲ Игроки · нажмите: карта</div></div></div>
 <div id="recordResult" class="panel hidden" role="status"><span id="recordMessage">Видео готово</span><a id="recordDownload" download>Сохранить видео</a><button id="recordClose" type="button" aria-label="Закрыть">✕</button></div><div id="carLabels" aria-hidden="true"></div><div id="roadSigns" style="position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden"></div><div id="shopSigns" style="position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden"></div><a id="buildingEnter" class="hidden" target="_blank" rel="noopener noreferrer"><strong>Войти</strong><span id="buildingEnterName"></span></a><div class="street" id="street">Свободная езда · демо</div><div id="positionHUD"><span id="positionX">X: —</span><span id="positionZ">Z: —</span></div><div id="excavatorHUD" class="hidden"><div id="excavatorInfo"></div><div id="excavatorControls" class="hidden"><button data-exc="swingLeft">↶ Кабина</button><button data-exc="swingRight">Кабина ↷</button><button data-exc="boomUp">Стрела ↑</button><button data-exc="boomDown">Стрела ↓</button><button data-exc="reachOut">Рука ↗</button><button data-exc="reachIn">Рука ↙</button><button data-exc="curlIn">Ковш ↶</button><button data-exc="curlOut">Ковш ↷</button><button id="excavatorDig">⛏ Копать / ломать</button><button id="excavatorDump">Выгрузить</button></div><button id="excavatorSwitch" class="hidden">Пересесть</button></div><div id="rightControls"><button id="tankFire" class="tool hidden" style="background:#a54228;font-weight:800">🔥 ОГОНЬ</button><button id="hornBtn" class="tool" type="button" aria-label="Звуковой сигнал" aria-pressed="false" title="Удерживайте для сигнала"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h5l7-5v16l-7-5H3zM6 15l2 5h3l-2-5M18 8a6 6 0 0 1 0 8M21 5a10 10 0 0 1 0 14"/></svg></button><button class="tool" id="cam">📷 1</button><button class="tool hidden" id="flyUp">↑ Выше</button><button class="tool hidden" id="flyDown">↓ Ниже</button><button class="tool" id="turbo">🛸 Полёт</button></div><div class="bottom"><div id="flightStick" class="hidden" aria-label="Джойстик полёта"><div id="flightKnob"></div></div><div class="pad steeringPad"><button class="ctrl" data-key="left" aria-label="Повернуть налево">◀</button><button class="ctrl" data-key="right" aria-label="Повернуть направо">▶</button></div><div class="speed"><div class="gear" id="gear">D</div><b id="speed">0</b><small>КМ/Ч<span id="dist">0.00</span></small></div><div class="pad pedalPad"><button class="ctrl brake" data-key="brake" aria-label="Тормоз и задний ход"><span>↓</span><small>ТОРМОЗ</small></button><button class="ctrl gas" data-key="gas" aria-label="Газ"><span>↑</span><small>ГАЗ</small></button></div></div>
 <div class="panel notice" id="intro"><h2>Свободная поездка</h2><p>Держите «ГАЗ» и поворачивайте стрелками. Тормоз при остановке включает задний ход.<br>Проведите пальцем по экрану, чтобы осмотреться на 360°.<br>Вы уже на настоящих улицах Джалки. Дома условные.</p><button id="start">Поехали!</button></div><div class="toast" id="toast"></div><div class="credits" id="credit">Демонстрационная местность · 3D</div></div><div id="error" class="error hidden"><div>Для игры нужен WebGL. Откройте файл в Chrome или Safari с включённым аппаратным ускорением.</div></div>
-<div id="garageMap" class="hidden"><div class="garageCard"><div class="garageRow"><h2>Карта Джалки · гараж</h2><div><button id="mapAdmin">Админ</button> <button id="mapPublishDirect" class="confirm hidden">Опубликовать обновление</button> <button id="mapLayersBtn">Слои большой карты</button> <button id="miniLayersBtn">Слои мини-карты</button> <button type="button" onclick="location.href=\'home.html\'">🏠 Дом</button> <button id="closeGarageMap">Закрыть ✕</button></div></div><p>Один палец — перемещение. Два пальца — масштаб. Нажмите на улицу для отметки гаража.</p><canvas id="garageCanvas" width="800" height="450" aria-label="Карта для выбора гаража"></canvas><div class="garageRow"><div class="garageRow"><button id="mapHere">Машина</button><button id="mapOverview">Вся карта</button><button id="buildingMode">Добавить дом</button><button id="moveObjects">Переместить</button><button id="buildingExport">Экспорт</button></div><div class="garageRow"><button id="garageDelete">Удалить</button><button id="garageSave" class="confirm" disabled>Сохранить гараж</button></div></div><button id="findModernHome" style="width:100%;background:#ffe066;color:#17212b;font-weight:700;padding:10px;border-radius:10px">Найти новый дом</button><p id="garageInfo">Выберите место на дороге.</p></div></div>
-<div id="garageMenu" class="hidden"><div class="garageCard" style="max-width:760px"><div class="garageRow"><h2>Мой гараж</h2><button id="garageExit">Выезд ✕</button></div><p>Выберите автомобиль, настройте его и нажмите «Выезд». Вы останетесь на том же месте.</p><section id="tunePanel"><div class="garageRow"><strong id="tuneTitle">3D-тюнинг</strong><button id="tuneSpin" type="button" aria-pressed="false">↻ Авто</button></div><canvas id="tunePreview" width="640" height="300" aria-label="Интерактивная 3D-модель автомобиля"></canvas><p>Проведите пальцем для обзора 360°. Масштаб — ползунок.</p><div id="tuneControls"><label>Кузов <input id="tunePaint" type="color"></label><label>Диски <select id="tuneRim"><option value="ten">10 спиц</option><option value="five">5 спиц</option></select></label><label>Цвет дисков <input id="tuneAlloy" type="color"></label><label>Стёкла <select id="tuneTint"><option value="0">Светлые</option><option value="1">Средние</option><option value="2">Тёмные</option></select></label><label id="tuneKitRow">Обвес G63 <select id="tuneKit"><option value="amg">AMG</option><option value="brabus">Brabus-стиль</option></select></label><label>Фары <input id="tuneLights" type="checkbox"></label><label>Масштаб <input id="tuneZoom" type="range" min="75" max="140" value="100"></label></div><div class="garageRow"><button id="tuneReset" type="button">Заводской вид</button><button id="tuneSave" class="confirm" type="button">Сохранить тюнинг</button></div><span id="tuneStatus" role="status"></span></section><form id="carLabelForm"><strong>Название моей машины</strong><label>Название <input id="carLabelName" maxlength="24" autocomplete="off" placeholder="Например, DJALKA 95"></label><div class="garageRow"><label>Цвет <input id="carLabelColor" type="color" value="#ffffff"></label><label><input id="carLabelVisible" type="checkbox" checked> Показывать всем</label><span id="carLabelPreview"></span></div><div class="garageRow"><button type="submit" class="confirm">Сохранить название</button><span id="carLabelStatus" role="status"></span></div></form><div id="garageChoices"><button data-car="white"><span>🚘</span>Белый Solaris</button><button data-car="red"><span>🚗</span>Красная машина</button><button data-car="black"><span>🚙</span>Чёрный седан</button><button data-car="bmw_x6"><canvas width="240" height="128" data-preview="bmw_x6" aria-hidden="true"></canvas><strong>BMW X6 M</strong><small>Синий металлик</small></button><button data-car="g63"><canvas width="240" height="128" data-preview="g63" aria-hidden="true"></canvas><strong>Mercedes G63</strong><small>Графит</small></button><button data-car="urus"><canvas width="240" height="128" data-preview="urus" aria-hidden="true"></canvas><strong>Lamborghini Urus</strong><small>Жёлтый</small></button><button data-car="cayenne"><canvas width="240" height="128" data-preview="cayenne" aria-hidden="true"></canvas><strong>Porsche Cayenne</strong><small>Белый</small></button><button data-car="dozer"><canvas width="240" height="128" data-preview="dozer" aria-hidden="true"></canvas><strong>Бульдозер</strong><small>Снос условных домиков</small></button><button data-car="tank"><canvas width="240" height="128" data-preview="tank" aria-hidden="true"></canvas><strong>Танк</strong><small>Гусеницы · огонь</small></button></div><p id="garageCarInfo"></p></div></div>
+<div id="garageMap" class="hidden"><div class="garageCard"><div class="garageRow"><h2>Карта Джалки · гараж</h2><div><button id="mapAdmin">Админ</button> <button id="mapPublishDirect" class="confirm hidden">Опубликовать обновление</button> <button id="mapLayersBtn">Слои большой карты</button> <button id="miniLayersBtn">Слои мини-карты</button> <button type="button" onclick="location.href='home.html'">🏠 Дом</button> <button id="closeGarageMap">Закрыть ✕</button></div></div><p>Один палец — перемещение. Два пальца — масштаб. Нажмите на улицу для отметки гаража.</p><canvas id="garageCanvas" width="800" height="450" aria-label="Карта для выбора гаража"></canvas><div class="garageRow"><div class="garageRow"><button id="mapHere">Машина</button><button id="mapOverview">Вся карта</button><button id="buildingMode">Добавить дом</button><button id="moveObjects">Переместить</button><button id="buildingExport">Экспорт</button></div><div class="garageRow"><button id="garageDelete">Удалить</button><button id="garageSave" class="confirm" disabled>Сохранить гараж</button></div></div><button id="findModernHome" style="width:100%;background:#ffe066;color:#17212b;font-weight:700;padding:10px;border-radius:10px">Найти новый дом</button><p id="garageInfo">Выберите место на дороге.</p></div></div>
+<div id="garageMenu" class="hidden"><div class="garageCard" style="max-width:760px"><div class="garageRow"><h2>Мой гараж</h2><button id="garageExit">Выезд ✕</button></div><p>Выберите автомобиль, настройте его и нажмите «Выезд». Вы останетесь на том же месте.</p><section id="tunePanel"><div class="garageRow"><strong id="tuneTitle">3D-тюнинг</strong><button id="tuneSpin" type="button" aria-pressed="false">↻ Авто</button></div><canvas id="tunePreview" width="640" height="300" aria-label="Интерактивная 3D-модель автомобиля"></canvas><p>Проведите пальцем для обзора 360°. Масштаб — ползунок.</p><div id="tuneControls"><label>Кузов <input id="tunePaint" type="color"></label><label>Диски <select id="tuneRim"><option value="ten">10 спиц</option><option value="five">5 спиц</option></select></label><label>Цвет дисков <input id="tuneAlloy" type="color"></label><label>Стёкла <select id="tuneTint"><option value="0">Светлые</option><option value="1">Средние</option><option value="2">Тёмные</option></select></label><label id="tuneKitRow">Обвес G63 <select id="tuneKit"><option value="amg">AMG</option><option value="brabus">Brabus-стиль</option></select></label><label>Фары <input id="tuneLights" type="checkbox"></label><label>Масштаб <input id="tuneZoom" type="range" min="75" max="140" value="100"></label></div><div class="garageRow"><button id="tuneReset" type="button">Заводской вид</button><button id="tuneSave" class="confirm" type="button">Сохранить тюнинг</button></div><span id="tuneStatus" role="status"></span></section><form id="carLabelForm"><strong>Название моей машины</strong><label>Название <input id="carLabelName" maxlength="24" autocomplete="off" placeholder="Например, DJALKA 95"></label><div class="garageRow"><label>Цвет <input id="carLabelColor" type="color" value="#ffffff"></label><label><input id="carLabelVisible" type="checkbox" checked> Показывать всем</label><span id="carLabelPreview"></span></div><div class="garageRow"><button type="submit" class="confirm">Сохранить название</button><span id="carLabelStatus" role="status"></span></div></form><div id="garageChoices"><button data-car="white"><span>🚘</span>Белый Solaris</button><button data-car="red"><span>🚗</span>Красная машина</button><button data-car="black"><span>🚙</span>Чёрный седан</button><button data-car="priora"><span>🚘</span>Серая Lada Priora · седан</button><button data-car="bmw_x6"><canvas width="240" height="128" data-preview="bmw_x6" aria-hidden="true"></canvas><strong>BMW X6 M</strong><small>Синий металлик</small></button><button data-car="g63"><canvas width="240" height="128" data-preview="g63" aria-hidden="true"></canvas><strong>Mercedes G63</strong><small>Графит</small></button><button data-car="urus"><canvas width="240" height="128" data-preview="urus" aria-hidden="true"></canvas><strong>Lamborghini Urus</strong><small>Жёлтый</small></button><button data-car="cayenne"><canvas width="240" height="128" data-preview="cayenne" aria-hidden="true"></canvas><strong>Porsche Cayenne</strong><small>Белый</small></button><button data-car="dozer"><canvas width="240" height="128" data-preview="dozer" aria-hidden="true"></canvas><strong>Бульдозер</strong><small>Снос условных домиков</small></button><button data-car="tank"><canvas width="240" height="128" data-preview="tank" aria-hidden="true"></canvas><strong>Танк</strong><small>Гусеницы · огонь</small></button></div><p id="garageCarInfo"></p></div></div>
 <div id="buildingEditor" class="hidden"><div class="garageCard"><div class="garageRow"><h2>Редактор здания</h2><button id="buildingCancel">Назад ✕</button></div><p id="buildingLocation"></p><label>Название<input id="buildingName" maxlength="80" placeholder="Например, магазин"></label><label>Ссылка на страницу или магазин<input id="buildingUrl" type="url" maxlength="2000" placeholder="https://..."></label><label>Направление фасада<select id="buildingDirection"><option value="auto">К ближайшей улице</option><option value="0">Север ↑</option><option value="90">Запад ←</option><option value="180">Юг ↓</option><option value="270">Восток →</option></select></label><label>Внешний вид<select id="buildingModel"><option value="auto">Автоматически</option><option value="modern-l">Современный Г-образный дом (3D)</option><option value="photo-house-2">Дом №2 — светлый фасад (3D)</option><option value="standard">Обычный дом / фото</option></select></label><label>Фото фасада<input id="buildingPhoto" type="file" accept="image/*"></label><img id="buildingPreview" class="hidden" alt="Фото фасада"><p id="buildingMessage"></p><div class="garageRow"><button id="buildingRemove">Удалить объект</button><button id="buildingSave" class="confirm">Сохранить</button></div></div></div>
 <div id="layerPanel" class="panel hidden"><div class="garageRow"><strong id="layerTitle">Слои карты</strong><button class="tool" id="layersClose">Закрыть ✕</button></div><div id="layerOptions"></div><div class="garageRow"><button class="tool" id="layersAll">Показать всё</button><button class="tool" id="layersNone">Чистая карта</button></div></div>
 <div id="mapAdminPanel" class="hidden" style="position:fixed;inset:0;z-index:25;background:#091522f5;display:flex;align-items:center;justify-content:center;padding:12px;touch-action:pan-y"><div class="garageCard" style="max-width:480px;overflow:auto;touch-action:pan-y"><div class="garageRow"><h2>Публикация карты</h2><button id="mapAdminClose">Закрыть ✕</button></div><p id="mapAdminStatus" role="status" aria-live="polite"></p><form id="mapAdminLogin" style="display:grid;gap:8px;touch-action:manipulation"><label>Электронная почта <input id="mapAdminEmail" type="email" required autocomplete="username" style="width:100%;padding:8px;touch-action:manipulation"></label><label>Пароль <input id="mapAdminPassword" type="password" required autocomplete="current-password" style="width:100%;padding:8px;touch-action:manipulation"></label><button id="mapAdminLoginBtn" type="submit">Войти</button></form><button id="mapAdminRefresh" class="hidden">Загрузить магазины из Джалки</button><button id="mapPublish" class="confirm hidden">Опубликовать обновление</button><button id="mapAdminLogout" class="hidden">Выйти</button></div></div>
 <div id="onlinePlayersPanel" class="hidden" role="dialog" aria-modal="true" aria-labelledby="onlinePlayersTitle"><div class="garageCard"><div class="garageRow"><h2 id="onlinePlayersTitle">Игроки онлайн</h2><button id="onlinePlayersClose" type="button">Закрыть ✕</button></div><p id="onlinePlayersSummary" role="status">Подключение…</p><ul id="onlinePlayersList" aria-label="Подключённые игроки"></ul></div></div>
 <div id="networkPanel" class="hidden" style="position:fixed;inset:0;z-index:26;background:#091522f5;display:flex;align-items:center;justify-content:center;padding:8px;touch-action:pan-y"><div class="garageCard" style="max-width:500px;overflow:auto;touch-action:pan-y"><div class="garageRow"><h2>Проверка связи · V9.9</h2><button id="networkClose">Закрыть ✕</button></div><p>Проверка с этого телефона. Не создаёт пользователей и не меняет базу.</p><div id="networkResults" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55"></div><div class="garageRow"><button id="networkAgain">Проверить снова</button><button id="networkRetry" class="confirm">Повторить вход</button></div></div></div>
-<script src="voice-radio.js?v=1"></script>
+<dialog id="pairPanel" style="width:min(420px,90vw);border:0;border-radius:16px;background:#172936;color:white;max-height:85dvh;overflow:auto">
+<form method="dialog"><button style="float:right">Закрыть</button></form>
+<strong>Вдвоём · WebRTC</strong>
+<p>Оба откройте карту Джалки. Лучше в одной Wi-Fi сети. Обменивайтесь кодами только с другом — они могут содержать IP-адрес. При подключении общий онлайн сменится парным режимом езды и рации.</p>
+<button id="pair-offer">1. Создать код</button>
+<p>Друг вставляет код и отправляет ответ. Первый игрок вставляет ответ и завершает подключение.</p>
+<textarea id="pairCode" style="width:100%;height:72px;font-size:16px" placeholder="Код или ответ"></textarea>
+<button id="pairCopy">Копировать</button> <button id="pair-answer">2. Ответить</button> <button id="pair-finish">3. Завершить подключение</button>
+<p id="pairState"></p><button id="pairStop">Отключить</button></dialog>
+<script src="direct.js"></script>
+<script src="voice-radio.js?v=2"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('game'), mini=$('mini'), ctx=mini.getContext('2d');
 const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});
 const soft=gl?null:canvas.getContext('2d');if(!gl&&!soft){$('error').classList.remove('hidden');throw Error('Canvas unavailable')}
-const VS=`attribute vec3 p;attribute vec3 c;uniform mat4 vp;uniform mat4 model;uniform vec3 eye;varying vec3 color;varying float fog;void main(){vec4 w=model*vec4(p,1.);gl_Position=vp*w;color=c;fog=clamp((distance(w.xyz,eye)-100.-max(0.,eye.y-20.)*2.)/(580.+max(0.,eye.y-20.)*4.),0.,1.);}`;
+const VS=`attribute vec3 p;attribute vec3 c;uniform mat4 vp;uniform mat4 model;uniform vec3 eye;varying vec3 color;varying float fog;void main(){vec4 w=model*vec4(p,1.);gl_Position=vp*w;color=c*mix(vec3(.86,.91,.97),vec3(1.09,1.05,.99),smoothstep(.05,3.8,w.y));fog=clamp((distance(w.xyz,eye)-100.-max(0.,eye.y-20.)*2.)/(580.+max(0.,eye.y-20.)*4.),0.,1.);}`;
 const FS=`precision mediump float;uniform float opacity;varying vec3 color;varying float fog;void main(){gl_FragColor=vec4(mix(color,vec3(.69,.78,.81),fog*fog),opacity);}`;
 function shader(t,s){let a=gl.createShader(t);gl.shaderSource(a,s);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));return a}
 let program,ap,ac,uvp,um,ue,opacityLoc;if(gl){program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,VS));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
@@ -237,7 +247,19 @@ function makeWorld(data,isReal,preserveDrive=false){roads=data;real=isReal;segme
 for(let i=0;i<32;i++){let a=i*Math.PI*2/32, x=(minX+maxX)/2+Math.cos(a)*((maxX-minX)/2+750),z=(minZ+maxZ)/2+Math.sin(a)*((maxZ-minZ)/2+750);m.roof(x,0,z,350,240,40+rnd()*65,rgb('#8da394'),a)}
 const shoulder=rgb('#b5b4a1'),asphalt=rgb('#666e72'),mark=rgb('#d7d6c6');for(let s of segments){m.strip(s.a,s.b,s.w+3,.01,shoulder);m.disc(s.a[0],s.a[1],(s.w+3)/2,.01,shoulder);m.disc(s.b[0],s.b[1],(s.w+3)/2,.01,shoulder)}for(let s of segments){m.strip(s.a,s.b,s.w,.035,asphalt);m.disc(s.a[0],s.a[1],s.w/2,.035,asphalt);m.disc(s.b[0],s.b[1],s.w/2,.035,asphalt);if(s.main&&s.l>15){for(let t=7;t<s.l-7;t+=13){let p=[s.a[0]+s.dx*t/s.l,s.a[1]+s.dz*t/s.l],q=[p[0]+s.dx*4/s.l,p[1]+s.dz*4/s.l];m.strip(p,q,.12,.045,mark)}}}
 referencePoint=null;if(real){placeReferenceHouse(m);placeCustomBuildings(m)}let wall=['#d9d3c3','#e5d7bd','#c7c7bc','#b9a68d','#e3dfd1','#bfc9c4'],roof=['#5f6b6d','#7b6255','#857f71','#546c68','#a27761'];let made=0;
-for(let s of segments){if(made>3200)break;let ux=s.dx/s.l,uz=s.dz/s.l,nx=-uz,nz=ux,ang=Math.atan2(ux,uz);for(let t=18;t<s.l-12;t+=(real?30:23)){for(let side of [-1,1]){let off=s.w/2+9+rnd()*4,x=s.a[0]+ux*t+nx*off*side,z=s.a[1]+uz*t+nz*off*side;if(nearest(x,z).d<9)continue;let ok=true;for(let h of near(houseGrid,x,z)){if(Math.hypot((h.lotX??h.x)-x,(h.lotZ??h.z)-z)<(h.reference?24:h.custom?18:15)){ok=false;break}}if(!ok)continue;let w=8+rnd()*3,d=9+rnd()*5,h=3.1+rnd()*1.7;let obj={x,z,r:Math.max(w,d)*.51,hitW:w/2+.3,hitL:d/2+.3,hitA:ang,hitFence:{x:x-nx*side*(w*.5+1.6),z:z-nz*side*(w*.5+1.6),w:.11,l:(d+3)/2,a:ang},procedural:true,meshStart:gl?m.v.length:m.faces.length,demolitionKey:(real?'real:':'demo:')+x.toFixed(2)+','+z.toFixed(2)};houses.push(obj);put(houseGrid,x,z,obj);made++;let wc=rgb(wall[Math.floor(rnd()*wall.length)]),rc=rgb(roof[Math.floor(rnd()*roof.length)]);m.box(x,.02,z,w,h,d,wc,ang);m.roof(x,h,z,w+.6,d+.6,1.5+rnd()*.8,rc,ang);let fx=x-nx*side*w*.5,fz=z-nz*side*w*.5;for(let v of [-2.7,2.7]){m.box(fx+ux*v,1.1,fz+uz*v,.12,1.25,1.7,rgb('#6f8e9b'),ang);m.box(fx+ux*v,1.1,fz+uz*v,.15,.09,1.8,rgb('#eee9dc'),ang)}let fenceX=x-nx*side*(w*.5+1.6),fenceZ=z-nz*side*(w*.5+1.6);if(!real)m.box(fenceX,0,fenceZ,.22,1.35,d+3,rgb('#b3b0a1'),ang);if(real&&s.name==='Садовая улица'&&Math.abs(s.a[0]+45.2)<.1&&Math.abs(s.a[1]+137.3)<.1&&side===-1&&t===168){if(gl)m.v.length=obj.meshStart;else m.faces.length=obj.meshStart;sadovayaLuxuryHouse(m,x,z,ang+Math.PI,w,d,side);obj.luxury=true;}obj.meshEnd=gl?m.v.length:m.faces.length;const damage=houseDamage.get(obj.demolitionKey)||0;if(damage>0&&damage<10){const scale=1-damage/10;if(gl){for(let j=obj.meshStart+1;j<obj.meshEnd;j+=6)m.v[j]*=scale}else{for(let j=obj.meshStart;j<obj.meshEnd;j++)for(const p of m.faces[j].p)p[1]*=scale}}if(demolishedHouses.has(obj.demolitionKey)){obj.destroyed=true;if(gl)m.v.length=obj.meshStart;else m.faces.length=obj.meshStart;obj.meshEnd=obj.meshStart}if(rnd()>.25){let tx=x+ux*8+nx*side*3,tz=z+uz*8+nz*side*3;if(nearest(tx,tz).d>7)m.tree(tx,tz,4+rnd()*3)}if(made%4===0){let px=s.a[0]+ux*t+nx*side*(s.w/2+2),pz=s.a[1]+uz*t+nz*side*(s.w/2+2);m.box(px,0,pz,.19,7,.19,rgb('#9d9c8c'));m.box(px,6.8,pz,.7,.13,.2,rgb('#777e7a'),ang)}}}}
+for(let s of segments){if(made>3200)break;let ux=s.dx/s.l,uz=s.dz/s.l,nx=-uz,nz=ux,ang=Math.atan2(ux,uz);for(let t=18;t<s.l-12;t+=(real?30:23)){for(let side of [-1,1]){let off=s.w/2+9+rnd()*4,x=s.a[0]+ux*t+nx*off*side,z=s.a[1]+uz*t+nz*off*side;if(nearest(x,z).d<9)continue;let ok=true;for(let h of near(houseGrid,x,z)){if(Math.hypot((h.lotX??h.x)-x,(h.lotZ??h.z)-z)<(h.reference?24:h.custom?18:15)){ok=false;break}}if(!ok)continue;let w=8+rnd()*3,d=9+rnd()*5,h=3.1+rnd()*1.7;let obj={x,z,r:Math.max(w,d)*.51,hitW:w/2+.3,hitL:d/2+.3,hitA:ang,hitFence:{x:x-nx*side*(w*.5+1.6),z:z-nz*side*(w*.5+1.6),w:.11,l:(d+3)/2,a:ang},procedural:true,meshStart:gl?m.v.length:m.faces.length,demolitionKey:(real?'real:':'demo:')+x.toFixed(2)+','+z.toFixed(2)};houses.push(obj);put(houseGrid,x,z,obj);made++;let wc=rgb(wall[Math.floor(rnd()*wall.length)]),rc=rgb(roof[Math.floor(rnd()*roof.length)]);m.box(x,.02,z,w,h,d,wc,ang);m.roof(x,h,z,w+.6,d+.6,1.5+rnd()*.8,rc,ang);let fx=x-nx*side*w*.5,fz=z-nz*side*w*.5;// Facade details share the static mesh and demolition range.
+const facade=(u,y,v)=>[fx+ux*v-nx*side*u,y,fz+uz*v-nz*side*u];
+function panel(v,y,width,height,color,u=.09){
+ m.quad(facade(u,y,v-width/2),facade(u,y,v+width/2),facade(u,y+height,v+width/2),facade(u,y+height,v-width/2),rgb(color))
+}
+panel(0,.02,d,.42,'#827970');panel(0,h-.34,d,.34,'#766957');
+panel(0,.03,1.35,2.42,'#ece1cf');panel(0,.03,1.15,2.3,'#574136',.11);
+panel(0,1.35,.76,.7,'#829ea9',.12);
+m.quad(facade(0,.018,-d/2),facade(0,.018,d/2),facade(1.45,.018,d/2+.75),facade(1.45,.018,-d/2+.75),rgb('#676e55'));
+for(let v of [-2.7,2.7]){panel(v,1,1.9,1.47,'#ede7d9',.03);
+panel(v,1.1,1.72,1.26,'#496579',.04);
+panel(v,1.75,1.72,.61,'#94b4c5',.05);
+panel(v,1.1,.07,1.26,'#fffaeb',.06);m.box(fx+ux*v,1.02,fz+uz*v,.28,.09,1.96,rgb('#eee9dc'),ang)}let fenceX=x-nx*side*(w*.5+1.6),fenceZ=z-nz*side*(w*.5+1.6);if(!real)m.box(fenceX,0,fenceZ,.22,1.35,d+3,rgb('#b3b0a1'),ang);if(real&&s.name==='Садовая улица'&&Math.abs(s.a[0]+45.2)<.1&&Math.abs(s.a[1]+137.3)<.1&&side===-1&&t===168){if(gl)m.v.length=obj.meshStart;else m.faces.length=obj.meshStart;sadovayaLuxuryHouse(m,x,z,ang+Math.PI,w,d,side);obj.luxury=true;}obj.meshEnd=gl?m.v.length:m.faces.length;const damage=houseDamage.get(obj.demolitionKey)||0;if(damage>0&&damage<10){const scale=1-damage/10;if(gl){for(let j=obj.meshStart+1;j<obj.meshEnd;j+=6)m.v[j]*=scale}else{for(let j=obj.meshStart;j<obj.meshEnd;j++)for(const p of m.faces[j].p)p[1]*=scale}}if(demolishedHouses.has(obj.demolitionKey)){obj.destroyed=true;if(gl)m.v.length=obj.meshStart;else m.faces.length=obj.meshStart;obj.meshEnd=obj.meshStart}if(rnd()>.25){let tx=x+ux*8+nx*side*3,tz=z+uz*8+nz*side*3;if(nearest(tx,tz).d>7)m.tree(tx,tz,4+rnd()*3)}if(made%4===0){let px=s.a[0]+ux*t+nx*side*(s.w/2+2),pz=s.a[1]+uz*t+nz*side*(s.w/2+2);m.box(px,0,pz,.19,7,.19,rgb('#9d9c8c'));m.box(px,6.8,pz,.7,.13,.2,rgb('#777e7a'),ang)}}}}
 if(real)djalkaEntranceArch(m);prepareConstruction(m,minX-900,maxX+900,minZ-900,maxZ+900,gr);let nextWorld=m.upload();if(world&&gl)gl.deleteBuffer(world.b);world=nextWorld;let sp=segments.reduce((best,s)=>{let x=(s.a[0]+s.b[0])/2,z=(s.a[1]+s.b[1])/2;let score=Math.hypot(x,z)+(s.main?0:60);return !best||score<best.score?{s,x,z,score}:best},null);spawn={x:sp.x,z:sp.z,a:Math.atan2(sp.s.dx,sp.s.dz)};if(!preserveDrive)reset();$('status').textContent=real?'Джалка · реальные улицы · дома по фото':'Учебная карта · не реальные улицы';$('credit').innerHTML=real?'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · ODbL · дома по фото, остальные условные':'Демонстрационная местность · 3D';$('real').textContent=real?'Демо-карта':'Реальная карта';}
 function oldCarMesh(){let m=new Mesh(),red=rgb('#b6252e'),dark=rgb('#20292d'),glass=rgb('#426071');m.box(0,.35,0,1.86,.55,4.35,red);m.box(0,.83,-.13,1.68,.22,3.8,red);m.box(0,1.02,-.25,1.43,.57,2.0,red);m.box(0,1.1,-1.27,1.36,.40,.035,glass);m.box(0,1.1,.77,1.36,.40,.035,glass);for(let side of [-1,1]){m.box(side*.724,1.1,-.25,.04,.39,1.75,glass);for(let z of [-1.32,1.32]){m.box(side*.88,.06,z,.36,.63,.67,dark);m.box(side*1.065,.19,z,.035,.36,.36,rgb('#aeb6b8'))}m.box(side*.66,.60,-2.19,.47,.21,.045,rgb('#ff4c3e'));m.box(side*.64,.63,2.19,.48,.20,.045,rgb('#f9efcc'));m.box(side*.94,1.04,.55,.24,.14,.28,dark)}m.box(0,.33,-2.20,1.72,.16,.08,dark);m.box(0,.58,-2.245,.49,.18,.035,rgb('#e8e8d9'));m.box(0,.58,-2.27,.33,.045,.02,rgb('#333c3d'));return m.upload()}
 // White sedan modeled after the supplied reference: sloped rear glass, separate trunk, dark trim.
@@ -696,7 +718,7 @@ function buildTankMesh(m=new Mesh()){
  for(const side of [-1,1])B(side*1.16,1.34,-1.62,.24,.14,.38,light);
  return m;
 }
-function makeCarMesh(id){loadDetailedCar(id);return id==='tank'?buildTankMesh().upload():id==='excavator'?makeExcavatorMesh():id==='dozer'?buildDozerMesh().upload():Object.prototype.hasOwnProperty.call(suvSpecs,id)?buildSuvMesh(id).upload():id==='red'?oldCarMesh():sedanMesh(id==='black'?'#222b35':'#f3f5f4')}
+function makeCarMesh(id){loadDetailedCar(id);return id==='tank'?buildTankMesh().upload():id==='excavator'?makeExcavatorMesh():id==='dozer'?buildDozerMesh().upload():Object.prototype.hasOwnProperty.call(suvSpecs,id)?buildSuvMesh(id).upload():id==='red'?oldCarMesh():sedanMesh(id==='priora'?'#868b90':id==='black'?'#222b35':'#f3f5f4')}
 function paintGaragePreviews(){
  for(const canvas of document.querySelectorAll('[data-preview]')){
   if(canvas.dataset.ready==='1')continue;
@@ -711,13 +733,13 @@ function paintGaragePreviews(){
   canvas.dataset.ready='1';
  }
 }
-const carNames={white:'Белый Solaris',red:'Красная машина',black:'Чёрный седан',bmw_x6:'BMW X6 M',g63:'Mercedes G63',urus:'Lamborghini Urus',cayenne:'Porsche Cayenne',dozer:'Бульдозер',tank:'Танк',excavator:'Экскаватор'};let selectedCar=getSaved('djalka-racing-car-v3','white');if(selectedCar==='excavator'||!Object.prototype.hasOwnProperty.call(carNames,selectedCar))selectedCar='white';
+const carNames={white:'Белый Solaris',red:'Красная машина',black:'Чёрный седан',priora:'Lada Priora седан',bmw_x6:'BMW X6 M',g63:'Mercedes G63',urus:'Lamborghini Urus',cayenne:'Porsche Cayenne',dozer:'Бульдозер',tank:'Танк',excavator:'Экскаватор'};let selectedCar=getSaved('djalka-racing-car-v3','white');if(selectedCar==='excavator'||!Object.prototype.hasOwnProperty.call(carNames,selectedCar))selectedCar='white';
 $('tankFire').classList.toggle('hidden',selectedCar!=='tank');
 // V10.6 original GLB assets. Existing meshes remain the offline fallback.
 const detailedCars=new Map(),vehicleLoads=new Map();
 let headlightsOn=getSaved('djalka-racing-headlights',true)!==false,localWheelPhase=0;
 
-const TUNE_IDS=['white','red','black','bmw_x6','g63','urus','cayenne'],TUNE_PAINT={white:'#edf2f7',red:'#b30e13',black:'#1f2630',bmw_x6:'#265794',g63:'#171b20',urus:'#e8940e',cayenne:'#d4dbe3'};
+const TUNE_IDS=['white','red','black','priora','bmw_x6','g63','urus','cayenne'],TUNE_PAINT={white:'#edf2f7',red:'#b30e13',black:'#1f2630',priora:'#868b90',bmw_x6:'#265794',g63:'#171b20',urus:'#e8940e',cayenne:'#d4dbe3'};
 const tuneHex=(v,f)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():f;
 function defaultTune(id){return{paint:TUNE_PAINT[id]||'#ffffff',alloy:'#a1b0bd',rim:'ten',tint:1,kit:'amg',lights:true}}
 function normalizeTune(id,t){if(!TUNE_IDS.includes(id)||!t||typeof t!=='object'||Array.isArray(t))return null;const d=defaultTune(id);return{paint:tuneHex(t.paint,d.paint),alloy:tuneHex(t.alloy,d.alloy),rim:t.rim==='five'?'five':'ten',tint:[0,1,2].includes(t.tint)?t.tint:1,kit:id==='g63'&&t.kit==='brabus'?'brabus':'amg',lights:t.lights!==false}}
@@ -795,7 +817,7 @@ function decodeVehicleGLB(buf,id,tune=null){
  return j.nodes.map(node=>({name:node.name,mesh:meshes[node.mesh],pos:node.translation||[0,0,0]}));
 }
 function loadDetailedCar(id){
- if(!['white','red','black','bmw_x6','g63','urus','cayenne'].includes(id))return;
+ if(!['white','red','black','priora','bmw_x6','g63','urus','cayenne'].includes(id))return;
  if(vehicleLoads.has(id))return;
  const asset=id==='white'?'solaris':['red','black'].includes(id)?'sedan':id;
  vehicleLoads.set(id,fetch('assets/cars/'+asset+'.glb?v='+(id==='white'?'126':id==='g63'?'124':'106')).then(r=>{if(!r.ok)throw Error('GLB '+r.status);return r.arrayBuffer()}).then(b=>{vehicleSources.set(id,b);detailedCars.set(id,decodeVehicleGLB(b,id));tunePreviewDirty=true}).catch(e=>{console.warn('Car model fallback',id,e);vehicleLoads.delete(id);tunePreviewDirty=true}));
@@ -807,7 +829,7 @@ function vehicleParts(fallback,id,mat,phase,brake,lights,steer=0,far=false,tune=
 }
 function ownVehicleParts(){if(tankDeadUntil)return [];const mat=turbo||flightHeight>0?flightPosition():suspensionMatrix();return turbo||flightHeight>0?[[ufo,mat]]:vehicleParts(car,selectedCar,mat,localWheelPhase,keys.brake,ownTuneFor(selectedCar)?.lights??headlightsOn,-smoothSteer*.27,false,ownTuneFor(selectedCar))}
 function peerVehicleParts(p,far=false){if(p.tankHidden)return [];const mat=model(p.x,p.height||0,p.z,p.angle);return p.height>1?[[ufo,mat]]:vehicleParts(remoteCarMesh(p.car),p.car,mat,p.wheelPhase||0,p.braking,p.tune?.lights??true,0,far,p.tune)}
-function stepVehicleVisuals(dt){const radius=selectedCar==='white'||selectedCar==='red'||selectedCar==='black'?.32:.40;localWheelPhase=(localWheelPhase+speed*dt/radius)%(Math.PI*2);for(const p of remotePlayers.values()){p.wheelPhase=((p.wheelPhase||0)+(p.speed||0)*dt/.38)%(Math.PI*2);if(Math.abs(p.speed||0)<Math.abs(p.visualSpeed||0)-.15)p.brakeUntil=performance.now()+350;p.visualSpeed=p.speed;p.braking=performance.now()<(p.brakeUntil||0)}}
+function stepVehicleVisuals(dt){const radius=selectedCar==='priora'?.29:selectedCar==='white'||selectedCar==='red'||selectedCar==='black'?.32:.40;localWheelPhase=(localWheelPhase+speed*dt/radius)%(Math.PI*2);for(const p of remotePlayers.values()){p.wheelPhase=((p.wheelPhase||0)+(p.speed||0)*dt/.38)%(Math.PI*2);if(Math.abs(p.speed||0)<Math.abs(p.visualSpeed||0)-.15)p.brakeUntil=performance.now()+350;p.visualSpeed=p.speed;p.braking=performance.now()<(p.brakeUntil||0)}}
 function carMesh(){return makeCarMesh(selectedCar)}
 $('headlightsToggle').textContent='Фары: '+(headlightsOn?'вкл.':'выкл.');$('headlightsToggle').onclick=()=>{headlightsOn=!(ownTuneFor(selectedCar)?.lights??headlightsOn);saveLocal('djalka-racing-headlights',headlightsOn);if(TUNE_IDS.includes(selectedCar))saveTune(selectedCar,{...(ownTuneFor(selectedCar)||defaultTune(selectedCar)),lights:headlightsOn});$('headlightsToggle').textContent='Фары: '+(headlightsOn?'вкл.':'выкл.')};let car=carMesh(),shadowM=new Mesh();for(let i=0;i<32;i++){const a=i*Math.PI/16,b=(i+1)*Math.PI/16;shadowM.tri([0,.065,0],[1.18*Math.cos(a),.065,2.40*Math.sin(a)],[1.18*Math.cos(b),.065,2.40*Math.sin(b)],rgb('#333c3d'))}let shadow=shadowM.upload();
 let crashTime=0,crashDir=1,crashHeading=0,crashSpeed=0,crashRoll=0,crashLift=0,crashRisk=0;let smoothSteer=0,driveSlip=0,driftBoost=0,driftGasWas=false,driftTapAge=10,driftHold=0,driftCameraHeading=null,driftCameraAt=0;let driveView=0;let x=0,z=0,angle=0,speed=0,dist=0,trail=[],cameraMode=0,eye=null,orbitYaw=0,orbitPitch=.39,orbitPointer=null,started=false,fullmap=false,keys={left:false,right:false,gas:false,brake:false};function reset(){crashTime=crashRoll=crashLift=crashRisk=0;smoothSteer=0;driveSlip=0;driftBoost=0;driftGasWas=false;driftTapAge=10;driftHold=0;x=spawn.x;z=spawn.z;angle=spawn.a;speed=0;dist=0;trail=[[x,z]];resetView();for(let k in keys)keys[k]=false;document.querySelectorAll('.ctrl').forEach(b=>b.classList.remove('down'))}
@@ -858,11 +880,12 @@ function playerContact(px,pz,a,id,now=performance.now()){
 function bounceVelocity(vx,vz,nx,nz,otherX=0,otherZ=0,online=false){
  const vn=vx*nx+vz*nz,closing=vn-otherX*nx-otherZ*nz;
  if(closing>=0)return {vx,vz,closing};
- const target=online?Math.max(-closing*.18,vn-closing*.68):-vn*.32;
- return {vx:(vx-vn*nx)*.76+target*nx,vz:(vz-vn*nz)*.76+target*nz,closing};
+ const target=online?Math.max(-closing*.18,vn-closing*.68):-vn*Math.min(.24,-vn*.035);
+ const friction=Math.max(.68,1+.018*closing);
+ return {vx:(vx-vn*nx)*friction+target*nx,vz:(vz-vn*nz)*friction+target*nz,closing};
 }
-function applyBounce(h,now,otherX=0,otherZ=0){
- const vx=Math.sin(angle)*speed,vz=Math.cos(angle)*speed,online=!!(h.peer||h.patrol);
+function applyBounce(h,now,otherX=0,otherZ=0,slip=0){
+ const vx=Math.sin(angle+slip)*speed,vz=Math.cos(angle+slip)*speed,online=!!(h.peer||h.patrol);
  const b=bounceVelocity(vx,vz,h.nx,h.nz,otherX,otherZ,online);
  if(b.closing>=0)return;
  if(h.peer){
@@ -890,7 +913,7 @@ function driveContactMove(dt,id,slip=0){
   if((!wall||old&&wall.depth<old.depth-.001)&&(!peer||oldPeer&&peer.peer===oldPeer.peer&&peer.depth<oldPeer.depth-.001)){x=nx;z=nz;continue}
   const p=h.p,ovx=p?Math.sin(p.angle)*p.speed:0,ovz=p?Math.cos(p.angle)*p.speed:0,prevAngle=angle;
   if(h.patrol){const p=h.patrol;p.bumpUntil=performance.now()+650;const push=Math.min(1.3,h.depth+.25),px=p.x-h.nx*push,pz=p.z-h.nz*push;if(!staticContact(px,pz,p.a,'white')){p.x=px;p.z=pz}if(!p.chase){p.returning=true}}
-  applyBounce(h,now,ovx,ovz);driveSlip=0;driftBoost=0;driftHold=0;slip=0;
+  applyBounce(h,now,ovx,ovz,slip);driveSlip=0;driftBoost=0;driftHold=0;slip=0;
   // Separate an overlapping car only into a clear or less obstructed position.
   const push=Math.min(1.8,h.depth+.06),px=nx+h.nx*push,pz=nz+h.nz*push;
   if(!special){
@@ -943,7 +966,7 @@ const shoulderSpots=[{"x":2716.48,"z":-331.94,"a":0.6021289038004974,"h":-0.15},
 let suspensionY=0,suspensionV=0,suspensionPitch=0,suspensionRoll=0,shoulderMeshCache=null;
 function deepPitHeight(px,pz){return real?-3*Math.max(0,Math.min(1,(2.25-Math.max(Math.abs(px+54),Math.abs(pz+143)))/.85)):0}
 function shoulderHeight(px,pz){if(!real)return 0;let h=deepPitHeight(px,pz);for(const q of shoulderSpots){let dx=px-q.x,dz=pz-q.z;if(Math.abs(dx)>2||Math.abs(dz)>2)continue;let c=Math.cos(q.a),s=Math.sin(q.a),u=(dx*c-dz*s)/.70,v=(dx*s+dz*c)/1.65,k=u*u+v*v;if(k<1)h+=q.h*(1-k)**2}return h}
-function stepSuspension(dt){if(turbo||flightHeight>0||excavatorActive||!real){suspensionY=suspensionV=suspensionPitch=suspensionRoll=0;return}let c=Math.cos(angle),s=Math.sin(angle),sample=(u,v)=>shoulderHeight(x+u*c+v*s,z-u*s+v*c),fl=sample(-.8,1.35),fr=sample(.8,1.35),rl=sample(-.8,-1.35),rr=sample(.8,-1.35),target=Math.min((fl+fr+rl+rr)/4,deepPitHeight(x,z));let n=Math.max(1,Math.ceil(dt/.008));for(let i=0;i<n;i++){let d=dt/n;suspensionV+=(95*(target-suspensionY)-(Math.abs(speed)>7?6:9)*suspensionV)*d;suspensionY+=suspensionV*d;suspensionY=clamp(suspensionY,-3,.75)}let f=1-Math.exp(-dt*12);suspensionPitch+=((rl+rr-fl-fr)/5.4-suspensionPitch)*f;suspensionRoll+=((fr+rr-fl-rl)/3.2-suspensionRoll)*f}
+function stepSuspension(dt){if(turbo||flightHeight>0||excavatorActive||!real){suspensionY=suspensionV=suspensionPitch=suspensionRoll=0;return}let c=Math.cos(angle),s=Math.sin(angle),sample=(u,v)=>shoulderHeight(x+u*c+v*s,z-u*s+v*c),fl=sample(-.8,1.35),fr=sample(.8,1.35),rl=sample(-.8,-1.35),rr=sample(.8,-1.35),target=Math.min((fl+fr+rl+rr)/4,deepPitHeight(x,z));let n=Math.max(1,Math.ceil(dt/.008));for(let i=0;i<n;i++){let d=dt/n;suspensionV+=(95*(target-suspensionY)-(Math.abs(speed)>7?12:14)*suspensionV)*d;suspensionY+=suspensionV*d;suspensionY=clamp(suspensionY,-3,.75)}let f=1-Math.exp(-dt*12);suspensionPitch+=((rl+rr-fl-fr)/5.4-suspensionPitch)*f;suspensionRoll+=((fr+rr-fl-rl)/3.2+clamp(smoothSteer*speed*.004,-.085,.085)-suspensionRoll)*f}
 function suspensionMatrix(){let p=suspensionPitch,r=suspensionRoll+crashRoll,c=Math.cos(p),s=Math.sin(p),d=Math.cos(r),e=Math.sin(r);return mul(model(x,suspensionY+crashLift,z,angle),mul(new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]),new Float32Array([d,e,0,0,-e,d,0,0,0,0,1,0,0,0,0,1])))}
 function shoulderParts(e){if(!real)return [];if(!shoulderMeshCache){shoulderMeshCache=new Map();for(const h of [-.15,.20,-.40,.45]){let m=new Mesh();for(let j=0;j<4;j++)for(let i=0;i<24;i++){let P=(k,a)=>{let r=k/4;return [.70*r*Math.cos(a),.018+Math.max(0,h)*(1-r*r)**2,1.65*r*Math.sin(a)]},a=i*Math.PI/12,b=(i+1)*Math.PI/12;let col=h<0?shade(rgb('#777468'),.55+j*.14):shade(rgb('#a49d83'),.86+j*.035);m.quad(P(j,a),P(j,b),P(j+1,b),P(j+1,a),col)}shoulderMeshCache.set(h,m.upload())}}return shoulderSpots.filter(q=>Math.hypot(q.x-e[0],q.z-e[2])<110).map(q=>[shoulderMeshCache.get(q.h),model(q.x,0,q.z,q.a)])}
 function update(dt){
@@ -985,7 +1008,10 @@ function update(dt){
   driftBoost=Math.max(driftBoost,driftHold*.85);
   if(speed<7){driftBoost=0;driftTapAge=10}
   const target=speed>0?smoothSteer*fast*((onRoad?.12:.17)+driftBoost*.80)*(keys.brake?1.15:1):0;
-  driveSlip+=(target-driveSlip)*(1-Math.exp(-dt*(steer?5:8)));
+  const grip=onRoad?1:.73;
+  const recovery=target*driveSlip<0?10:steer?5:8;
+  driveSlip+=(target-driveSlip)*(1-Math.exp(-dt*recovery*grip));
+  speed*=Math.exp(-dt*driveSlip*driveSlip*(onRoad?.42:.62));
   driveContactMove(dt,id,driveSlip);
  }else{
   smoothSteer=0;driveSlip=0;driftBoost=0;driftGasWas=false;driftTapAge=10;driftHold=0;
@@ -1272,7 +1298,7 @@ function unlockEngine(){
   if(!engineAudio){
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
    const ctx=new AC(),osc=ctx.createOscillator(),sub=ctx.createOscillator(),mix=ctx.createGain(),low=ctx.createBiquadFilter(),gain=ctx.createGain();
-   osc.type='triangle';sub.type='sine';osc.frequency.value=43.33;sub.frequency.value=21.67;mix.gain.value=.45;low.type='lowpass';low.frequency.value=230;gain.gain.value=0;
+   osc.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.28,.18,.09,.045])));sub.type='sine';osc.frequency.value=43.33;sub.frequency.value=21.67;mix.gain.value=.45;low.type='lowpass';low.frequency.value=230;gain.gain.value=0;
    osc.connect(mix);sub.connect(mix);mix.connect(low);low.connect(gain);gain.connect(ctx.destination);osc.start();sub.start();engineAudio={ctx,osc,sub,low,gain};
   }
   const ctx=engineAudio.ctx;if(ctx.state!=='running')Promise.resolve(ctx.resume()).then(engineTick).catch(e=>console.warn('Engine resume',e));else engineTick();
@@ -1319,7 +1345,7 @@ function engineSoundStep(s,dt,v,gas,brake,id,enabled=true){
  for(let i=1;i<ENGINE_SOUND_BANDS.length;i++){hi=ENGINE_SOUND_BANDS[i];if(rpm<=hi.rpm)break;lo=hi}
  const f=hi.rpm===lo.rpm?0:Math.max(0,Math.min(1,(rpm-lo.rpm)/(hi.rpm-lo.rpm)));
  const cutoff=lo.cutoff+(hi.cutoff-lo.cutoff)*f,level=(lo.level+(hi.level-lo.level)*f)*(.72+.28*s.load)*(s.shift>0?.86:1);
- return {rpm,gear:s.gear+1,mode:rpm<1150?0:rpm<2200?1:rpm<3500?2:3,rate:rpm/(heavy?21:18),cutoff,level};
+ return {rpm,gear:s.gear+1,mode:rpm<1150?0:rpm<2200?1:rpm<3500?2:3,rate:rpm/(heavy?21:30),cutoff:cutoff*(.86+.32*s.load),level};
 }
 let engineSound=engineSoundState(),engineSoundAt=null;
 function engineTick(){
@@ -1356,7 +1382,7 @@ function ensureHornAudio(){
  if(!engineAudio)return null;
  const ctx=engineAudio.ctx;if(hornAudio?.ctx===ctx)return hornAudio;
  const gain=ctx.createGain(),filter=ctx.createBiquadFilter();gain.gain.value=0;filter.type='lowpass';filter.frequency.value=1650;filter.connect(gain);gain.connect(ctx.destination);
- for(const hz of [410,510]){const osc=ctx.createOscillator(),mix=ctx.createGain();osc.type='triangle';osc.frequency.value=hz;mix.gain.value=.5;osc.connect(mix);mix.connect(filter);osc.start()}
+ for(const hz of [410,510]){const osc=ctx.createOscillator(),mix=ctx.createGain();osc.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.28,.18,.09,.045])));osc.frequency.value=hz;mix.gain.value=.5;osc.connect(mix);mix.connect(filter);osc.start()}
  hornAudio={ctx,gain};return hornAudio;
 }
 function hornTick(){try{const a=ensureHornAudio();if(a)a.gain.gain.setTargetAtTime(hornLevel(),a.ctx.currentTime,.025)}catch(e){console.warn('Horn audio',e)}}
@@ -2073,9 +2099,9 @@ const PEER_STALE=8000,PEER_KEEP=60000;
 function setRemote(id,p,now,source){
  const old=remotePlayers.get(id);
  if(source==='db'&&old){
-  if(now-old.liveAt<2500)return;
+  if(now-old.liveAt<1350)return;
   if(!p.active&&old.active)return;
-  if(p.stamp===old.dbStamp||p.stamp===old.stamp)return;
+  if(p.stamp===old.dbStamp||p.stamp===old.stamp&&old.active===p.active)return;
   const incoming=Date.parse(p.stamp),previous=Date.parse(old.stamp);
   if(Number.isFinite(incoming)&&Number.isFinite(previous)&&incoming<previous)return;
  }
@@ -2101,11 +2127,12 @@ function animateRemote(dt,now=performance.now()){
   if(age>=PEER_KEEP){p.active=false;p.stale=false}
   const fresh=p.source==='rt'&&now-p.liveAt<2500;
   const k=1-Math.exp(-dt*(fresh?13:7));
-  const lead=p.active&&age<4000?Math.min(fresh?.24:.65,age/1000):0;
+  // Freeze at the prediction horizon until the next sample, without rewinding.
+  const lead=p.active?Math.min(p.source==='rt'?.24:.65,age/1000):0;
   const v=Math.max(-7,Math.min(vehicleSpeedLimit(p.car),p.speed||0));
   const tx=p.tx+Math.sin(p.ta)*v*lead,tz=p.tz+Math.cos(p.ta)*v*lead;
   p.x+=(tx-p.x)*k;p.z+=(tz-p.z)*k;p.angle+=angleDelta(p.angle,p.ta)*k;p.height=(p.height||0)+((p.th||0)-(p.height||0))*k;
-  if(age>=4000)p.speed=0;
+  if(age>=4000&&p.speed){p.tx=tx;p.tz=tz;p.speed=0}
  }
 }
 const RACING_URL='https://wnecczvdvybdkwikjpvg.supabase.co',RACING_KEY='sb_publishable_yWqBx0w8TfnL-WT4NL93tA_KgKlPMq6',RACING_AUTH='djalka-racing-auth-v8';
@@ -2157,11 +2184,12 @@ function racingRealtime(onDrive,onState){
  }
  function tick(auth,now=Date.now()){
   if(!auth||navigator.onLine===false){if(ws)stop();return}
+  if(ws&&ws.bufferedAmount>65536){lastError='Realtime: очередь переполнена';stop(true);return}
   if(ws&&token!==auth)stop();
   if(!ws){if(now>=nextTry)open(auth,now);return}
   if(!joined&&now-openedAt>10000){lastError='Realtime: нет ответа';stop(true);return}
   if(heartbeatRef&&now-heartbeatAt>7000){lastError='Realtime: потеря связи';stop(true);return}
-  if(!heartbeatRef&&now-heartbeatAt>=15000){heartbeatRef=send('heartbeat',{},'phoenix');heartbeatAt=now;if(!heartbeatRef)stop(true)}
+  if(!heartbeatRef&&now-heartbeatAt>=8000){heartbeatRef=send('heartbeat',{},'phoenix');heartbeatAt=now;if(!heartbeatRef)stop(true)}
  }
  function drive(p,now=Date.now()){
   if(!joined)return false;
@@ -2307,6 +2335,10 @@ async function connectRacing(){
  const backoff=(n,base=1000)=>Math.min(15000,base*Math.pow(2,Math.min(n-1,4)));
  function status(message,detail='',mini=message){if(label.textContent!==message)label.textContent=message;label.title=detail;if(foot.textContent!==mini)foot.textContent=mini}
  function show(){
+  if(real&&pair?.ready()){
+   const roster=onlineRoster(remotePlayers,performance.now(),{car:selectedCar,speed,...carLabel})
+   status('Вдвоём · WebRTC','Прямое соединение');paintRoster(true,roster);return
+  }
   if(!real){status('Демо · без сети','','Демо · без сети');paintRoster(false,null,'Демо · без сети');return}
   const errors=[authError,readError,writeError,rt.error()].filter(Boolean).join(' · ');
   if(!session||session.expires_at<=Date.now()/1000){status(authError||'Вход…',errors,authError?'Онлайн: '+authError:'Онлайн: вход…');paintRoster(false,null,authError||'Подключение…');return}
@@ -2316,6 +2348,20 @@ async function connectRacing(){
   const mode=rt.ready()?'LIVE':'Резерв',hidden=false;
   status('Онлайн: '+online+' · Едут: '+moving+' · '+mode+(hidden?' · игроки скрыты':''),(rt.ready()?'Realtime: до 10 Гц':'Резервное подключение через базу')+(errors?' · '+errors:'')+(hidden?' · Нажмите для показа игроков':''),'Онлайн: '+online+' · '+mode+(hidden?' · скрыты':''));
  }
+ const pair=typeof RTCPeerConnection!=='undefined'&&crypto.randomUUID?createDirectLink((packet,id)=>{
+   if(!real||document.hidden)return
+   if(packet.event==='drive')acceptRemote(packet.data,id)
+   if(packet.event==='voice')voiceRadio.receive(packet.data)
+   if(packet.event==='race')raceReceive(packet.data)
+   if(packet.event==='tank')tankReceive(packet.data)
+ },active=>{
+   if(active||raceNet===pair){
+    rt.stop();voiceRadio.disconnect();remotePlayers.clear();observed.clear()
+    raceNet=active?pair:rt;raceMe=active?pair.id:session?.user?.id||''
+    lastRead=0;lastSent=null;show()
+   }
+ }):null
+ if(!pair)$('pairBtn').hidden=true
  const rt=racingRealtime(p=>{if(real&&!document.hidden&&session)acceptRemote(p,session.user.id)},(connected)=>{if(!connected)voiceRadio.disconnect();lastRead=0;show()});raceNet=rt;
  async function auth(){
   if(session&&session.expires_at>Date.now()/1000+60)return session;
@@ -2335,7 +2381,7 @@ async function connectRacing(){
  function errorText(stage,e){const code=e?.code;return stage+': '+(code==='TIMEOUT'?'нет ответа':code==='NETWORK'?'ошибка сети':code==='OFFLINE'?'нет интернета':String(code||e?.status||e?.message||'ошибка').slice(0,70))}
  function invalidAuth(e){if(e?.status===401||e?.code==='PGRST301'){if(session)session.expires_at=0;lastSent=null;rt.stop();return true}return false}
  async function sync(){
-  if(document.hidden||!real||navigator.onLine===false)return;
+  if(pair?.ready()||document.hidden||!real||navigator.onLine===false)return;
   const now=Date.now(),authDue=!session||session.expires_at<=now/1000+60;
   if(authDue){
    if(authBusy||now<authRetry)return;
@@ -2344,7 +2390,7 @@ async function connectRacing(){
    catch(e){authError=errorText('Вход',e);authFails++;authRetry=Date.now()+Math.min(30000,(e.status===429?10000:2000)*Math.pow(2,Math.min(authFails-1,4)));return}
    finally{authBusy=false;show()}
   }
-  if(!real||document.hidden||!session)return;
+  if(pair?.ready()||!real||document.hidden||!session)return;
   const id=session.user.id,p=racingPayload(id),token=session.access_token;
   rt.tick(token);
   if(!writeBusy&&Date.now()>=writeRetry&&racingDelay(p,lastSent,lastWrite,Date.now(),fastMode())){
@@ -2356,7 +2402,7 @@ async function connectRacing(){
   if(!readBusy&&Date.now()>=readRetry&&Date.now()-lastRead>=readInterval()){
    readBusy=true;
    (async()=>{try{const data=await racingRequest('/rest/v1/racing_players?select=id,car,x,z,angle,speed,garage_x,garage_z,updated_at,car_label,car_label_color,car_label_visible,car_tuning&order=updated_at.desc&limit=200',{token,timeout:6500});
-    if(!real||document.hidden||session?.user?.id!==id)return;if(!Array.isArray(data))throw Error('Неверный ответ базы');
+    if(pair?.ready()||!real||document.hidden||session?.user?.id!==id)return;if(!Array.isArray(data))throw Error('Неверный ответ базы');
     applyRemoteRows(racingRows(data,id,Date.now(),observed).players);lastRead=Date.now();dbOk=true;readError='';readFails=0;readRetry=0;
    }catch(e){readError=errorText('Чтение',e);readRetry=Date.now()+backoff(++readFails);if(session?.access_token===token)invalidAuth(e)}
    finally{readBusy=false;show()}})();
@@ -2364,15 +2410,20 @@ async function connectRacing(){
  }
  function tick(){
   if(document.hidden||!real){rt.stop();if(!real){remotePlayers.clear();observed.clear();show()}lastSent=null;lastRead=0;dbOk=false;return}
+  if(pair?.ready()){
+   pair.drive({...racingPayload(pair.id),...carLabel,tune:ownTuneFor(selectedCar),height:flightHeight,horn:hornActive()})
+   if(Date.now()-lastShow>=500){lastShow=Date.now();show()}
+   return
+  }
   const valid=session&&session.expires_at>Date.now()/1000;
   rt.tick(valid?session.access_token:null);
   if(valid){raceMe=session.user.id;syncCarLabel(session.user.id,session.access_token);syncCarTuning(session.user.id,session.access_token);rt.drive(racingPayload(session.user.id))}
   if(Date.now()-lastShow>=500){lastShow=Date.now();show()}
  }
- function wake(){authRetry=readRetry=writeRetry=0;lastSent=null;lastRead=0;if(!rt.ready())rt.stop();tick();sync()}
+ function wake(){authRetry=readRetry=writeRetry=0;lastSent=null;lastRead=0;rt.stop();tick();sync()}
  setInterval(tick,100);setInterval(sync,250);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)rt.stop();else wake()});
- window.addEventListener('pagehide',()=>rt.stop());window.addEventListener('online',wake);window.addEventListener('offline',()=>{dbOk=false;show()});
+ window.addEventListener('pagehide',()=>rt.stop());window.addEventListener('online',wake);window.addEventListener('offline',()=>{rt.stop();dbOk=false;show()});window.addEventListener('pageshow',e=>{if(e.persisted)wake()});
  label.addEventListener('click',()=>{if(label.title)toast(label.title);wake()});await sync();tick();
 }
 function installMapPublication(){
