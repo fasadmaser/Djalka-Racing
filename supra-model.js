@@ -1,8 +1,8 @@
-import * as THREE from 'three';
+import * as THREE from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 
-export async function loadSupra(){
-  const {scene:body}=await new GLTFLoader().loadAsync('./toyota_supra_mk4_a80.glb');
+export async function loadSupra(onProgress, textureLimit=1024){
+  const {scene:body}=await new GLTFLoader().loadAsync('./toyota_supra_mk4_a80.glb',onProgress);
   // Local +Z points towards the bonnet. The standalone test rotates the whole rig.
   const root=new THREE.Group();
   root.add(body);
@@ -41,7 +41,7 @@ export async function loadSupra(){
     for(const t of Object.values(m)){
       if(!t?.isTexture||textures.has(t))continue;
       textures.add(t);
-      const img=t.image, k=1024/Math.max(img.width,img.height);
+      const img=t.image, k=textureLimit/Math.max(img.width,img.height);
       if(k<1){
         const c=document.createElement('canvas');
         c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);

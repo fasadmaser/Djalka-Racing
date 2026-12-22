@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         """)
     page.route('**/supra-test.js*', instrument)
     page.goto(url+'test-supra.html')
-    page.wait_for_function('!!window.checkRig')
+    page.wait_for_selector('#msg',state='detached',timeout=60000)
     initial = page.evaluate('checkRig()')
     page.wait_for_timeout(250)
     assert page.evaluate('checkRig().frames') == initial['frames']
@@ -56,5 +56,13 @@ with sync_playwright() as pw:
         page.locator('#view').tap()
         page.wait_for_function('i=>checkRig().viewAngle>=i*Math.PI/2',arg=i+1)
         assert abs(page.evaluate('checkRig().radius')-initial['radius'])<.01
+    assert not errors, errors
+    # Simulate a network failure and recover using the low-memory link.
+    page.route("**/*.glb",lambda r:r.abort(),times=1)
+    page.reload()
+    page.locator("#msg button").tap(timeout=15000)
+    page.wait_for_url("**/*lite=*")
+    page.wait_for_selector('#msg',state='detached',timeout=60000)
+    assert len(page.evaluate("checkRig().wheels")) == 4
     assert not errors, errors
     browser.close()

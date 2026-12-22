@@ -6,4 +6,41 @@
 #controls [data-key=gas]{background:#126854}
 #controls [data-key=brake]{background:#903630;font-size:clamp(10px,3vw,16px)}
 #controls button.pressed{filter:brightness(1.6);transform:scale(.96)}
-</style><div id="info"><b>Toyota Supra MK4 A80 · ТЕСТ</b><div id="status">Загрузка 3D...</div><div id="speed">0 км/ч</div><small>Проведите по экрану для обзора</small></div><button id="view">Камера</button><button id="reset">Заново</button><div id="msg">Загрузка модели...</div><div id="controls"><div class="group"><button data-key="left">◀︎</button><button data-key="right">▶︎</button></div><div class="group"><button data-key="brake">ТОРМОЗ</button><button data-key="gas">ГАЗ</button></div></div><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script><script type="module" src="./supra-test.js?v=a80-3"></script>
+</style><div id="info"><b>Toyota Supra MK4 A80 · ТЕСТ</b><div id="status">Загрузка 3D...</div><div id="speed">0 км/ч</div><small>Проведите по экрану для обзора</small></div><button id="view">Камера</button><button id="reset">Заново</button><div id="msg">Запуск 3D…</div><div id="controls"><div class="group"><button data-key="left">◀︎</button><button data-key="right">▶︎</button></div><div class="group"><button data-key="brake">ТОРМОЗ</button><button data-key="gas">ГАЗ</button></div></div><script>
+(function(){
+  const msg=document.getElementById('msg');
+  const status=document.getElementById('status');
+  let timer,stage;
+  function failed(error){
+    clearTimeout(timer);
+    console.error(error);
+    status.textContent='Не удалось запустить тест';
+    msg.textContent=/webgl/i.test(String(error))
+      ? 'Ошибка WebGL. Откройте ссылку в обновлённом Chrome.'
+      : 'Сбой загрузки. Последний этап — '+stage;
+    const retry=document.createElement('button');
+    retry.textContent='Повторить с меньшей нагрузкой';
+    retry.style.cssText='display:block;margin:10px auto;width:auto;height:44px;padding:0 12px;font-size:14px';
+    retry.onclick=()=>location.replace('./test-supra.html?lite=1&retry='+Date.now());
+    msg.appendChild(retry);
+  }
+  function report(text){
+    clearTimeout(timer);
+    stage=text;
+    msg.textContent=text;
+    status.textContent='Загрузка…';
+    timer=setTimeout(()=>failed(Error('Timeout')),45000);
+  }
+  report('Загрузка 3D-движка…');
+  window.supraBoot={report,failed,ready(){
+    clearTimeout(timer);
+    msg.remove();
+  }};
+})();
+</script>
+<script type="module">
+const boot=window.supraBoot;
+import('./supra-test.js?v=a80-4')
+  .then(module=>module.start(boot.report))
+  .then(boot.ready,boot.failed);
+</script>

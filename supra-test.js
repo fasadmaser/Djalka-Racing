@@ -1,7 +1,9 @@
-import * as THREE from 'three';
-import {loadSupra} from './supra-model.js';
+import * as THREE from './vendor/three.module.min.js';
+import {loadSupra} from './supra-model.js?v=4';
+const lite=new URLSearchParams(location.search).has('lite') || navigator.deviceMemory<=4;
+const pixelBudget=lite?450000:1000000;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc9e3);scene.fog=new THREE.Fog(0x9fc9e3,90,300);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500),renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35,Math.sqrt(1000000/(innerWidth*innerHeight))));renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500),renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35,Math.sqrt(pixelBudget/(innerWidth*innerHeight))));renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdff4ff,0x90908a,3.4));const sun=new THREE.DirectionalLight(0xfff1d5,4.2);sun.position.set(-20,35,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
 const mat=(c,metal=0,rough=.45)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough});const asphalt=mat(0x383c40),grass=mat(0x547b4b),white=mat(0xe4e4df);
 function box(parent,w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
@@ -121,20 +123,23 @@ function animate(){
 canvas.addEventListener('webglcontextrestored',()=>{dirty=true});
 onresize=()=>{
   dirty=true;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.35,Math.sqrt(1000000/(innerWidth*innerHeight))));
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.35,Math.sqrt(pixelBudget/(innerWidth*innerHeight))));
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
 };
-try{
-  rig=await loadSupra();
+export async function start(report){
+  report('Скачивание Supra · 13,5 МБ');
+  rig=await loadSupra(({loaded,total})=>{
+    if(total && loaded>=total)report('Подготовка текстур…');
+    else report('Загружено '+(loaded/1e6).toFixed(1)+' МБ'+(total?' из '+(total/1e6).toFixed(1):''));
+  },lite?512:1024);
   rig.root.rotation.y=Math.PI;
   car.add(rig.root);
   reset();
+  report('Запуск графики…');
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   animate();
+  if(renderer.getContext().isContextLost())throw Error('WebGL context lost');
   document.getElementById('status').textContent='Toyota Supra · тестовая площадка';
-  document.getElementById('msg').remove();
-}catch(error){
-  console.error(error);
-  document.getElementById('msg').textContent='Ошибка загрузки Toyota Supra. Обновите страницу.';
 }
