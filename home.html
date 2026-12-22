@@ -142,6 +142,20 @@
     ><button class="primary" id="place">Поставить</button
     ><button id="remove">Удалить на плане</button>
   </section>
+  <details style="padding: 10px 4vw">
+    <summary>Точные координаты на плане, м</summary>
+    <p>
+      Отсчёт от верхнего левого угла. X вправо, Y вниз. Выберите инструмент и
+      введите точку. Для перегородки укажите две точки последовательно.
+    </p>
+    <label
+      >X <input type="number" min="0" step=".01" id="posX" value="0"
+    /></label>
+    <label
+      >Y <input type="number" min="0" step=".01" id="posY" value="0"
+    /></label>
+    <button id="point">Указать точку</button>
+  </details>
   <footer>
     <input
       id="name"

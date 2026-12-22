@@ -95,6 +95,16 @@ function validate(raw) {
       if (o.x < a || o.y < b || o.x + a > q.l + 1e-6 || o.y + b > q.w + 1e-6)
         throw Error("Мебель выходит за пределы дома");
     }
+  for (let side = 0; side < 4; side++) {
+    let end = 0;
+    for (const o of q.items
+      .filter((o) => Object.hasOwn(widths, o.kind) && o.side === side)
+      .sort((a, b) => a.at - b.at)) {
+      if (o.at - widths[o.kind] / 2 < end - 1e-6)
+        throw Error("Проёмы пересекаются");
+      end = o.at + widths[o.kind] / 2;
+    }
+  }
   return q;
 }
 const renderer = new T.WebGLRenderer({ canvas, antialias: true });
@@ -452,10 +462,21 @@ canvas.onclick = (e) => {
       1 - ((e.clientY - r.top) * 2) / r.height,
       0,
     ).unproject(top);
+  usePoint(v.x, v.z);
+};
+$("point").onclick = () => {
+  const x = $("posX").valueAsNumber,
+    y = $("posY").valueAsNumber;
+  if (!tool || !plan) return say("Сначала выберите инструмент на плане");
+  if (!(x >= 0 && y >= 0 && x <= p.l && y <= p.w))
+    return say("Проверьте координаты");
+  usePoint(x, y);
+};
+function usePoint(px, py) {
   const bound = (x, max, m = 0) =>
     Math.max(m, Math.min(max - m, Math.round(x * 100) / 100));
-  const x = bound(v.x, p.l),
-    y = bound(v.z, p.w),
+  const x = bound(px, p.l),
+    y = bound(py, p.w),
     q = structuredClone(p),
     kind = $("kind").value;
   if (tool === "wall") {
@@ -530,7 +551,7 @@ canvas.onclick = (e) => {
     });
   }
   change(q);
-};
+}
 function list() {
   $("saved").replaceChildren();
   for (const k of Object.keys(localStorage))
