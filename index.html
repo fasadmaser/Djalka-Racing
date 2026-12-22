@@ -2141,7 +2141,7 @@ function djalkaMosque(m){
  function round(u,v,y,r,h,col, dome=false){const n=32,k=dome?12:1;for(let j=0;j<k;j++){const t=j/k,q=(j+1)/k,rr=dome?r*Math.cos(t*Math.PI/2):r,rr2=dome?r*Math.cos(q*Math.PI/2):r,yy=y+h*(dome?Math.sin(t*Math.PI/2):t),yy2=y+h*(dome?Math.sin(q*Math.PI/2):q);for(let i=0;i<n;i++){let p=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;m.quad(P(u+rr*Math.cos(p),yy,v+rr*Math.sin(p)),P(u+rr*Math.cos(b),yy,v+rr*Math.sin(b)),P(u+rr2*Math.cos(b),yy2,v+rr2*Math.sin(b)),P(u+rr2*Math.cos(p),yy2,v+rr2*Math.sin(p)),shade(rgb(col),.86+.14*Math.cos(p)))}}}
 
  const clear=(u,v,pad=2)=>{let p=P(u,0,v);return nearest(p[0],p[2]).d>pad};
- function ground(u,v,w,d,col,y=.045){m.quad(P(u-w/2,y,v-d/2),P(u+w/2,y,v-d/2),P(u+w/2,y,v+d/2),P(u-w/2,y,v+d/2),rgb(col))}
+ function ground(u,v,w,d,col,y=.045){B(u,y,v,w,.012,d,col)}
  // Individual paving tiles avoid covering existing streets.
  for(let u=-36;u<=36;u+=3)for(let v=-57;v<=57;v+=3){if(!clear(u,v,7))continue;let lawn=Math.abs(u)<25&&Math.abs(v)<44;ground(u,v,3.02,3.02,lawn?'#64845c':'#85888a')}
  B(0,.05,4,31,.22,48,'#d7cdb8');B(0,.27,4,28,10,44,'#eee4cf');B(0,10.27,4,28.6,.55,44.6,'#c9c1b0');
@@ -2159,6 +2159,11 @@ function djalkaMosque(m){
  for(let u=-16;u<=16;u+=8)for(const v of [-34,36])if(clear(u,v,8)){let p=P(u,0,v);m.tree(p[0],p[2],4)}
  if(clear(-16,-31,8)){round(-16,-31,0,3,.6,'#d4cbb8');round(-16,-31,.6,2.5,2,dome,true)}
  if(clear(17,-33,10)){B(17,0,-33,7,3.5,11,'#d7cbb7');m.roof(...P(17,3.5,-33),7.5,11.5,1.5,rgb('#55535b'),a)}
+ // Permanent mosque garden fences, using static building collision boxes.
+ function strongFence(u,v,U,V){let len=Math.hypot(U-u,V-v),n=Math.ceil(len/2);for(let i=0;i<n;i++){let t=(i+.5)/n,xx=u+(U-u)*t,zz=v+(V-v)*t;if(!clear(xx,zz,8))continue;let p=P(xx,0,zz),ang=a+Math.atan2(U-u,V-v),L=len/n;m.box(...p,.22,.35,L+.02,rgb('#b5ac99'),ang);m.box(p[0],1.4,p[2],.10,.10,L+.02,rgb('#343e40'),ang);for(let k=-L/2+.1;k<L/2;k+=.2)m.box(p[0]+Math.sin(ang)*k,.35,p[2]+Math.cos(ang)*k,.07,1.05,.07,rgb('#343e40'),ang);let o={x:p[0],z:p[2],r:L/2+.2,hitW:.16,hitL:L/2+.03,hitA:ang,custom:true,indestructible:true};houses.push(o);put(houseGrid,o.x,o.z,o)}}
+ for(const side of [-1,1]){strongFence(side*24,-43,side*24,43);strongFence(side*24,-43,side*4,-43);strongFence(side*24,43,side*4,43)}
+ // Paved approach and landscaped outer plots, keeping mapped roads unobstructed.
+ for(let u=-48;u<=48;u+=4)for(let v=-65;v<=65;v+=4){if(Math.abs(u)<=36&&Math.abs(v)<=57)continue;if(!clear(u,v,8))continue;B(u,.025,v,4,.025,4,'#718e65');if((u+v)%12===0){let p=P(u,0,v);m.tree(p[0],p[2],3.5)}}
  const p=P(0,0,4),obj={x:p[0],z:p[2],r:26,hitW:14,hitL:22,hitA:a,custom:true};houses.push(obj);for(let u=-15;u<=15;u+=5)for(let v=-20;v<=28;v+=5){const p=P(u,0,v);put(houseGrid,p[0],p[2],obj)}
 }
 function autoComplexPose(){
