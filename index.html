@@ -1907,7 +1907,7 @@ function ensureModernHome(){if(!customBuildings.some(b=>b.id==='modern-l-home-1'
   const road=closestGarageRoad(b.x,b.z),a=road&&road.d>.01?Math.atan2(b.x-road.x,b.z-road.z):(Number(b.a)||0);
   // Keep the shop pin unchanged; set back only the mesh to clear the road shoulder.
   const setback=road?Math.max(0,10-road.d):0;
-  return {x:b.x+Math.sin(a)*setback,z:b.z+Math.cos(a)*setback,a};
+  return {x:b.x+Math.sin(a)*setback,z:b.z+Math.cos(a)*setback,a:a+Math.PI/2};
  }
  function specialVilla(m,b){
   const {x,z,a}=specialVillaPose(b),c=Math.cos(a),s=Math.sin(a);
