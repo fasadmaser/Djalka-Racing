@@ -1035,7 +1035,7 @@ function stepSuspension(dt){if(turbo||flightHeight>0||excavatorActive||!real){su
 function suspensionMatrix(){let p=suspensionPitch,r=suspensionRoll+crashRoll,c=Math.cos(p),s=Math.sin(p),d=Math.cos(r),e=Math.sin(r);return mul(model(x,suspensionY+crashLift,z,angle),mul(new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]),new Float32Array([d,e,0,0,-e,d,0,0,0,0,1,0,0,0,0,1])))}
 function shoulderParts(e){if(!real)return [];if(!shoulderMeshCache){shoulderMeshCache=new Map();for(const h of [-.15,.20,-.40,.45]){let m=new Mesh();for(let j=0;j<4;j++)for(let i=0;i<24;i++){let P=(k,a)=>{let r=k/4;return [.70*r*Math.cos(a),.018+Math.max(0,h)*(1-r*r)**2,1.65*r*Math.sin(a)]},a=i*Math.PI/12,b=(i+1)*Math.PI/12;let col=h<0?shade(rgb('#777468'),.55+j*.14):shade(rgb('#a49d83'),.86+j*.035);m.quad(P(j,a),P(j,b),P(j+1,b),P(j+1,a),col)}shoulderMeshCache.set(h,m.upload())}}return shoulderSpots.filter(q=>Math.hypot(q.x-e[0],q.z-e[2])<110).map(q=>[shoulderMeshCache.get(q.h),model(q.x,0,q.z,q.a)])}
 function update(dt){
- const road=nearest(x,z),onRoad=!!(road.s&&road.d<road.s.w/2+1.8);
+ const road=nearest(x,z),site=real?autoSiteSurface(x,z):0,onRoad=!!site||!!(road.s&&road.d<road.s.w/2+1.8);
  const excavator=excavatorActive,id=excavator?'excavator':selectedCar;
  const ordinary=id!=='excavator'&&id!=='dozer'&&id!=='tank';
  const race=ordinary&&kavkazAt(x,z,road);
@@ -1055,14 +1055,14 @@ function update(dt){
  speed=racingSpeedStep(dt,speed,keys.gas,keys.brake,id,onRoad,race);
  let steer=steeringInput();
  if(ordinary){
-  const v=Math.abs(speed),fast=Math.max(0,Math.min(1,(v-9)/22));
+  const v=Math.abs(speed),fast=Math.max(0,Math.min(1,site===2?(v-3)/10:(v-9)/22));
   if(v<.25){smoothSteer=0;driveSlip=0}
   smoothSteer+=(steer-smoothSteer)*(1-Math.exp(-dt*(steer?7:10)));
   crashRisk=race&&speed>200/3.6&&Math.abs(smoothSteer)>.55?crashRisk+dt:Math.max(0,crashRisk-dt*3);
   if(crashRisk>.20){crashTime=3.2;crashDir=-Math.sign(smoothSteer);crashHeading=angle+driveSlip;crashSpeed=speed;crashRisk=0;driftBoost=driftHold=0;toast('Потеря сцепления!');return}
   const yaw=smoothSteer*Math.sign(speed)*Math.min(v/4,1)*(1.35-Math.min(v/45,.65))*wheelSpeedFactor(v);
-  driftHold=keys.gas&&steer&&speed>7?Math.min(1,driftHold+dt*.85):Math.max(0,driftHold-dt*3);
-  angle-=yaw*dt*(1+driftHold*1.65);
+  driftHold=keys.gas&&steer&&speed>(site===2?3:7)?Math.min(1,driftHold+dt*(site===2?1.5:.85)):Math.max(0,driftHold-dt*3);
+  angle-=yaw*dt*(1+driftHold*(site===2?2.4:1.65));
   driftTapAge+=dt;
   driftBoost=Math.max(0,driftBoost-dt*(steer?.32:1.5));
   if(keys.gas&&!driftGasWas){
@@ -1071,9 +1071,9 @@ function update(dt){
   }
   driftGasWas=keys.gas;
   driftBoost=Math.max(driftBoost,driftHold*.85);
-  if(speed<7){driftBoost=0;driftTapAge=10}
-  const target=speed>0?smoothSteer*fast*((onRoad?.12:.17)+driftBoost*.80)*(keys.brake?1.15:1):0;
-  const grip=onRoad?1:.73;
+  if(speed<(site===2?3:7)){driftBoost=0;driftTapAge=10}
+  const target=speed>0?smoothSteer*fast*((site===2?.24:onRoad?.12:.17)+driftBoost*.80)*(keys.brake?1.15:1):0;
+  const grip=site===2?.78:onRoad?1:.73;
   const recovery=target*driveSlip<0?10:steer?5:8;
   driveSlip+=(target-driveSlip)*(1-Math.exp(-dt*recovery*grip));
   speed*=Math.exp(-dt*driveSlip*driveSlip*(onRoad?.42:.62));
@@ -2154,7 +2154,12 @@ function autoComplexPose(){
  }
  return {x,z,a,c,s};
 }
-function djalkaAutoComplex(m){const pose=autoComplexPose();if(!pose)return;const {x,z,a,c,s}=pose;
+let autoDriveSite=null;
+function autoSiteSurface(x,z){const p=autoDriveSite;if(!p)return 0;const u=(x-p.x)*p.c-(z-p.z)*p.s,v=(x-p.x)*p.s+(z-p.z)*p.c;if(Math.abs(u)<=50&&Math.abs(v)<=40)return 2;const [ax,az,bx,bz]=p.access,dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-ax-t*dx,z-az-t*dz)<=4?1:0}
+function djalkaAutoComplex(m){const pose=autoComplexPose();autoDriveSite=null;if(!pose)return;const {x,z,a,c,s}=pose;
+ const accessRoad=closestGarageRoad(x,z);
+ if(accessRoad){const u=(accessRoad.x-x)*c-(accessRoad.z-z)*s,v=(accessRoad.x-x)*s+(accessRoad.z-z)*c,t=Math.min(50/Math.max(.001,Math.abs(u)),40/Math.max(.001,Math.abs(v)),1),ax=x+(accessRoad.x-x)*t*.97,az=z+(accessRoad.z-z)*t*.97;autoDriveSite={...pose,access:[ax,az,accessRoad.x,accessRoad.z]};m.strip([ax,az],[accessRoad.x,accessRoad.z],8,.055,rgb('#555b60'))}else autoDriveSite={...pose,access:[x,z,x,z]};
+
  const P=(u,y,v)=>[x+u*c+v*s,y,z-u*s+v*c],B=(u,y,v,w,h,d,col)=>m.box(...P(u,y,v),w,h,d,rgb(col),a);
  function solid(u,v,w,d,h,col){B(u,0,v,w,h,d,col);const p=P(u,0,v),o={x:p[0],z:p[2],r:Math.hypot(w,d)/2,hitW:w/2,hitL:d/2,hitA:a,custom:true};houses.push(o);const step=5;for(let i=-w/2;i<=w/2+step;i+=step)for(let j=-d/2;j<=d/2+step;j+=step){const q=P(u+i,0,v+j);put(houseGrid,q[0],q[2],o)}}
  m.quad(P(-50,.065,-40),P(50,.065,-40),P(50,.065,40),P(-50,.065,40),rgb('#555b60'));
