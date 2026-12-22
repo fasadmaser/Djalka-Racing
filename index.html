@@ -71,7 +71,7 @@
 <div id="mapAdminPanel" class="hidden" style="position:fixed;inset:0;z-index:25;background:#091522f5;display:flex;align-items:center;justify-content:center;padding:12px;touch-action:pan-y"><div class="garageCard" style="max-width:480px;overflow:auto;touch-action:pan-y"><div class="garageRow"><h2>Публикация карты</h2><button id="mapAdminClose">Закрыть ✕</button></div><p id="mapAdminStatus" role="status" aria-live="polite"></p><form id="mapAdminLogin" style="display:grid;gap:8px;touch-action:manipulation"><label>Электронная почта <input id="mapAdminEmail" type="email" required autocomplete="username" style="width:100%;padding:8px;touch-action:manipulation"></label><label>Пароль <input id="mapAdminPassword" type="password" required autocomplete="current-password" style="width:100%;padding:8px;touch-action:manipulation"></label><button id="mapAdminLoginBtn" type="submit">Войти</button></form><button id="mapAdminRefresh" class="hidden">Загрузить магазины из Джалки</button><button id="mapPublish" class="confirm hidden">Опубликовать обновление</button><button id="mapAdminLogout" class="hidden">Выйти</button></div></div>
 <div id="onlinePlayersPanel" class="hidden" role="dialog" aria-modal="true" aria-labelledby="onlinePlayersTitle"><div class="garageCard"><div class="garageRow"><h2 id="onlinePlayersTitle">Игроки онлайн</h2><button id="onlinePlayersClose" type="button">Закрыть ✕</button></div><p id="onlinePlayersSummary" role="status">Подключение…</p><ul id="onlinePlayersList" aria-label="Подключённые игроки"></ul></div></div>
 <div id="networkPanel" class="hidden" style="position:fixed;inset:0;z-index:26;background:#091522f5;display:flex;align-items:center;justify-content:center;padding:8px;touch-action:pan-y"><div class="garageCard" style="max-width:500px;overflow:auto;touch-action:pan-y"><div class="garageRow"><h2>Проверка связи · V9.9</h2><button id="networkClose">Закрыть ✕</button></div><p>Проверка с этого телефона. Не создаёт пользователей и не меняет базу.</p><div id="networkResults" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55"></div><div class="garageRow"><button id="networkAgain">Проверить снова</button><button id="networkRetry" class="confirm">Повторить вход</button></div></div></div>
-<script src="voice-radio.js?v=1"></script>
+<script src="voice-radio.js?v=2"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('game'), mini=$('mini'), ctx=mini.getContext('2d');
@@ -2089,9 +2089,9 @@ const PEER_STALE=8000,PEER_KEEP=60000;
 function setRemote(id,p,now,source){
  const old=remotePlayers.get(id);
  if(source==='db'&&old){
-  if(now-old.liveAt<2500)return;
+  if(now-old.liveAt<1350)return;
   if(!p.active&&old.active)return;
-  if(p.stamp===old.dbStamp||p.stamp===old.stamp)return;
+  if(p.stamp===old.dbStamp||p.stamp===old.stamp&&old.active===p.active)return;
   const incoming=Date.parse(p.stamp),previous=Date.parse(old.stamp);
   if(Number.isFinite(incoming)&&Number.isFinite(previous)&&incoming<previous)return;
  }
@@ -2117,11 +2117,12 @@ function animateRemote(dt,now=performance.now()){
   if(age>=PEER_KEEP){p.active=false;p.stale=false}
   const fresh=p.source==='rt'&&now-p.liveAt<2500;
   const k=1-Math.exp(-dt*(fresh?13:7));
-  const lead=p.active&&age<4000?Math.min(fresh?.24:.65,age/1000):0;
+  // Freeze at the prediction horizon until the next sample, without rewinding.
+  const lead=p.active?Math.min(p.source==='rt'?.24:.65,age/1000):0;
   const v=Math.max(-7,Math.min(vehicleSpeedLimit(p.car),p.speed||0));
   const tx=p.tx+Math.sin(p.ta)*v*lead,tz=p.tz+Math.cos(p.ta)*v*lead;
   p.x+=(tx-p.x)*k;p.z+=(tz-p.z)*k;p.angle+=angleDelta(p.angle,p.ta)*k;p.height=(p.height||0)+((p.th||0)-(p.height||0))*k;
-  if(age>=4000)p.speed=0;
+  if(age>=4000&&p.speed){p.tx=tx;p.tz=tz;p.speed=0}
  }
 }
 const RACING_URL='https://wnecczvdvybdkwikjpvg.supabase.co',RACING_KEY='sb_publishable_yWqBx0w8TfnL-WT4NL93tA_KgKlPMq6',RACING_AUTH='djalka-racing-auth-v8';
@@ -2173,11 +2174,12 @@ function racingRealtime(onDrive,onState){
  }
  function tick(auth,now=Date.now()){
   if(!auth||navigator.onLine===false){if(ws)stop();return}
+  if(ws&&ws.bufferedAmount>65536){lastError='Realtime: очередь переполнена';stop(true);return}
   if(ws&&token!==auth)stop();
   if(!ws){if(now>=nextTry)open(auth,now);return}
   if(!joined&&now-openedAt>10000){lastError='Realtime: нет ответа';stop(true);return}
   if(heartbeatRef&&now-heartbeatAt>7000){lastError='Realtime: потеря связи';stop(true);return}
-  if(!heartbeatRef&&now-heartbeatAt>=15000){heartbeatRef=send('heartbeat',{},'phoenix');heartbeatAt=now;if(!heartbeatRef)stop(true)}
+  if(!heartbeatRef&&now-heartbeatAt>=8000){heartbeatRef=send('heartbeat',{},'phoenix');heartbeatAt=now;if(!heartbeatRef)stop(true)}
  }
  function drive(p,now=Date.now()){
   if(!joined)return false;
@@ -2385,10 +2387,10 @@ async function connectRacing(){
   if(valid){raceMe=session.user.id;syncCarLabel(session.user.id,session.access_token);syncCarTuning(session.user.id,session.access_token);rt.drive(racingPayload(session.user.id))}
   if(Date.now()-lastShow>=500){lastShow=Date.now();show()}
  }
- function wake(){authRetry=readRetry=writeRetry=0;lastSent=null;lastRead=0;if(!rt.ready())rt.stop();tick();sync()}
+ function wake(){authRetry=readRetry=writeRetry=0;lastSent=null;lastRead=0;rt.stop();tick();sync()}
  setInterval(tick,100);setInterval(sync,250);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)rt.stop();else wake()});
- window.addEventListener('pagehide',()=>rt.stop());window.addEventListener('online',wake);window.addEventListener('offline',()=>{dbOk=false;show()});
+ window.addEventListener('pagehide',()=>rt.stop());window.addEventListener('online',wake);window.addEventListener('offline',()=>{rt.stop();dbOk=false;show()});window.addEventListener('pageshow',e=>{if(e.persisted)wake()});
  label.addEventListener('click',()=>{if(label.title)toast(label.title);wake()});await sync();tick();
 }
 function installMapPublication(){

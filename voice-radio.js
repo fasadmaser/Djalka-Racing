@@ -28,7 +28,9 @@ function createVoiceRadio(d){
   try{
    incoming=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1},video:false});
    if(gen!==generation||held!==pointer||!online()||d.blocked()){incoming.getTracks().forEach(t=>t.stop());if(gen===generation)release();return}
-   stream=incoming;if(ctx?.state!=='running')await ctx?.resume();
+   stream=incoming;
+   for(const track of incoming.getAudioTracks())track.addEventListener('ended',()=>{if(gen===generation){release();message('Микрофон отключён')}},{once:true});
+   if(ctx?.state!=='running')await ctx?.resume();
    if(gen!==generation||held!==pointer||!online()||d.blocked()){incoming.getTracks().forEach(t=>t.stop());if(gen===generation)release();return}
    if(!ctx||ctx.state!=='running'||ctx.sampleRate<RATE)throw Error('Аудио недоступно');
    source=ctx.createMediaStreamSource(stream);processor=ctx.createScriptProcessor(2048,1,1);silent=ctx.createGain();silent.gain.value=0;
@@ -73,7 +75,7 @@ function createVoiceRadio(d){
  b.addEventListener('blur',()=>{if(held==='key')release()});
  for(const type of ['pointerdown','pointerup','keydown'])document.addEventListener(type,unlock,{capture:true,passive:true});
  mute.addEventListener('change',()=>{muted=mute.checked;try{localStorage.setItem('djalka-voice-muted',muted?'1':'0')}catch{}if(output)output.gain.value=muted?0:.85;if(muted)for(const s of speakers.values())cancelAudio(s);else unlock()});
- root.addEventListener('blur',release);root.addEventListener('pagehide',disconnect);root.addEventListener('offline',disconnect);document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect()});
+ root.addEventListener('blur',release);root.addEventListener('pagehide',disconnect);root.addEventListener('offline',disconnect);document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect();else if(ctx)unlock()});
  setInterval(()=>{if(held!==null&&(!online()||d.blocked()))release();const now=Date.now();for(const [id,s] of speakers){if(now-s.at>TTL)s.active=false;if(now-s.at>10000){cancelAudio(s);speakers.delete(id)}}paint()},200);
  paint();return {receive,release,disconnect};
 }
