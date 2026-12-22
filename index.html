@@ -2145,7 +2145,13 @@ function djalkaMosque(m){
  const obj={x,z,r:24,hitW:18,hitL:15,hitA:a,custom:true};houses.push(obj);for(let u=-20;u<=20;u+=10)for(let v=-20;v<=20;v+=10){const p=P(u,0,v);put(houseGrid,p[0],p[2],obj)}
 }
 function djalkaAutoComplex(m){
- const x=759,z=227,a=buildingAngle(x,z),c=Math.cos(a),s=Math.sin(a);
+ const ox=759,oz=227,road=closestGarageRoad(ox,oz),a=buildingAngle(ox,oz),c=Math.cos(a),s=Math.sin(a);
+ let x=ox,z=oz;
+ if(road){const offset=Math.max(0,62-road.d);x+=s*offset;z+=c*offset;
+ // Check every road segment against the rotated site footprint, including shoulders.
+ const clear=(xx,zz)=>segments.every(seg=>{const ax=(seg.a[0]-xx)*c-(seg.a[1]-zz)*s,az=(seg.a[0]-xx)*s+(seg.a[1]-zz)*c,bx=(seg.b[0]-xx)*c-(seg.b[1]-zz)*s,bz=(seg.b[0]-xx)*s+(seg.b[1]-zz)*c,pad=seg.w/2+4;let lo=0,hi=1;for(const [p,d,h] of [[ax,bx-ax,50+pad],[az,bz-az,40+pad]]){if(Math.abs(d)<1e-8){if(Math.abs(p)>h)return true;continue}let l=(-h-p)/d,r=(h-p)/d;if(l>r)[l,r]=[r,l];lo=Math.max(lo,l);hi=Math.min(hi,r);if(lo>hi)return true}return false});
+ const baseX=x,baseZ=z;let found=false;for(let n=0;n<=120&&!found;n+=5)for(const lateral of [0,10,-10,20,-20,35,-35,50,-50]){const xx=baseX+s*n+c*lateral,zz=baseZ+c*n-s*lateral;if(clear(xx,zz)){x=xx;z=zz;found=true;break}}if(!found)return;
+ }
  const P=(u,y,v)=>[x+u*c+v*s,y,z-u*s+v*c],B=(u,y,v,w,h,d,col)=>m.box(...P(u,y,v),w,h,d,rgb(col),a);
  function solid(u,v,w,d,h,col){B(u,0,v,w,h,d,col);const p=P(u,0,v),o={x:p[0],z:p[2],r:Math.hypot(w,d)/2,hitW:w/2,hitL:d/2,hitA:a,custom:true};houses.push(o);const step=5;for(let i=-w/2;i<=w/2+step;i+=step)for(let j=-d/2;j<=d/2+step;j+=step){const q=P(u+i,0,v+j);put(houseGrid,q[0],q[2],o)}}
  m.quad(P(-50,.065,-40),P(50,.065,-40),P(50,.065,40),P(-50,.065,40),rgb('#555b60'));
