@@ -18,7 +18,8 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda e: errors.append(str(e)))
     def instrument(route):
         source = route.fetch().text()
-        route.fulfill(content_type='text/javascript', body=source + """
+        assert 'rig=await loadSupra' in source
+        route.fulfill(content_type='text/html', body=source.replace('rig=await loadSupra', """
           window.checkRig=()=>({
             wheels:rig.wheels.map(({wheel,pivot})=>[
               pivot.rotation.y,wheel.quaternion.toArray(),pivot.position.toArray()
@@ -27,8 +28,9 @@ with sync_playwright() as pw:
             radius:camera.position.distanceTo(car.position),
             viewAngle,orbit,angle,speed
           });
-        """)
-    page.route('**/supra-test.js*', instrument)
+        """ + "rig=await loadSupra"))
+    page.route('**/*.js*',lambda route:route.abort())
+    page.route('**/test-supra.html*', instrument)
     page.goto(url+'test-supra.html')
     page.wait_for_selector('#msg',state='detached',timeout=60000)
     initial = page.evaluate('checkRig()')
