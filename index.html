@@ -784,6 +784,21 @@ function drawTunePreview(t){
  const parts=tuneParts(selectedCar,tuneDraft);if(!parts){g.fillStyle='#d5e3eb';g.font='14px system-ui';g.textAlign='center';g.fillText(vehicleLoads.has(selectedCar)?'Загрузка 3D-модели…':'Модель не загружена · повторите вход',W/2,H/2);return}
  const e=[Math.sin(tuneAngle)*Math.cos(tunePitch)*8,1+Math.sin(tunePitch)*8,Math.cos(tuneAngle)*Math.cos(tunePitch)*8],v=look(e,[0,1,0]),sc=Math.min(W/6.1,H/3.5)*tuneZoom;
  const project=p=>[W/2+sc*(v[0]*p[0]+v[4]*p[1]+v[8]*p[2]+v[12]),H*.5-sc*(v[1]*p[0]+v[5]*p[1]+v[9]*p[2]+v[13]),v[2]*p[0]+v[6]*p[1]+v[10]*p[2]+v[14]];
+ // Workshop backdrop, independent of the rotating vehicle camera.
+ const poly=(pts,color)=>{g.fillStyle=color;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0]*W,p[1]*H):g.moveTo(p[0]*W,p[1]*H));g.closePath();g.fill()};
+ poly([[0,0],[1,0],[.82,.18],[.18,.18]],'#24262a');
+ poly([[0,0],[.18,.18],[.18,.68],[0,1]],'#303238');
+ poly([[1,0],[.82,.18],[.82,.68],[1,1]],'#35383d');
+ poly([[.18,.18],[.82,.18],[.82,.68],[.18,.68]],'#343438');
+ const floor=g.createLinearGradient(0,H*.68,0,H);floor.addColorStop(0,'#44474a');floor.addColorStop(1,'#73767a');
+ poly([[0,1],[.18,.68],[.82,.68],[1,1]],floor);
+ g.strokeStyle='#202226';g.lineWidth=1;for(let i=0;i<9;i++){g.beginPath();g.moveTo(W*(.18+i*.08),H*.68);g.lineTo(W*(-.3+i*.2),H);g.stroke()}
+ for(let i=0;i<5;i++){let y=H*(.68+.32*(i/4)**1.6);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+ for(let i=0;i<5;i++){let xx=.1+i*.18;poly([[xx,.035],[xx+.1,.035],[xx+.075,.065],[xx+.015,.065]],'#fff4dc')}
+ g.fillStyle='#17191c';g.fillRect(W*.60,H*.25,W*.19,H*.43);g.strokeStyle='#68696b';for(let i=0;i<9;i++){let yy=H*(.25+i*.048);g.beginPath();g.moveTo(W*.60,yy);g.lineTo(W*.79,yy);g.stroke()}
+ g.fillStyle='#b12629';g.fillRect(W*.20,H*.48,W*.13,H*.19);g.fillStyle='#17191b';g.fillRect(W*.19,H*.46,W*.15,H*.025);g.strokeStyle='#ddd';for(let i=0;i<4;i++){let yy=H*(.51+i*.035);g.beginPath();g.moveTo(W*.23,yy);g.lineTo(W*.30,yy);g.stroke()}
+ g.fillStyle='#fff0c8';g.font='bold '+Math.max(11,W*.025)+'px system-ui';g.textAlign='center';g.fillText('DJALKA-RACING',W*.40,H*.25);
+ g.strokeStyle='#ffc34c';g.lineWidth=Math.max(2,W*.004);g.beginPath();g.ellipse(W/2,H*.76,Math.min(W*.40,sc*2.65),sc*.53,0,0,Math.PI*2);g.stroke();
  g.fillStyle='#0006';g.beginPath();g.ellipse(W/2,H*.76,sc*2.15,sc*.34,0,0,Math.PI*2);g.fill();
  const faces=[];for(const p of parts){if(p.name==='BrakeLights'||p.name==='Headlights'&&!tuneDraft?.lights)continue;for(const f of p.mesh.previewFaces||[]){const q=f.p.map(a=>project(a.map((x,i)=>x+p.pos[i])));faces.push({q,z:q.reduce((a,b)=>a+b[2],0)/3,col:f.col})}}
  faces.sort((a,b)=>a.z-b.z);for(const f of faces){g.beginPath();g.moveTo(f.q[0][0],f.q[0][1]);g.lineTo(f.q[1][0],f.q[1][1]);g.lineTo(f.q[2][0],f.q[2][1]);g.closePath();g.fillStyle='rgb('+f.col.map(x=>Math.round(clamp(x,0,1)*255)).join(',')+')';g.fill()}
