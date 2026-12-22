@@ -2211,7 +2211,7 @@ function djalkaSchoolPark(m){
  const P=(u,y,v)=>[-408.6+u*.966+v*.259,y,-197.7-u*.259+v*.966],a=-Math.atan2(-.259,.966);
  const B=(u,y,v,w,h,d,col)=>m.box(...P(u,y,v),w,h,d,rgb(col),a);
  const path=(u,v,U,V,w=2.5)=>{let p=P(u,0,v),q=P(U,0,V);m.strip([p[0],p[2]],[q[0],q[2]],w,.09,rgb('#d9d3bd'))};
- m.quad(P(8,.05,8),P(88,.05,8),P(88,.05,145),P(8,.05,145),rgb('#8eae68'));
+ B(48,.06,76.5,80,.035,137,'#8eae68');
  const curve=(a,b,c,d,w=2.6)=>{let last=a;for(let i=1;i<=24;i++){let t=i/24,k=1-t,q=[k*k*k*a[0]+3*k*k*t*b[0]+3*k*t*t*c[0]+t*t*t*d[0],k*k*k*a[1]+3*k*k*t*b[1]+3*k*t*t*c[1]+t*t*t*d[1]];path(...last,...q,w);last=q}};
  const disc=(u,v,r,y,col)=>{let p=P(u,y,v);for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;m.tri(p,P(u+r*Math.cos(a),y,v+r*Math.sin(a)),P(u+r*Math.cos(b),y,v+r*Math.sin(b)),rgb(col))}};
  for(const u of [10,86])path(u,10,u,143);for(const v of [10,143])path(10,v,86,v);
@@ -2224,8 +2224,8 @@ function djalkaSchoolPark(m){
  for(const v of [33,60,93,126])for(const u of [15,81]){B(u,.45,v,2.2,.15,.65,'#76543b');B(u-.8,0,v,.12,.45,.6,'#555555');B(u+.8,0,v,.12,.45,.6,'#555555');B(u,0,v+2,.13,3.5,.13,'#45494a');B(u,3.5,v+2,.55,.22,.55,'#fff0b8')}
  // Parking strip inside the park-side verge.
  B(6,.025,76,4,.035,125,'#62666a');for(let v=16;v<138;v+=3)B(6,.065,v,3.8,.015,.08,'#e8e7df');
- function school(u,v,w,d){B(u,0,v,w,8,d,'#d9d4c6');B(u,8,v,w+.5,.45,d+.5,'#687989');for(let t=-w/2+3;t<w/2-1;t+=5)for(let y of [1.6,5])B(u+t,y,v+d/2+.05,2.4,1.8,.12,'#54788d');let p=P(u,0,v),o={x:p[0],z:p[2],r:Math.hypot(w,d)/2,hitW:w/2,hitL:d/2,hitA:a,custom:true};houses.push(o);for(let i=-w/2;i<=w/2;i+=5)for(let j=-d/2;j<=d/2;j+=5){let q=P(u+i,0,v+j);put(houseGrid,q[0],q[2],o)}}
- school(35,-40,18,70);school(60,-68,32,14);school(55,-40,22,13);school(60,-12,32,14);
+ function school(u,v,w,d){B(u,0,v,w,8,d,'#d9d4c6');m.roof(...P(u,8,v),w+.8,d+.8,2.1,rgb('#315d85'),a);for(let t=-w/2+3;t<w/2-1;t+=5)for(let y of [1.6,5])B(u+t,y,v+d/2+.05,2.4,1.8,.12,'#54788d');let p=P(u,0,v),o={x:p[0],z:p[2],r:Math.hypot(w,d)/2,hitW:w/2,hitL:d/2,hitA:a,custom:true};houses.push(o);for(let i=-w/2;i<=w/2;i+=5)for(let j=-d/2;j<=d/2;j+=5){let q=P(u+i,0,v+j);put(houseGrid,q[0],q[2],o)}}
+ B(49,.045,-48,75,.035,86,'#aaa9a1');school(23,-48,15,66);school(49,-75,38,15);school(49,-21,38,15);school(78,-48,13,28);B(42,.08,-48,23,.04,32,'#c4b8a5');for(const v of [-58,-38]){let p=P(60,0,v);m.tree(p[0],p[2],6)}
 }
 function schoolParkMap(g,px,pz){if(!real)return;const P=(u,v)=>[px(-408.6+u*.966+v*.259),pz(-197.7-u*.259+v*.966)];g.save();g.fillStyle='#547e50';g.beginPath();for(const [i,p] of [[0,P(8,8)],[1,P(88,8)],[2,P(88,145)],[3,P(8,145)]])i?g.lineTo(...p):g.moveTo(...p);g.closePath();g.fill();g.fillStyle='#d9e7f0';g.font='12px system-ui';g.fillText('Парк',...P(30,76));g.fillText('Школа №1',...P(25,-40));g.restore()}
 function junctionNorthReserved(x,z){const [u,v]=schoolParkLocal(x,z);return (u<-9&&u>-115&&v>-180&&v<8)||(u>9&&u<100&&v>-180&&v<-95)}
