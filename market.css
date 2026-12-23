@@ -1,0 +1,33 @@
+#bazaarDialog{box-sizing:border-box;padding:0;width:min(94vw,540px);max-width:96vw;max-height:88vh;max-height:88dvh;color:#f5faf7;background:#102732;border:1px solid #58777a;border-radius:20px;box-shadow:0 12px 64px #0009;overflow:hidden;font:15px/1.4 system-ui}
+#bazaarDialog::backdrop{background:#031019aa}
+#bazaarDialog[open]{display:flex;flex-direction:column}
+#bazaarDialog header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#193945;gap:12px}
+#bazaarTitle{font-size:19px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bazaarBody{padding:14px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#bazaarDialog,#bazaarDialog *{touch-action:pan-y;box-sizing:border-box;overflow-wrap:anywhere}
+#bazaarDialog :is(button,a,select,input){font:600 15px/1.35 system-ui;color:white;border:1px solid #78959166;padding:11px 13px;border-radius:11px;background:#20434d;display:inline-block;margin:3px;cursor:pointer;text-decoration:none}
+#bazaarDialog :is(input,select){width:calc(100% - 6px);font-size:16px;user-select:text;touch-action:auto}
+#bazaarDialog input::placeholder{color:#c4d2d7}
+#bazaarDialog .primary{background:#85ebbd;color:#10352e}
+#bazaarDialog .note{padding:12px;background:#493922;color:#ffe1a0;border-radius:10px}
+#bazaarDialog .product{display:grid;grid-template-columns:52px 1fr auto;gap:9px;align-items:center;width:calc(100% - 6px);text-align:left;white-space:pre-line}
+#bazaarDialog .product strong{max-width:95px;color:#a8f3d9}
+#bazaarDialog .product img{width:52px;height:58px;object-fit:contain}
+#bazaarDialog .photos img{display:block;width:100%;height:auto;max-height:42vh;object-fit:contain;background:#fff;border-radius:10px;margin-bottom:8px}
+#bazaarDialog section{padding:12px 0;border-top:1px solid #ffffff25}
+#bazaarDialog section p{margin:4px}
+#marketActions{position:fixed;bottom:calc(23% + 50px);left:50%;transform:translateX(-50%);z-index:24;display:flex;gap:5px;flex-direction:column;align-items:center;pointer-events:none}
+#marketActions button{pointer-events:auto;background:#103540ee;color:#fff;border:1px solid #a7dbce;border-radius:12px;min-height:40px;padding:8px 12px;font:700 14px system-ui;max-width:49vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}
+#marketActions [hidden]{display:none!important}
+#marketActions #deliveryBar{background:#ffc55d;color:#29210c}
+#marketActions #marketRun{position:fixed;left:calc(50% + 25vw);bottom:-12vh}
+#hud.marketWalking #flightStick{display:block!important;pointer-events:auto}
+#hud.marketWalking :is(#tankFire,#excavatorSwitch,#raceButton){display:none!important}
+#hud.marketQuiet #mini{display:block!important}
+#marketInspect button{touch-action:manipulation}
+@media(max-height:500px){
+ #marketActions{bottom:calc(20% + 48px);flex-direction:row}
+ #marketActions button{max-width:26vw;font-size:12px;padding:6px}
+ #marketInspect{top:12%!important;width:52vw!important}
+ #marketWalkToggle{bottom:15%!important}
+}

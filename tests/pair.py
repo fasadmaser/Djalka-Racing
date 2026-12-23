@@ -32,6 +32,18 @@ with sync_playwright() as pw:
  for tab in [page,other]:
   tab.wait_for_timeout(1500);print(tab.evaluate("[real,document.hidden,raceNet.ready(),remotePlayers.size,pairState.textContent]"))
   tab.wait_for_function("raceNet.ready()&&remotePlayers.size===1",timeout=15000,polling=100)
+ page.evaluate("""()=>{
+  const pt=bazaar.point(0,25);x=pt.x;z=pt.z;speed=0;angle=0;begin();
+  $('settingsPanel').classList.add('hidden');walkToggle.click();
+  if(!marketWalker)throw Error('exit failed')
+ }""")
+ other.wait_for_function("[...remotePlayers.values()].some(p=>p.walk)",timeout=6000)
+ parked=other.evaluate("()=>{const p=[...remotePlayers.values()][0];return [p.tx,p.tz,p.walk.tz]}")
+ page.evaluate("keys.gas=true;for(let i=0;i<24;i++)walkStep(.05);keys.gas=false;true")
+ other.wait_for_function("([x,z,w])=>[...remotePlayers.values()].some(p=>p.tx===x&&p.tz===z&&Math.abs(p.walk?.tz-w)>2)",arg=parked,timeout=6000)
+ page.evaluate("marketWalker.x=x+2.5;marketWalker.z=z;walkToggle.click();true")
+ other.wait_for_function("[...remotePlayers.values()].some(p=>!p.walk)",timeout=6000)
+ print('Remote walk, parked car and reentry OK')
  other.evaluate("window.received=[];const receive=voiceRadio.receive;voiceRadio.receive=p=>{received.push(p);receive(p)};true")
  page.evaluate("raceNet.voice({id:raceMe,v:1,stream:'test-a',seq:1,type:'audio',data:'////'})")
  other.wait_for_function("received.some(p=>p.type==='audio')",timeout=5000)
