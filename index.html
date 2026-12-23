@@ -271,11 +271,11 @@ function buildMarketRows(m){
  function solid(u,v,w,d,h,col){B(u,.07,v,w,h,d,col);const q=P(u,v),o={x:q[0],z:q[1],r:Math.hypot(w,d)/2,hitW:w/2,hitL:d/2,hitA:a,custom:true};houses.push(o);put(houseGrid,q[0],q[1],o)}
  // Central 24 m aisle, cross aisles at least 14 m, perimeter lanes.
  for(const u of [-12,12])line(u,12,u,198,.18,'#f4d36a');
- for(const side of [-1,1])for(const v of [60,96,132,168])for(const u0 of [28,44,60,76]){
+ let stallNo=0;const digits=['111/101/101/101/111','010/110/010/010/111','111/001/111/100/111','111/001/111/001/111','101/101/111/001/001','111/100/111/001/111','111/100/111/101/111','111/001/010/010/010','111/101/111/101/111','111/101/111/001/111'];for(const side of [-1,1])for(const v of [60,96,132,168])for(const u0 of [28,44,60,76]){
   const u=side*u0,col=['#326b78','#9b5140','#537e4d','#b38b40'][Math.round((v-60)/36)];
   B(u,3.35,v,13,.22,10,col);
   for(const du of [-5.8,5.8])for(const dv of [-4.3,4.3])solid(u+du,v+dv,.25,.25,3.3,'#41494b');
-  for(const du of [-3.6,0,3.6]){solid(u+du,v,3.1,2.4,1.05,'#b9a78a');B(u+du,1.12,v,3.1,.08,2.5,'#e0d4b8');}for(const du of [-1.8,1.8])B(u+du,1.15,v+.8,.09,1.65,1.1,'#73878a');
+  for(const du of [-3.6,0,3.6]){solid(u+du,v,3.1,2.4,1.05,'#b9a78a');B(u+du,1.12,v,3.1,.08,2.5,'#e0d4b8');const n=String(++stallNo);B(u+du,2.65,v-4.85,1.65,.58,.12,'#243b43');for(let k=0;k<n.length;k++){const rows=digits[Number(n[k])].split('/');for(let j=0;j<5;j++)for(let i=0;i<3;i++)if(rows[j][i]==='1')B(u+du+(k*4+i-(n.length*4-2)/2)*.09,3.13-j*.09,v-4.93,.085,.085,.04,'#ffffff')}}for(const du of [-1.8,1.8])B(u+du,1.15,v+.8,.09,1.65,1.1,'#73878a');
  }
  // Parking near entrance, with clear central approach.
  for(const side of [-1,1])for(let i=0;i<17;i++){const u=side*(17+i*4.5);line(u,18,u,26);line(u,26,u+side*4.5,26);line(u,34,u,42);line(u,42,u+side*4.5,42)}
