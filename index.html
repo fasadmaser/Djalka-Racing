@@ -1382,7 +1382,24 @@ function updateRoadSigns(){const host=$('roadSigns');if(host.childElementCount)h
 function commercialWorldSign(b){return isMarket(b)||!!safeBuildingUrl(b.url)||b.billboard===true||/^(?:advertisement|advert|banner|billboard|реклама|рекламный баннер)$/i.test(String(b.type||b.category||''))}
 
 function marketProductList(shop){let entry=marketProductCache.get(shop.id);if(entry)return entry;entry={items:[],loading:true};marketProductCache.set(shop.id,entry);const id=shop.id.slice(7);(async()=>{try{const params=new URLSearchParams({business_id:'eq.'+id,select:'id,name,price,unit,emoji',order:'name.asc,id.asc',limit:'10'});const rows=await racingRequest('/rest/v1/products?'+params,{timeout:15000});entry.items=Array.isArray(rows)?rows:[];entry.loading=false;for(const item of entry.items.slice(0,10)){try{const q=new URLSearchParams({business_id:'eq.'+id,id:'eq.'+item.id,select:'photo'});const p=await racingRequest('/rest/v1/products?'+q,{timeout:15000});if(/^data:image\/(jpeg|png|webp|gif);base64,/.test(p[0]?.photo||''))item.photo=p[0].photo}catch{}}}catch{entry.loading=false;entry.error=true;setTimeout(()=>marketProductCache.delete(shop.id),30000)}})();return entry}
+var marketInspectId=null;
+function marketInspectUI(){
+ let h=document.getElementById('marketInspect');if(!h){h=document.createElement('div');h.id='marketInspect';h.style.cssText='position:fixed;left:50%;top:17%;transform:translateX(-50%);width:min(90vw,480px);z-index:15;pointer-events:none';document.body.append(h)}
+ const w=marketWalker,moving=Math.hypot(stickX+Number(keys.right)-Number(keys.left),-stickY+Number(keys.gas)-Number(keys.brake))>.08;
+ const s=w&&!moving&&!garageModal?marketStalls.filter(s=>s.shop&&Math.hypot(s.x-w.x,s.z-w.z)<5).sort((a,b)=>Math.hypot(a.x-w.x,a.z-w.z)-Math.hypot(b.x-w.x,b.z-w.z))[0]:null;
+ if(!s){marketInspectId=null;h.replaceChildren();h._key='';return}
+ if(marketInspectId!==s.no)marketInspectId=null;
+ const entry=marketInspectId?marketProductList(s.shop):null,key=JSON.stringify([s.no,marketInspectId,entry?.items.map(i=>[i.id,!!i.photo]),entry?.loading,entry?.error]);if(h._key===key)return;h._key=key;h.replaceChildren();
+ const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.style.cssText='pointer-events:auto;background:#23664e;color:white;border:1px solid white;border-radius:9px;padding:10px;font:bold 15px system-ui';b.onclick=fn;return b};
+ if(!marketInspectId){h.append(button('🔍 Посмотреть товары',()=>{marketInspectId=s.no;h._key='';marketInspectUI()}));return}
+ const panel=document.createElement('div');panel.style.cssText='pointer-events:auto;background:#f6f7f2;color:#173c30;border-radius:12px;padding:12px;max-height:53vh;overflow:auto;box-shadow:0 5px 24px #0007';h.append(panel);
+ const title=document.createElement('h3');title.textContent=s.shop.name;panel.append(title,button('Закрыть',()=>{marketInspectId=null;h._key='';marketInspectUI()}));
+ const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0';panel.append(grid);
+ for(const item of entry.items.slice(0,10)){const card=document.createElement('div');card.style.cssText='background:white;border-radius:8px;padding:8px;text-align:center';if(item.photo){const im=document.createElement('img');im.src=item.photo;im.style.cssText='width:100%;height:100px;object-fit:contain';card.append(im)}else{const icon=document.createElement('div');icon.textContent=item.emoji||'📦';icon.style.fontSize='42px';card.append(icon)}const label=document.createElement('div');label.textContent=item.name;const price=document.createElement('strong');price.textContent=item.price!=null?item.price+' ₽ / '+(item.unit||'шт.') : '';card.append(label,price);grid.append(card)}
+ if(!entry.items.length){const p=document.createElement('p');p.textContent=entry.loading?'Загрузка товаров…':'Товары пока недоступны';panel.append(p)}panel.append(button('Открыть весь магазин',()=>window.open(s.shop.url,'_blank','noopener')));
+}
 function updateMarketDisplays(e,t,portrait){
+ marketInspectUI();
  let host=document.getElementById('marketDisplays');if(!host){host=document.createElement('div');host.id='marketDisplays';host.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden';document.body.append(host)}
  if(!real||garageModal||!started){host.replaceChildren();return}
  const vp=mul(perspective((portrait?72:62)*Math.PI/180,canvas.width/canvas.height,.12,10000),look(e,t)),W=host.clientWidth,H=host.clientHeight;
