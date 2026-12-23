@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import {loadSupra} from './supra-model.js?v=2';
 
+import {loadSports} from './sports.js';
+let sharedRenderer;
 // Share the game's depth buffer so buildings and other vehicles occlude the Supra.
-export async function loadGarageSupra(gl,restore,signal){
-  const rig=await loadSupra(undefined,1024,signal);
+export async function loadGarageSupra(gl,restore,signal,id="supra",length){
+  const rig=id==="supra"?await loadSupra(undefined,1024,signal):await loadSports(id,length,signal);
   if(signal?.aborted)throw Error('Supra load cancelled');
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera();
@@ -13,7 +15,7 @@ export async function loadGarageSupra(gl,restore,signal){
   rig.root.matrixAutoUpdate=false;
   let renderer;
   try{
-    renderer=new THREE.WebGLRenderer({canvas:gl.canvas,context:gl,alpha:true});
+    renderer=sharedRenderer??=new THREE.WebGLRenderer({canvas:gl.canvas,context:gl,alpha:true});
     renderer.autoClear=false;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.resetState();

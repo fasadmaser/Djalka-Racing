@@ -18,10 +18,20 @@ with sync_playwright() as pw:
  page.route("**/*.glb",lambda r:r.abort(),times=1)
  page.evaluate("chooseGarageCar('supra')")
  page.wait_for_function("!vehicleLoads.has('supra')",timeout=30000)
- for car in ['supra','lancia037']:
+ for car in ['lancia037','supra','m5','m8','bolide','m5']:
   print(car)
-  page.evaluate("id=>{garagePoint={x,z};openGarageMenu();chooseGarageCar(id)}",car)
+  page.evaluate("id=>{garagePoint={x,z};openGarageMenu();document.querySelector('[data-car='+id+']').click()}",car)
   page.wait_for_function("id=>selectedCar===id",arg=car,timeout=75000)
+  assert page.evaluate('''id=>{
+    const v=racingSpeedStep(.1,10,true,false,id,true,false);
+    const stop=racingSpeedStep(.1,v,false,true,id,true,false);
+    const p={car:id,x,z,angle,steer:.21,wheelPhase:.5};
+    const [[mesh,mat]]=peerVehicleParts(p);
+    render(.016);
+    draw(mesh,mat);
+    return v>10&&stop<v&&(mesh.supra||mesh.lancia)&&
+      getSaved('djalka-racing-car-v3','')===id&&gl.getError()===0
+  }''',car)
   assert page.evaluate('render(.016);gl.getError()===0')
  assert not errors,errors
  print('GLB retry and draw OK')
