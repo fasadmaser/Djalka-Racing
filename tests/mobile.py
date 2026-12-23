@@ -129,5 +129,26 @@ with sync_playwright() as pw:
   }finally{window.WebSocket=WS}
  }""")
  print('Missed heartbeat and reconnect OK')
+ assert page.evaluate("""()=>{
+  real=true;started=true;turbo=false;flightHeight=0;policeUntil=policeGrace=0;
+  initPatrols();const patrol=patrols[0];x=patrol.x;z=patrol.z;
+  policeViolation();if(!patrol.chase)return false;
+  policeEndChase();if(patrol.chase)return false;
+  const row={...racingPayload('db-peer'),walker:{x,z,a:0,pace:2},speed:999};
+  const apply=()=>applyRemoteRows(racingRows([row],'self').players);
+  apply();const p=remotePlayers.get(row.id);bazaar.animate(p,.02,5200);
+  if(!p.walk||p.speed>vehicleSpeedLimit(row.car))return false;
+  row.walker=null;row.updated_at=new Date(Date.now()+1000).toISOString();apply();
+  return !p.walk
+ }""")
+ print('Police pursuit, DB walking fallback and speed cap OK')
+ assert page.evaluate('''()=>{
+  raceMe=crypto.randomUUID();garageModal=false;
+  const id=crypto.randomUUID();
+  raceState={phase:'done',id,winner:raceMe};raceRecord();
+  raceResultId=null;raceRecord();
+  return raceWins()===1
+ }''')
+ print('Duplicate victory ignored')
  assert not errors,errors
  b.close()

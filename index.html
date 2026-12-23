@@ -100,7 +100,7 @@
 <header><strong id="bazaarTitle"></strong><button id="bazaarClose" aria-label="Закрыть">✕</button></header>
 <div id="bazaarBody"></div>
 </dialog>
-<script src="market.js?v=1"></script>
+<script src="market.js?v=4"></script>
 <script src="direct.js"></script>
 <script src="voice-radio.js?v=4"></script>
 <script>
@@ -1405,8 +1405,21 @@ function raceNavigation(){const r=raceState,p=raceDestination(r);if(!p||r.phase=
 function raceDistance(){const p=raceDestination();if(!p)return '';const route=raceNavigation();return ' · '+(route?Math.round(route.distance)+' м':'маршрут недоступен')}
 function racePoint(){let q=segments[Math.floor(Math.random()*segments.length)],t=.2+Math.random()*.6;return{x:q.a[0]+q.dx*t,z:q.a[1]+q.dz*t}}
 function raceValidPoint(p){return p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.x>=bounds.minX&&p.x<=bounds.maxX&&p.z>=bounds.minZ&&p.z<=bounds.maxZ&&nearest(p.x,p.z).d<5}
-function raceWins(){return Math.max(0,Number(getSaved('djalka-race-wins:'+raceMe,0))||0)}
-function raceRecord(){if(raceState?.phase==='done'&&raceState.id!==raceResultId){raceResultId=raceState.id;if(raceState.winner===raceMe)saveLocal('djalka-race-wins:'+raceMe,raceWins()+1)}}
+function raceWins(){
+ const wins=Number(getSaved('djalka-race-wins:'+raceMe,0));
+ return Number.isSafeInteger(wins)&&wins>=0?wins:0
+}
+function raceRecord(){
+ const r=raceState;
+ if(r?.phase!=='done'||r.id===raceResultId)return;
+ raceResultId=r.id;
+ if(r.winner!==raceMe||r.soloDone||turbo||marketWalker||garageModal||flightHeight>0)return;
+ const key='djalka-credited-races:'+raceMe,history=getSaved(key,[]);
+ const ids=Array.isArray(history)?history.slice(-127):[];
+ if(ids.includes(r.id))return;
+ saveLocal(key,[...ids,r.id]);
+ saveLocal('djalka-race-wins:'+raceMe,raceWins()+1)
+}
 function raceReceive(m){if(!real||!raceIdOk(m?.from)||m.from===raceMe||!raceIdOk(m.id))return;let now=Date.now();
  if(m.type==='invite'&&!marketWalker&&!bazaar.delivery&&!raceState&&!raceAccept){raceInvite={id:m.id,host:m.from,until:now+3500};return}
  if(m.type==='accept'&&raceState?.host===raceMe&&raceState.id===m.id&&raceState.phase==='invite'){let start=raceState.start,finish=raceState.finish;racePeerAt=now;racePauseAt=0;raceState={...raceState,guest:m.from,start,finish,phase:'meet',until:now+180000,rev:1};return}
@@ -1419,7 +1432,10 @@ function raceReceive(m){if(!real||!raceIdOk(m?.from)||m.from===raceMe||!raceIdOk
  if(m.type==='leave'&&raceState?.host===raceMe&&raceState.id===m.id&&raceState.guest===m.from){raceState=null;return}
  if(m.type!=='state'||m.host!==m.from||m.guest!==raceMe||!['meet','count','run','done'].includes(m.phase)||!raceValidPoint(m.start)||!raceValidPoint(m.finish)||!Number.isInteger(m.rev)||!Number.isFinite(m.remaining))return;
  if(!(raceAccept?.id===m.id&&raceAccept.host===m.host)&&!(raceState?.id===m.id&&raceState.host===m.host))return;
- if(raceState&&raceState.rev>m.rev)return;raceAccept=null;raceSeen=now;raceState={id:m.id,host:m.host,guest:m.guest,start:m.start,finish:m.finish,phase:m.phase,rev:m.rev,winner:m.winner,paused:m.paused===true,until:now+clamp(m.remaining,0,300000)};raceRecord();
+ if(raceState&&raceState.rev>m.rev)return;
+ if(m.phase==='done'&&![m.host,m.guest].includes(m.winner))return;
+ const canCredit=raceState?.phase==='run'&&Math.hypot(x-raceState.finish.x,z-raceState.finish.z)<40;
+ raceAccept=null;raceSeen=now;raceState={id:m.id,host:m.host,guest:m.guest,start:m.start,finish:m.finish,phase:m.phase,rev:m.rev,winner:m.winner,paused:m.paused===true,until:now+clamp(m.remaining,0,300000)};if(canCredit)raceRecord();
 }
 function raceClick(){
  if(marketWalker||bazaar.delivery){toast('Сначала завершите прогулку или доставку');return}
@@ -2742,7 +2758,7 @@ function racingRows(rows,id,now=Date.now(),observed=new Map()){
   if(active){online++;if(Math.abs(num(p.speed))>.5)moving++}
   if(p.id===id)continue;
   const a=num(active?p.x:p.garage_x),b=num(active?p.z:p.garage_z),angle=num(p.angle),speed=num(p.speed);
-  if([a,b,angle].every(Number.isFinite)&&Math.abs(a)<=100000&&Math.abs(b)<=100000)players.set(p.id,{x:a,z:b,angle,car:p.car,tune:normalizeTune(p.car,p.car_tuning?.[p.car]),...normalizeCarLabel(p),active,speed:active&&Number.isFinite(speed)?Math.max(-7,Math.min(vehicleSpeedLimit(p.car),speed)):0,stamp:p.updated_at});
+  if([a,b,angle].every(Number.isFinite)&&Math.abs(a)<=100000&&Math.abs(b)<=100000)players.set(p.id,{walker:active?p.walker:null,x:a,z:b,angle,car:p.car,tune:normalizeTune(p.car,p.car_tuning?.[p.car]),...normalizeCarLabel(p),active,speed:active&&Number.isFinite(speed)?Math.max(-7,Math.min(vehicleSpeedLimit(p.car),speed)):0,stamp:p.updated_at});
  }
  for(const key of observed.keys())if(!present.has(key))observed.delete(key);
  return{players,online,moving}
@@ -2759,11 +2775,11 @@ function setRemote(id,p,now,source){
   const incoming=Date.parse(p.stamp),previous=Date.parse(old.stamp);
   if(Number.isFinite(incoming)&&Number.isFinite(previous)&&incoming<previous)return;
  }
- if(!old){remotePlayers.set(id,{...p,tx:p.x,tz:p.z,ta:p.angle,th:p.height||0,received:now,source,liveAt:source==='rt'?now:-Infinity,dbStamp:source==='db'?p.stamp:null,stale:false});return}
+ if(!old){remotePlayers.set(id,{...p,tx:p.x,tz:p.z,ta:p.angle,th:p.height||0,received:now,source,liveAt:source==='rt'?now:-Infinity,dbStamp:source==='db'?p.stamp:null,stale:false});if(source==='db')bazaar.receive(remotePlayers.get(id),p.walker);return}
  const gap=Math.hypot(old.x-p.x,old.z-p.z);
  if(gap>120){old.x=p.x;old.z=p.z;old.angle=p.angle;old.height=p.height||0}
  Object.assign(old,{tx:p.x,tz:p.z,ta:p.angle,th:p.height||0,steer:p.steer||0,car:p.car,tune:p.tune,...normalizeCarLabel(p),active:p.active,speed:p.speed,stamp:p.stamp,received:now,source,stale:false,liveAt:source==='rt'?now:old.liveAt});
- if(source==='rt'){old.instance=p.instance;old.seq=p.seq}else old.dbStamp=p.stamp;
+ if(source==='rt'){old.instance=p.instance;old.seq=p.seq}else {old.dbStamp=p.stamp;bazaar.receive(old,p.walker)}
 }
 function applyRemoteRows(players,now=performance.now()){
  for(const [id,p] of remotePlayers)if(!players.has(id)&&now-p.received>PEER_KEEP)remotePlayers.delete(id);
@@ -2807,7 +2823,7 @@ async function racingRequest(path,{method='GET',token,body,prefer,timeout=path.s
 function racingSession(data,old){if(!data?.access_token||!data?.refresh_token||!(data.user?.id||old?.user?.id))throw Error('Нет сессии');return {...data,user:data.user||old.user,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)}}
 function readRacingSession(){try{const s=JSON.parse(localStorage.getItem(RACING_AUTH)||'null');return s?.user?.id&&s.access_token&&s.refresh_token?s:null}catch{return null}}
 function saveRacingSession(s){try{if(s)localStorage.setItem(RACING_AUTH,JSON.stringify(s));else localStorage.removeItem(RACING_AUTH)}catch{}}
-function racingChanged(p,last){return !last||p.car!==last.car||!sameTune(p.tune,last.tune)||!sameCarLabel(p,last)||Math.hypot(p.x-last.x,p.z-last.z)>.03||Math.abs(angleDelta(last.angle,p.angle))>.01||Math.abs(p.speed-last.speed)>.05||p.garage_x!==last.garage_x||p.garage_z!==last.garage_z}
+function racingChanged(p,last){return !last||!!p.walker!==!!last.walker||!!p.walker&&Math.hypot(p.walker.x-last.walker.x,p.walker.z-last.walker.z)>.1||p.car!==last.car||!sameTune(p.tune,last.tune)||!sameCarLabel(p,last)||Math.hypot(p.x-last.x,p.z-last.z)>.03||Math.abs(angleDelta(last.angle,p.angle))>.01||Math.abs(p.speed-last.speed)>.05||p.garage_x!==last.garage_x||p.garage_z!==last.garage_z}
 function racingDelay(payload,last,lastAt,now,fast=false){return !last||now-lastAt>=(racingChanged(payload,last)?(fast?2000:1000):5000)}
 function racingRealtime(onDrive,onState){
  const topic='realtime:djalka-racing-v83',url=RACING_URL.replace(/^https:/,'wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(RACING_KEY)+'&vsn=1.0.0';
@@ -3048,6 +3064,8 @@ async function connectRacing(){
   }
   if(pair?.ready()||!real||document.hidden||!session)return;
   const id=session.user.id,p=racingPayload(id),token=session.access_token;
+  p.walker=bazaar.packet();
+  p.speed=clamp(p.speed,-7,vehicleSpeedLimit(p.car));
   rt.tick(token);
   if(!writeBusy&&Date.now()>=writeRetry&&racingDelay(p,lastSent,lastWrite,Date.now(),fastMode())){
    writeBusy=true;
@@ -3057,7 +3075,7 @@ async function connectRacing(){
   }
   if(!readBusy&&Date.now()>=readRetry&&Date.now()-lastRead>=readInterval()){
    readBusy=true;
-   (async()=>{try{const data=await racingRequest('/rest/v1/racing_players?select=id,car,x,z,angle,speed,garage_x,garage_z,updated_at,car_label,car_label_color,car_label_visible,car_tuning&order=updated_at.desc&limit=200',{token,timeout:6500});
+   (async()=>{try{const data=await racingRequest('/rest/v1/racing_players?select=id,car,x,z,angle,speed,garage_x,garage_z,updated_at,car_label,car_label_color,car_label_visible,car_tuning,walker&order=updated_at.desc&limit=200',{token,timeout:6500});
     if(pair?.ready()||!real||document.hidden||session?.user?.id!==id)return;if(!Array.isArray(data))throw Error('Неверный ответ базы');
     applyRemoteRows(racingRows(data,id,Date.now(),observed).players);lastRead=Date.now();dbOk=true;readError='';readFails=0;readRetry=0;
    }catch(e){readError=errorText('Чтение',e);readRetry=Date.now()+backoff(++readFails);if(session?.access_token===token)invalidAuth(e)}

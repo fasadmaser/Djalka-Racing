@@ -257,10 +257,10 @@ const bazaar=(()=>{
  }
  function animate(p,dt,age){
   const w=p.walk;if(!w)return;
-  if(age>4500||p.source!=='rt'||!p.active){p.walk=null;return}
+  if(age>(p.source==='db'?12000:4500)||!p.active){p.walk=null;return}
   const k=1-Math.exp(-dt*13);
   w.x+=(w.tx-w.x)*k;w.z+=(w.tz-w.z)*k;w.a+=angleDelta(w.a,w.ta)*k;
-  if(age>600)w.pace=0;
+  if(age>(p.source==='db'?2400:600))w.pace=0;
   w.phase+=dt*w.pace*2.7;
  }
  function packet(){
@@ -313,7 +313,12 @@ const bazaar=(()=>{
   }
  }
  function init(){
-  ledger=getSaved(ledgerKey,null);if(!Array.isArray(ledger?.history))ledger={current:null,history:[]};
+  ledger=getSaved(ledgerKey,null);
+  if(!Array.isArray(ledger?.history))ledger={current:null,history:[]};
+  const valid=p=>Number.isFinite(p?.x)&&Number.isFinite(p?.z);
+  const job=j=>Number.isSafeInteger(j?.reward)&&j.reward>=50&&j.reward<=100000&&valid(j.pickup)&&valid(j.customer);
+  if(!job(ledger.current))ledger.current=null;
+  ledger.history=ledger.history.filter(h=>job(h)&&Number.isFinite(h.at));
   dialog=$('bazaarDialog');body=$('bazaarBody');
   observer=window.IntersectionObserver&&new IntersectionObserver(entries=>{
    for(const e of entries)if(e.isIntersecting&&e.target.isConnected){observer.unobserve(e.target);e.target._load?.()}
