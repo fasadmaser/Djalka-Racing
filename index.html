@@ -274,20 +274,20 @@ function buildMarketRows(m){
  for(const u of [-12,12])line(u,12,u,198,.18,'#f4d36a');
  marketStalls=[];
  const shops=[...new Map(marketBuildings.map(b=>[b.id,b])).values()];
- const groups=[[],[],[],[]],groupNames=['Продукты','Телефоны и электроника','Одежда и товары для дома','Другие магазины'];
- for(const shop of shops){const s=(shop.category+' '+shop.name).toLowerCase();const k=/продукт|питан|полуфабрикат|мяс|овощ|фрукт|суши|пекар|бакале|напит|кондитер/.test(s)?0:/телефон|электрон|компьютер|гаджет|смартфон|техник/.test(s)?1:/одежд|обув|посуд|мебел|дом|текстил/.test(s)?2:3;groups[k].push(shop)}
+ const groupNames=['Продукты','Фастфуд','Телефоны','Одежда','Услуги','Стройматериалы','СТО','Другое'],groups=groupNames.map(()=>[]);
+ for(const shop of shops){const cat=String(shop.category||'').trim().toLowerCase();const k=['продукты','фасад фуд','телефоны','одежда','услуги','стройматериалы','сто','другое'].indexOf(cat);groups[k<0?7:k].push(shop)}
  for(const g of groups)g.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
- const overflow=[];for(const g of groups)if(g.length>24)overflow.push(...g.splice(24));
+ const overflow=[];for(const g of groups)if(g.length>12)overflow.push(...g.splice(12));
  let stallNo=0;
- for(let row=0;row<8;row++){const side=row%2===0?-1:1,v=[60,96,132,168][Math.floor(row/2)],k=Math.floor(row/2);
+ for(let row=0;row<8;row++){const side=row%2===0?-1:1,v=[60,96,132,168][Math.floor(row/2)],k=row;
  for(const u0 of [28,44,60,76])for(const du of [-3.6,0,3.6]){
- const u=side*u0+du,shop=groups[k][row%2*12+(u0-28)/16*3+[-3.6,0,3.6].indexOf(du)],no=++stallNo;
+ const u=side*u0+du,shop=groups[k][(u0-28)/16*3+[-3.6,0,3.6].indexOf(du)],no=++stallNo;
  solid(u,v,3.1,2.4,1.05,'#b9a78a');B(u,1.12,v,3.1,.08,2.5,'#e0d4b8');
  const q=P(u,v),flag=P(u,v+.95);marketStalls.push({no,shop,x:q[0],z:q[1],fx:flag[0],fz:flag[1],row:row+1,group:groupNames[k]});
- B(u,1.2,v+.95,.075,1.35,.075,'#424d50');B(u,2.1,v+.95,2.7,.45,.12,['#237344','#245da0','#925526','#59616c'][k]);
+ B(u,1.2,v+.95,.075,1.35,.075,'#424d50');B(u,2.1,v+.95,2.7,.45,.12,['#237344','#b65a27','#245da0','#925526','#7650a0','#85712c','#475a68','#59616c'][k]);
  }}
  for(const s of marketStalls)if(!s.shop&&overflow.length)s.shop=overflow.shift();
- for(let k=0;k<4;k++){const v=[60,96,132,168][k]-13,col=['#237344','#245da0','#925526','#59616c'][k];for(const u of [-15,15]){B(u,.08,v,.18,4.1,.18,'#555d62');B(u,3.35,v,5.4,.85,.18,col);line(u<0?-98:12,v+3,u<0?-12:98,v+3,.35,col)}}
+ for(let k=0;k<8;k++){const v=[60,96,132,168][Math.floor(k/2)]-13,col=['#237344','#b65a27','#245da0','#925526','#7650a0','#85712c','#475a68','#59616c'][k];for(const u of [k%2===0?-15:15]){B(u,.08,v,.18,4.1,.18,'#555d62');B(u,3.35,v,5.4,.85,.18,col);line(u<0?-98:12,v+3,u<0?-12:98,v+3,.35,col)}}
  // Parking near entrance, with clear central approach.
  for(const side of [-1,1])for(let i=0;i<17;i++){const u=side*(17+i*4.5);line(u,18,u,26);line(u,26,u+side*4.5,26);line(u,34,u,42);line(u,42,u+side*4.5,42)}
  // Overhead entrance sign; bitmap glyphs merged into the static mesh.
@@ -1404,9 +1404,9 @@ function updateMarketDisplays(e,t,portrait){
  live.add(key);let n=nodes.get(key);if(!n){n=document.createElement('div');n.dataset.key=key;host.append(n)}n.textContent=label;n.onclick=action||null;
  n.style.cssText='position:absolute;left:0;top:0;width:'+bw+'px;height:'+bh+'px;transform-origin:0 0;transform:matrix3d('+[ax/bw,ay/bw,0,g/bw,bx/bh,by/bh,0,h/bh,0,0,1,0,A[0],A[1],0,1].join(',')+');background:'+color+';color:white;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:4px;font:bold '+Math.min(bh*.65, (bw-8)/Math.max(1,label.length)*1.65)+'px system-ui;line-height:1;overflow:hidden;pointer-events:'+(action?'auto;cursor:pointer':'none');
  }
- const zoneColors=['#237344','#245da0','#925526','#59616c'],zoneNames=['ПРОДУКТЫ','ТЕЛЕФОНЫ И ТЕХНИКА','ОДЕЖДА И ДОМ','ДРУГИЕ МАГАЗИНЫ'];
- for(let k=0;k<4;k++){const v=[60,96,132,168][k]-13;for(const u of [-15,15]){const p=MARKET_SITE,X=p.rx+u*p.ux+v*p.nx,Z=p.rz+u*p.uz+v*p.nz;if(Math.hypot(X-e[0],Z-e[2])<=150)board('zone'+k+'-'+u,X,3.775,Z,5.4,.85,.095,zoneNames[k],zoneColors[k])}}
- for(const s of marketStalls){const d=Math.hypot(s.x-e[0],s.z-e[2]);if(d>85)continue;board('s'+s.no,s.fx,2.325,s.fz,2.7,.45,.065,'№'+s.no+' · '+(s.shop?.name||'Свободная лавка'),zoneColors[Math.floor((s.row-1)/2)],s.shop?()=>window.open(s.shop.url,'_blank','noopener'):null);
+ const zoneColors=['#237344','#b65a27','#245da0','#925526','#7650a0','#85712c','#475a68','#59616c'],zoneNames=['ПРОДУКТЫ','ФАСТФУД','ТЕЛЕФОНЫ','ОДЕЖДА','УСЛУГИ','СТРОЙМАТЕРИАЛЫ','СТО','ДРУГОЕ'];
+ for(let k=0;k<8;k++){const v=[60,96,132,168][Math.floor(k/2)]-13;for(const u of [k%2===0?-15:15]){const p=MARKET_SITE,X=p.rx+u*p.ux+v*p.nx,Z=p.rz+u*p.uz+v*p.nz;if(Math.hypot(X-e[0],Z-e[2])<=150)board('zone'+k+'-'+u,X,3.775,Z,5.4,.85,.095,zoneNames[k],zoneColors[k])}}
+ for(const s of marketStalls){const d=Math.hypot(s.x-e[0],s.z-e[2]);if(d>85)continue;board('s'+s.no,s.fx,2.325,s.fz,2.7,.45,.065,'№'+s.no+' · '+(s.shop?.name||'Свободная лавка'),zoneColors[s.row-1],s.shop?()=>window.open(s.shop.url,'_blank','noopener'):null);
  if(!s.shop||d>13)continue;const entry=marketProductList(s.shop);for(let i=0;i<Math.min(4,entry.items.length);i++){const item=entry.items[i],u=(i%2-.5)*1.3,v=(Math.floor(i/2)-.5)*.8,q=project(s.x+u*MARKET_SITE.ux+v*MARKET_SITE.nx,1.25,s.z+u*MARKET_SITE.uz+v*MARKET_SITE.nz);if(!q)continue;const size=Math.max(18,Math.min(65,280/q[2]));show('p'+s.no+'-'+i,q,(item.photo?'<img style="display:block;width:100%;height:100%;object-fit:contain" src="'+esc(item.photo)+'">':'<span style="font-size:'+size*.65+'px">'+esc(item.emoji||'📦')+'</span>')+'<span style="display:block;background:#172b38df;color:white;font:10px system-ui">'+esc(item.name)+'</span>','width:'+size+'px;text-align:center;background:#254a51;border:1px solid white;border-radius:3px;pointer-events:auto;cursor:pointer');const node=[...host.children].find(n=>n.dataset.key==='p'+s.no+'-'+i);if(node)node.onclick=()=>{const dialog=document.createElement('dialog');dialog.style.cssText='max-width:85vw;border:0;border-radius:12px;padding:20px;color:#fff;background:#233848';dialog.innerHTML='<h3>'+esc(item.name)+'</h3>'+(item.photo?'<img style="max-width:100%;max-height:40vh" src="'+esc(item.photo)+'">':'')+'<p>'+esc(item.price??'')+' '+esc(item.unit??'')+'</p><button>Закрыть</button> <a style="color:white" target="_blank" rel="noopener" href="'+esc(s.shop.url)+'">Открыть магазин</a>';document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal()}}
  }
  for(const n of [...host.children])if(!live.has(n.dataset.key))n.remove();
