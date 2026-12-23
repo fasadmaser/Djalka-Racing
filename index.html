@@ -273,13 +273,20 @@ function buildMarketRows(m){
  // Central 24 m aisle, cross aisles at least 14 m, perimeter lanes.
  for(const u of [-12,12])line(u,12,u,198,.18,'#f4d36a');
  marketStalls=[];
- const shops=[...new Map(marketBuildings.map(b=>[b.id,b])).values()].sort((a,b)=>String(a.category||'').localeCompare(String(b.category||''),'ru')||a.name.localeCompare(b.name,'ru'));
+ const shops=[...new Map(marketBuildings.map(b=>[b.id,b])).values()];
+ const groups=[[],[],[],[]],groupNames=['Продукты','Телефоны и электроника','Одежда и товары для дома','Другие магазины'];
+ for(const shop of shops){const s=(shop.category+' '+shop.name).toLowerCase();const k=/продукт|питан|полуфабрикат|мяс|овощ|фрукт|суши|пекар|бакале|напит|кондитер/.test(s)?0:/телефон|электрон|компьютер|гаджет|смартфон|техник/.test(s)?1:/одежд|обув|посуд|мебел|дом|текстил/.test(s)?2:3;groups[k].push(shop)}
+ for(const g of groups)g.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+ const overflow=[];for(const g of groups)if(g.length>24)overflow.push(...g.splice(24));
  let stallNo=0;
- for(const side of [-1,1])for(const v of [60,96,132,168])for(const u0 of [28,44,60,76])for(const du of [-3.6,0,3.6]){
- const u=side*u0+du,shop=shops[stallNo],no=++stallNo;
+ for(let row=0;row<8;row++){const side=row%2===0?-1:1,v=[60,96,132,168][Math.floor(row/2)],k=Math.floor(row/2);
+ for(const u0 of [28,44,60,76])for(const du of [-3.6,0,3.6]){
+ const u=side*u0+du,shop=groups[k][row%2*12+(u0-28)/16*3+[-3.6,0,3.6].indexOf(du)],no=++stallNo;
  solid(u,v,3.1,2.4,1.05,'#b9a78a');B(u,1.12,v,3.1,.08,2.5,'#e0d4b8');
- const q=P(u,v);marketStalls.push({no,shop,x:q[0],z:q[1]});
- }
+ const q=P(u,v),flag=P(u,v+.95);marketStalls.push({no,shop,x:q[0],z:q[1],fx:flag[0],fz:flag[1],row:row+1,group:groupNames[k]});
+ B(u,1.2,v+.95,.075,1.35,.075,'#424d50');
+ }}
+ for(const s of marketStalls)if(!s.shop&&overflow.length)s.shop=overflow.shift();
  // Parking near entrance, with clear central approach.
  for(const side of [-1,1])for(let i=0;i<17;i++){const u=side*(17+i*4.5);line(u,18,u,26);line(u,26,u+side*4.5,26);line(u,34,u,42);line(u,42,u+side*4.5,42)}
  // Overhead entrance sign; bitmap glyphs merged into the static mesh.
@@ -1384,7 +1391,7 @@ function updateMarketDisplays(e,t,portrait){
  const live=new Set(),nodes=new Map([...host.children].map(n=>[n.dataset.key,n]));
  function show(key,p,html,style){if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)return;live.add(key);let n=nodes.get(key);if(!n){n=document.createElement('div');n.dataset.key=key;host.append(n)}if(n._html!==html){n._html=html;n.innerHTML=html}n.style.cssText='position:absolute;transform:translate(-50%,-100%);left:'+p[0]+'px;top:'+p[1]+'px;'+style}
  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
- for(const s of marketStalls){const d=Math.hypot(s.x-e[0],s.z-e[2]);if(d>30)continue;const p=project(s.x,2.1,s.z);if(!p)continue;show('s'+s.no,p,'№'+s.no+' · '+esc(s.shop?.name||'Свободная лавка')+(s.shop?'<small style="display:block">'+esc(s.shop.category||'')+'</small>':''),'background:#254a51ed;color:white;border-radius:5px;padding:3px 6px;text-align:center;font:bold '+Math.max(9,Math.min(15,100/p[2]))+'px system-ui;max-width:145px');
+ for(const s of marketStalls){const d=Math.hypot(s.x-e[0],s.z-e[2]);if(d>30)continue;const p=project(s.fx,2.55,s.fz);if(!p)continue;show('s'+s.no,p,'№'+s.no+' · '+esc(s.shop?.name||'Свободная лавка')+'<small style="display:block">'+esc(s.shop?.category||s.group)+'</small>','background:#254a51;color:white;border:1px solid #fff9;border-radius:2px;padding:3px 6px;text-align:center;font:bold '+Math.max(9,Math.min(15,100/p[2]))+'px system-ui;max-width:145px;box-shadow:0 2px 3px #0005');
  if(!s.shop||d>13)continue;const entry=marketProductList(s.shop);for(let i=0;i<Math.min(4,entry.items.length);i++){const item=entry.items[i],u=(i%2-.5)*1.3,v=(Math.floor(i/2)-.5)*.8,q=project(s.x+u*MARKET_SITE.ux+v*MARKET_SITE.nx,1.25,s.z+u*MARKET_SITE.uz+v*MARKET_SITE.nz);if(!q)continue;const size=Math.max(18,Math.min(65,280/q[2]));show('p'+s.no+'-'+i,q,(item.photo?'<img style="display:block;width:100%;height:100%;object-fit:contain" src="'+esc(item.photo)+'">':'<span style="font-size:'+size*.65+'px">'+esc(item.emoji||'📦')+'</span>')+'<span style="display:block;background:#172b38df;color:white;font:10px system-ui">'+esc(item.name)+'</span>','width:'+size+'px;text-align:center')}
  }
  for(const n of [...host.children])if(!live.has(n.dataset.key))n.remove();
