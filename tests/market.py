@@ -47,6 +47,7 @@ with sync_playwright() as pw:
     page.route('**/*',route)
     errors=[]
     page.on('pageerror',lambda e: (print('ERR',e),errors.append(str(e))))
+    page.add_init_script("sessionStorage.setItem('djalka.intro.v1','1')")
     page.goto(url,timeout=90000)
     page.evaluate('window.sceneRender=render;render=()=>{};true')
     page.wait_for_function('marketReady&&bazaar.revision>0',timeout=60000)

@@ -37,6 +37,7 @@ with sync_playwright() as pw:
   tap('export')
  page.set_input_files('#file',{'name':'plan.json','mimeType':'application/json','buffer':downloaded.value.path().read_bytes()})
  page.wait_for_function("document.getElementById('status').textContent==='Проект открыт'")
+ page.add_init_script("sessionStorage.setItem('djalka.intro.v1','1')")
  page.goto(url);page.wait_for_timeout(1200)
  assert page.evaluate("typeof chooseGarageCar==='function'")
  assert page.evaluate("typeof gl!=='undefined'&&!!gl")

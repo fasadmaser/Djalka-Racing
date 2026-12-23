@@ -19,6 +19,7 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.on('console',lambda m:print(m.text[:180]) if 'Lancia GLB' in m.text else None)
     page.on('request',lambda r:loads.append(r.url) if 'lancia_037' in r.url else None)
+    page.add_init_script("sessionStorage.setItem('djalka.intro.v1','1')")
     page.goto(url)
     page.wait_for_function('real && !!world')
     assert not loads

@@ -12,11 +12,13 @@ with sync_playwright() as pw:
  page=b.new_page(viewport={'width':320,'height':480})
  page.on('pageerror',lambda e:(print(e),errors.append(str(e))))
  page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
+ page.add_init_script("sessionStorage.setItem('djalka.intro.v1','1')")
  page.goto(url)
  page.evaluate('render=()=>{}');print('Second player')
  other=b.new_page(viewport={'width':320,'height':480})
  other.on('pageerror',lambda e:(print(e),errors.append(str(e))))
  other.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
+ other.add_init_script("sessionStorage.setItem('djalka.intro.v1','1')")
  other.goto(url);other.evaluate('render=()=>{}');print('Loaded')
  for tab in [page,other]:
   tab.evaluate("real=true;document.getElementById('pairBtn').click()")

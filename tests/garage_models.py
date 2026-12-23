@@ -13,6 +13,7 @@ with sync_playwright() as pw:
  errors=[]
  page.on('pageerror',lambda e: (errors.append(str(e)),print('ERR',e)))
  page.on('console',lambda msg:print(msg.text[:130]) if msg.type=='warning' else None)
+ page.add_init_script("sessionStorage.setItem('djalka.intro.v1','1')")
  page.goto(url)
  page.evaluate("begin();garagePoint={x,z};openGarageMenu()")
  page.route("**/*.glb",lambda r:r.abort(),times=1)

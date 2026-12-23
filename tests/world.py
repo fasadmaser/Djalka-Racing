@@ -15,6 +15,7 @@ with sync_playwright() as pw:
  page.on('pageerror',lambda e: (errors.append(str(e)),print('ERR',e)))
  page.on('console',lambda msg:print(msg.text[:130]) if msg.type=='warning' else None)
  import json,sys
+ page.add_init_script("sessionStorage.setItem('djalka.intro.v1','1')")
  page.goto(url)
  snapshot={'positions':{},'buildings':[],'shops':[]}
  if len(sys.argv)>1:
