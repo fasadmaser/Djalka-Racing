@@ -35,8 +35,8 @@ void main(){
   gl_FragColor=vec4(rgb,c.a);
 }`;
 
-export async function loadLancia(gl, shader, mul, wheelTransform) {
-  const response = await fetch('./assets/lancia_037_stradale_1978.glb');
+export async function loadLancia(gl, shader, mul, wheelTransform, signal) {
+  const response = await fetch('./assets/lancia_037_stradale_1978.glb',{signal});
   if (!response.ok) throw Error('Lancia GLB '+response.status);
   const bytes = await response.arrayBuffer();
   const length = new DataView(bytes).getUint32(12,true);
@@ -56,6 +56,7 @@ export async function loadLancia(gl, shader, mul, wheelTransform) {
     try { img.src=url; await img.decode(); images.set(map.index,img); }
     finally { URL.revokeObjectURL(url); }
   }
+  if(signal?.aborted)throw Error('Lancia load cancelled');
   const program=gl.createProgram();
   gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));
   gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));

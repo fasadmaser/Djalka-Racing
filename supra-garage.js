@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import {loadSupra} from './supra-model.js';
+import {loadSupra} from './supra-model.js?v=2';
 
 // Share the game's depth buffer so buildings and other vehicles occlude the Supra.
-export async function loadGarageSupra(gl,restore){
-  const rig=await loadSupra();
+export async function loadGarageSupra(gl,restore,signal){
+  const rig=await loadSupra(undefined,1024,signal);
+  if(signal?.aborted)throw Error('Supra load cancelled');
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera();
   const sunlight=new THREE.DirectionalLight(0xfff7e8,4.2);

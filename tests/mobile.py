@@ -46,7 +46,7 @@ with sync_playwright() as pw:
  assert page.evaluate("bounceVelocity(5,-1,0,1).vx>4.5")
  page.evaluate("""()=>{
  window.sent=[];window.mic=document.createElement('button');document.body.append(mic);
- window.radioTest=DjalkaVoice.createVoiceRadio({button:mic,status:document.createElement('span'),mute:document.createElement('input'),id:()=>'a',ready:()=>true,blocked:()=>false,send:p=>{sent.push(p);return true},name:()=>'',validId:()=>true})
+ window.radioTest=DjalkaVoice.createVoiceRadio({button:mic,status:document.createElement('span'),mute:document.createElement('input'),id:()=>'a',ready:()=>true,blocked:()=>false,position:()=>({x:0,z:0}),audible:()=>true,send:p=>{sent.push(p);return true},name:()=>'',validId:()=>true})
  mic.dispatchEvent(new PointerEvent('pointerdown',{pointerId:45,pointerType:'touch'}))
  }""")
  page.wait_for_function("sent.some(p=>p.type==='audio')",timeout=12000)
@@ -66,5 +66,68 @@ with sync_playwright() as pw:
  return acceptRemote({...packet,seq:2,x:12},10500)&&p.tx===12
  }""")
  print('Snapshot, duplicate, recovery OK')
+ assert page.evaluate("""async()=>{
+  speed=0;garagePoint={x,z};openGarageMenu();
+  for(const id of TUNE_IDS){
+   if(!chooseGarageCar(id))throw Error(id);
+   await vehicleLoads.get(id);
+   if(!detailedCars.has(id))throw Error('Missing '+id);
+   $('tunePaint').value='#123456';$('tunePaint').dispatchEvent(new Event('input'));
+   if(tuneDraft.paint!=='#123456'||!tuneParts(id,tuneDraft).length)throw Error('paint '+id);
+  }
+  closeGarage();drawMap();openGarageMap();drawGarageMap();closeGarage();
+  return gl.getError()===0
+ }""")
+ print('Garage, paint and maps OK')
+ assert page.evaluate("""()=>{
+  const net=raceNet,me=raceMe,guest=crypto.randomUUID(),id=crypto.randomUUID();
+  raceNet={ready:()=>true,race:()=>true};raceMe=crypto.randomUUID();real=true;
+  const start={x,z},finish={x:x+100,z};
+  raceState={host:raceMe,id,start,finish,phase:'invite'};
+  raceReceive({type:'accept',id,from:guest});
+  if(raceState.phase!=='meet')return false;
+  remotePlayers.set(guest,{x,z,height:0,speed:0,active:true,received:performance.now()});
+  raceStep();if(raceState.phase!=='count'||!raceBlocked())return false;
+  raceState.until=Date.now()-1;raceStep();if(raceState.phase!=='run')return false;
+  remotePlayers.get(guest).x=finish.x;raceStep();
+  const won=raceState.phase==='done'&&raceState.winner===guest;
+  remotePlayers.delete(guest);raceState=null;raceNet=net;raceMe=me;
+  return won
+ }""")
+ print('Challenge, staging, countdown, start and finish OK')
+ page.keyboard.press('KeyW')
+ assert page.evaluate("""()=>{
+  begin();clearKeys();
+  const v=(s,g,b)=>racingSpeedStep(.05,s,g,b,'white',true,false);
+  if(v(0,true,false)<=0||v(8,false,true)>=8||v(0,false,true)>=0||v(.1,true,true)!==0)return false;
+  const before=driveView;$('cam').click();if(driveView===before)return false;
+  $('turbo').click();keys.brake=true;const yaw=flightYaw;
+  updateFlight(.05);updateFlight(.05);clearKeys();
+  if(!turbo||flightHeight<=0||Math.abs(flightYaw-yaw)>.001)return false;
+  turbo=false;flightHeight=0;flightUI();
+  $('engineVolume').value='65';engineSettings();
+  return engineVol===65&&engineAudio.ctx.state==='running'
+ }""")
+ print('Pedals, camera, flight and engine OK')
+ assert page.evaluate("""()=>{
+  const WS=window.WebSocket,now=Date.now(),sockets=[];
+  class Socket{
+   constructor(){sockets.push(this);this.readyState=1;this.bufferedAmount=0}
+   send(raw){this.last=JSON.parse(raw)}
+   close(){this.readyState=3}
+   join(){this.onopen();this.onmessage({data:JSON.stringify({...this.last,event:'phx_reply',payload:{status:'ok'}})})}
+  }
+  window.WebSocket=Socket;
+  try{
+   const client=racingRealtime(()=>{},()=>{});
+   client.tick('test',now);sockets[0].join();
+   if(!client.ready())return false;
+   client.tick('test',now+5100);client.tick('test',now+10500);
+   if(client.ready())return false;
+   client.tick('test',now+12000);sockets[1].join();
+   return client.ready()&&sockets[0].readyState===3
+  }finally{window.WebSocket=WS}
+ }""")
+ print('Missed heartbeat and reconnect OK')
  assert not errors,errors
  b.close()

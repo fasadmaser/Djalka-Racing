@@ -24,7 +24,7 @@ with sync_playwright() as pw:
  }
  Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:fake}})
  window.sent=[]
- window.radioTest=DjalkaVoice.createVoiceRadio({button:speak,status:document.createElement('span'),mute:document.createElement('input'),id:()=>'a',ready:()=>true,blocked:()=>false,send:p=>{sent.push(p);return true},name:()=>'',validId:()=>true})
+ window.radioTest=DjalkaVoice.createVoiceRadio({button:speak,status:document.createElement('span'),mute:document.createElement('input'),id:()=>'a',ready:()=>true,blocked:()=>false,position:()=>({x:0,z:0}),audible:()=>true,send:p=>{sent.push(p);return true},name:()=>'',validId:()=>true})
  }""")
  page.locator('#speak').focus()
  page.keyboard.down('Space')

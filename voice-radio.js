@@ -42,7 +42,6 @@ function createVoiceRadio(d){
     const input=e.inputBuffer.getChannelData(0),rate=e.inputBuffer.sampleRate||ctx.sampleRate;
     for(let i=0;i<input.length;i++){sum+=input[i];count++;phase+=RATE;if(phase>=rate){phase-=rate;buf[used++]=encode(sum/count);sum=count=0;if(used===SIZE&&!flush()){release();message('Рация: связь потеряна');return}}}
    };
-   for(const track of stream.getAudioTracks())track.addEventListener('ended',()=>{if(gen===generation){release();message('Микрофон отключён')}});
    source.connect(processor);processor.connect(silent);silent.connect(ctx.destination);paint();
   }catch(e){if(incoming)incoming.getTracks().forEach(t=>t.stop());if(gen!==generation)return;release();message(e?.name==='NotAllowedError'?'Разрешите микрофон и снова удерживайте кнопку':'Рация: '+String(e?.message||'микрофон недоступен').slice(0,75))}
  }
@@ -73,9 +72,9 @@ function createVoiceRadio(d){
  b.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!e.repeat){e.preventDefault();start('key')}});
  b.addEventListener('keyup',e=>{if(held==='key'&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();release()}});
  b.addEventListener('blur',()=>{if(held==='key')release()});
- for(const type of ['pointerdown','pointerup','keydown'])document.addEventListener(type,unlock,{capture:true,passive:true});
+ for(const type of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(type,unlock,{capture:true,passive:true});
  mute.addEventListener('change',()=>{muted=mute.checked;try{localStorage.setItem('djalka-voice-muted',muted?'1':'0')}catch{}if(output)output.gain.value=muted?0:.85;if(muted)for(const s of speakers.values())cancelAudio(s);else unlock()});
- root.addEventListener('blur',release);root.addEventListener('pagehide',disconnect);root.addEventListener('offline',disconnect);document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect();else if(ctx)unlock()});
+ root.addEventListener('focus',()=>{if(ctx)unlock()});root.addEventListener('pageshow',()=>{if(ctx)unlock()});root.addEventListener('blur',release);root.addEventListener('pagehide',disconnect);root.addEventListener('offline',disconnect);document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect();else if(ctx)unlock()});
  setInterval(()=>{if(held!==null&&(!online()||d.blocked()))release();const now=Date.now();for(const [id,s] of speakers){if(!d.audible(s.pos)){cancelAudio(s);speakers.delete(id);continue}if(now-s.at>TTL)s.active=false;if(now-s.at>10000){cancelAudio(s);speakers.delete(id)}}paint()},200);
  paint();return {receive,release,disconnect};
 }
