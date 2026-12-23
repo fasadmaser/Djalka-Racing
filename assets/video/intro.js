@@ -8,10 +8,10 @@
   dialog.id = 'openingFilm';
   dialog.setAttribute('aria-label', 'Вступительный ролик');
   dialog.innerHTML = `
-    <video muted playsinline preload="auto"></video>
+    <video playsinline preload="auto"></video>
     <div>
       <button type="button" hidden>Смотреть</button>
-      <button type="button">Включить звук</button>
+      <button type="button">Выключить звук</button>
       <button type="button">Пропустить</button>
     </div>`;
   const video = dialog.querySelector('video');
@@ -32,13 +32,18 @@
     clearTimeout(timeout);
     timeout = setTimeout(finish, 12000);
   }
-  async function play() {
+  async function play(allowMutedRetry = false) {
     watchBuffer();
     try {
       await video.play();
     } catch (error) {
       if (!dialog.isConnected) return;
       if (error.name !== 'NotAllowedError') return finish();
+      if (allowMutedRetry) {
+        video.muted = true;
+        sound.textContent = 'Включить звук';
+        return play();
+      }
       clearTimeout(timeout);
       start.hidden = false;
     }
@@ -53,7 +58,7 @@
     if (!video.ended) start.hidden = false;
   };
   video.onended = video.onerror = finish;
-  start.onclick = play;
+  start.onclick = () => play();
   sound.onclick = () => {
     video.muted = !video.muted;
     sound.textContent = video.muted ? 'Включить звук' : 'Выключить звук';
@@ -69,7 +74,6 @@
   document.body.append(dialog);
   if (dialog.showModal) dialog.showModal();
   else dialog.setAttribute('open', '');
-  video.muted = true;
   video.src = 'assets/video/Djalka_Racing_60s.mp4';
-  play();
+  play(true);
 })();
