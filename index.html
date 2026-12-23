@@ -290,14 +290,12 @@ function buildMarketRows(m){
  for(let k=0;k<8;k++){const v=[60,96,132,168][Math.floor(k/2)]-13,col=['#237344','#b65a27','#245da0','#925526','#7650a0','#85712c','#475a68','#59616c'][k];for(const u of [k%2===0?-15:15]){B(u,.08,v,.18,4.1,.18,'#555d62');B(u,3.35,v,5.4,.85,.18,col);line(u<0?-98:12,v+3,u<0?-12:98,v+3,.35,col)}}
  // Parking near entrance, with clear central approach.
  for(const side of [-1,1])for(let i=0;i<17;i++){const u=side*(17+i*4.5);line(u,18,u,26);line(u,26,u+side*4.5,26);line(u,34,u,42);line(u,42,u+side*4.5,42)}
- // Overhead entrance sign; bitmap glyphs merged into the static mesh.
- for(const u of [-8,8])solid(u,12,.55,.55,6.2,'#37474c');
- B(0,5.1,12,17,2.8,.4,'#254a51');
- const glyphs=['11110/10001/10001/11110/10000/10000/10000','10001/10001/10001/11101/10101/10101/11101','10001/10001/10001/11111/10001/10001/10001','11111/10000/10000/11110/10000/10000/11111','10001/10010/10100/11000/10100/10010/10001'];
- // Cyrillic Р Ы Н О К: replace fourth glyph with О.
- glyphs[3]='01110/10001/10001/10001/10001/10001/01110';
- const scale=.32;
- for(let k=0;k<glyphs.length;k++){const rows=glyphs[k].split('/');for(let j=0;j<7;j++)for(let i=0;i<5;i++)if(rows[j][i]==='1')B((k*6+i-14)*scale,7.65-(j+1)*scale,11.76,scale*.98,scale*.98,.08,'#fff5d5')}
+ // Four-sided entrance sign, above the clear driving lane.
+ for(const u of [-8,8])solid(u,12,.55,.55,5.5,'#37474c');
+ B(0,5.4,12,16,1.6,.5,'#254a51');
+ // Compact perpendicular roadside signs, outside the central lane.
+ for(const u of [-8,8])B(u,3.8,12,.35,1.2,5.2,'#254a51');
+
 }
 function makeWorld(data,isReal,preserveDrive=false){roads=data;real=isReal;segments=[];houses=[];roadGrid=new Map();houseGrid=new Map();seed=123456;let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;for(let r of roads){for(let p of r.p){minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minZ=Math.min(minZ,p[1]);maxZ=Math.max(maxZ,p[1])}for(let i=1;i<r.p.length;i++){let a=r.p[i-1],b=r.p[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.5)continue;let s={a,b,dx,dz,l,w:r.w,name:r.name,main:r.main};segments.push(s);for(let x=Math.floor((Math.min(a[0],b[0])-12)/cell);x<=Math.floor((Math.max(a[0],b[0])+12)/cell);x++)for(let z=Math.floor((Math.min(a[1],b[1])-12)/cell);z<=Math.floor((Math.max(a[1],b[1])+12)/cell);z++){let k=x+','+z;if(!roadGrid.has(k))roadGrid.set(k,[]);roadGrid.get(k).push(s)}}}if(!segments.length)throw Error('Нет дорог');bounds={minX:minX-70,maxX:maxX+70,minZ:minZ-70,maxZ:maxZ+70};let m=new Mesh();let gr=rgb('#879e6b');// Ground is added after choosing the construction site, leaving a real terrain opening.
 // Distant low hills and field patches, purely decorative.
@@ -1393,8 +1391,8 @@ function updateMarketDisplays(e,t,portrait){
  function show(key,p,html,style){if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)return;live.add(key);let n=nodes.get(key);if(!n){n=document.createElement('div');n.dataset.key=key;host.append(n)}if(n._html!==html){n._html=html;n.innerHTML=html}n.style.cssText='position:absolute;transform:translate(-50%,-100%);left:'+p[0]+'px;top:'+p[1]+'px;'+style}
  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  // Project the four physical board corners; text stays on the board plane.
- function board(key,X,Y,Z,width,height,depth,label,color,action,photo){
- const p=MARKET_SITE,side=((e[0]-X)*p.nx+(e[2]-Z)*p.nz)>=0?1:-1;
+ function board(key,X,Y,Z,width,height,depth,label,color,action,photo,perpendicular=false){
+ const p=perpendicular?{ux:MARKET_SITE.nx,uz:MARKET_SITE.nz,nx:-MARKET_SITE.ux,nz:-MARKET_SITE.uz}:MARKET_SITE,side=((e[0]-X)*p.nx+(e[2]-Z)*p.nz)>=0?1:-1;
  const corner=(u,v)=>project(X+u*p.ux*side+depth*p.nx*side,Y+v,Z+u*p.uz*side+depth*p.nz*side);
  const A=corner(-width/2,height/2),B=corner(width/2,height/2),C=corner(-width/2,-height/2),D=corner(width/2,-height/2);if(!A||!B||!C||!D)return;
  const pts=[A,B,C,D];if(pts.every(q=>q[0]<0)||pts.every(q=>q[0]>W)||pts.every(q=>q[1]<0)||pts.every(q=>q[1]>H))return;
@@ -1404,6 +1402,8 @@ function updateMarketDisplays(e,t,portrait){
  live.add(key);let n=nodes.get(key);if(!n){n=document.createElement('div');n.dataset.key=key;host.append(n)}if(n._label!==label||n._photo!==photo){n._label=label;n._photo=photo;n.replaceChildren();if(photo){const im=document.createElement('img');im.src=photo;im.alt=label;im.style.cssText='width:65%;height:100%;object-fit:contain';n.append(im)}const t=document.createElement('span');t.textContent=label;n.append(t)}n.onclick=action||null;
  n.style.cssText='position:absolute;left:0;top:0;width:'+bw+'px;height:'+bh+'px;transform-origin:0 0;transform:matrix3d('+[ax/bw,ay/bw,0,g/bw,bx/bh,by/bh,0,h/bh,0,0,1,0,A[0],A[1],0,1].join(',')+');background:'+color+';color:white;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:4px;font:bold '+Math.min(bh*.65, (bw-8)/Math.max(1,label.length)*1.65)+'px system-ui;line-height:1;overflow:hidden;pointer-events:'+(action?'auto;cursor:pointer':'none');
  }
+ const entrance=MARKET_SITE,ex=entrance.rx+12*entrance.nx,ez=entrance.rz+12*entrance.nz;
+ if(Math.hypot(ex-e[0],ez-e[2])<180){board('marketEntrance',ex,6.2,ez,16,1.6,.26,'РЫНОК ДЖАЛКА','#254a51');for(const u of [-8,8]){const X=ex+u*entrance.ux,Z=ez+u*entrance.uz;board('marketSide'+u,X,4.4,Z,5.2,1.2,.185,'РЫНОК ДЖАЛКА','#254a51',null,null,true)}}
  const zoneColors=['#237344','#b65a27','#245da0','#925526','#7650a0','#85712c','#475a68','#59616c'],zoneNames=['ПРОДУКТЫ','ФАСТФУД','ТЕЛЕФОНЫ','ОДЕЖДА','УСЛУГИ','СТРОЙМАТЕРИАЛЫ','СТО','ДРУГОЕ'];
  for(let k=0;k<8;k++){const v=[60,96,132,168][Math.floor(k/2)]-13;for(const u of [k%2===0?-15:15]){const p=MARKET_SITE,X=p.rx+u*p.ux+v*p.nx,Z=p.rz+u*p.uz+v*p.nz;if(Math.hypot(X-e[0],Z-e[2])<=150)board('zone'+k+'-'+u,X,3.775,Z,5.4,.85,.095,zoneNames[k],zoneColors[k])}}
  for(const s of marketStalls){const d=Math.hypot(s.x-e[0],s.z-e[2]);if(d>85)continue;board('s'+s.no,s.fx,2.325,s.fz,2.7,.45,.065,'№'+s.no+' · '+(s.shop?.name||'Свободная лавка'),zoneColors[s.row-1],s.shop?()=>window.open(s.shop.url,'_blank','noopener'):null);
