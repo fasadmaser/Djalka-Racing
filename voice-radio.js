@@ -15,7 +15,7 @@ function createVoiceRadio(d){
  function online(){return !!(d.id()&&d.ready()&&!document.hidden&&navigator.onLine!==false)}
  function message(s){notice=s;noticeUntil=Date.now()+4200;paint()}
  function unlock(){if(!AC||document.hidden)return;try{if(!ctx||ctx.state==='closed'){ctx=new AC();output=ctx.createGain();output.gain.value=muted?0:.85;output.connect(ctx.destination)}if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch{}}
- function send(type,extra={}){return !!(talk&&online()&&d.send({v:1,type,id:talk.id,stream:talk.stream,seq:++talk.seq,...extra}))}
+ function send(type,extra={}){return !!(talk&&online()&&d.send({v:1,type,id:talk.id,stream:talk.stream,seq:++talk.seq,pos:d.position(),...extra}))}
  function flush(){if(!used)return true;const data=pack(buf.subarray(0,used));used=0;return send('audio',{data})}
  function stopCapture(){if(processor){processor.onaudioprocess=null;try{processor.disconnect()}catch{}}if(source)try{source.disconnect()}catch{}if(silent)try{silent.disconnect()}catch{}if(stream)for(const t of stream.getTracks())t.stop();stream=source=processor=silent=null;used=phase=sum=count=0}
  function release(){generation++;const pointer=held;held=null;if(talk){flush();send('stop');talk=null}stopCapture();if(typeof pointer==='number')try{if(b.hasPointerCapture(pointer))b.releasePointerCapture(pointer)}catch{}paint()}
@@ -50,18 +50,18 @@ function createVoiceRadio(d){
  function disconnect(){release();for(const s of speakers.values())cancelAudio(s);speakers.clear();paint()}
  function receive(p){
   if(!online()||!p||p.v!==1||!d.validId(p.id)||p.id===d.id()||typeof p.stream!=='string'||!/^[a-z0-9-]{5,40}$/.test(p.stream)||!Number.isSafeInteger(p.seq)||p.seq<1||!['start','audio','stop'].includes(p.type))return;
-  const now=Date.now();let s=speakers.get(p.id);
+  const now=Date.now();let s=speakers.get(p.id);if(p.type!=='stop'&&!d.audible(p.pos)){if(s){cancelAudio(s);speakers.delete(p.id)}return}
   if(!s||s.stream!==p.stream){if(p.type==='stop'||(s&&s.active&&now-s.at<TTL&&p.type!=='start'))return;if(!s&&speakers.size>=32)return;if(s)cancelAudio(s);s={stream:p.stream,seq:0,at:now,active:false,next:0,nodes:new Set(),window:now,packets:0};speakers.set(p.id,s)}
   if(p.seq<=s.seq||s.stopped)return;
   if(p.type==='stop'){s.seq=p.seq;s.active=false;s.stopped=true;s.at=now;paint();return}
   let bytes=null;if(p.type==='audio'){bytes=unpack(p.data);if(!bytes)return;if(now-s.window>=1000){s.window=now;s.packets=0}if(++s.packets>16)return}
-  s.seq=p.seq;s.at=now;s.active=true;
+  s.seq=p.seq;s.at=now;s.active=true;s.pos=p.pos;
   if(bytes&&!muted&&ctx?.state==='running')try{const t=ctx.currentTime;if(s.next-t>.65)cancelAudio(s);const audio=ctx.createBuffer(1,bytes.length,RATE),samples=audio.getChannelData(0);for(let i=0;i<bytes.length;i++)samples[i]=decode(bytes[i]);const node=ctx.createBufferSource();node.buffer=audio;node.connect(output);const when=Math.max(t+.055,s.next);s.next=when+audio.duration;s.nodes.add(node);node.onended=()=>{s.nodes.delete(node);try{node.disconnect()}catch{}};node.start(when)}catch{}
   paint();
  }
  function paint(){
   const blocked=d.blocked();b.hidden=blocked;b.setAttribute('aria-pressed',String(!!talk));b.dataset.pending=String(held!==null&&!talk);b.dataset.online=String(online());
-  b.title=talk?'Говорите · отпустите для завершения':held!==null?'Разрешение микрофона…':'Удерживайте, чтобы говорить всем игрокам';
+  b.title=talk?'Говорите · отпустите для завершения':held!==null?'Разрешение микрофона…':'Удерживайте, чтобы говорить с игроками поблизости';
   const names=[...speakers].filter(([,s])=>s.active&&Date.now()-s.at<TTL).map(([id])=>d.name(id));
   const msg=talk?'🎙 Вы говорите':held!==null?'Микрофон…':Date.now()<noticeUntil?notice:names.length?'🔊 '+names.slice(0,3).join(', ')+(names.length>3?' +'+(names.length-3):''):'';
   status.hidden=blocked||!msg;if(status.textContent!==msg)status.textContent=msg;
@@ -76,7 +76,7 @@ function createVoiceRadio(d){
  for(const type of ['pointerdown','pointerup','keydown'])document.addEventListener(type,unlock,{capture:true,passive:true});
  mute.addEventListener('change',()=>{muted=mute.checked;try{localStorage.setItem('djalka-voice-muted',muted?'1':'0')}catch{}if(output)output.gain.value=muted?0:.85;if(muted)for(const s of speakers.values())cancelAudio(s);else unlock()});
  root.addEventListener('blur',release);root.addEventListener('pagehide',disconnect);root.addEventListener('offline',disconnect);document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect();else if(ctx)unlock()});
- setInterval(()=>{if(held!==null&&(!online()||d.blocked()))release();const now=Date.now();for(const [id,s] of speakers){if(now-s.at>TTL)s.active=false;if(now-s.at>10000){cancelAudio(s);speakers.delete(id)}}paint()},200);
+ setInterval(()=>{if(held!==null&&(!online()||d.blocked()))release();const now=Date.now();for(const [id,s] of speakers){if(!d.audible(s.pos)){cancelAudio(s);speakers.delete(id);continue}if(now-s.at>TTL)s.active=false;if(now-s.at>10000){cancelAudio(s);speakers.delete(id)}}paint()},200);
  paint();return {receive,release,disconnect};
 }
 root.DjalkaVoice={createVoiceRadio,encode,decode,pack,unpack};
