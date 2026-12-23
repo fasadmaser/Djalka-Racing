@@ -273,7 +273,7 @@ function buildMarketRows(m){
  for(const u of [-12,12])line(u,12,u,198,.18,'#f4d36a');
  let stallNo=0;const digits=['111/101/101/101/111','010/110/010/010/111','111/001/111/100/111','111/001/111/001/111','101/101/111/001/001','111/100/111/001/111','111/100/111/101/111','111/001/010/010/010','111/101/111/101/111','111/101/111/001/111'];for(const side of [-1,1])for(const v of [60,96,132,168])for(const u0 of [28,44,60,76]){
   const u=side*u0,col=['#326b78','#9b5140','#537e4d','#b38b40'][Math.round((v-60)/36)];
-  B(u,3.35,v,13,.22,10,col);
+  // Open-air market: roof removed to expose merchandise.
   for(const du of [-5.8,5.8])for(const dv of [-4.3,4.3])solid(u+du,v+dv,.25,.25,3.3,'#41494b');
   for(const du of [-3.6,0,3.6]){solid(u+du,v,3.1,2.4,1.05,'#b9a78a');B(u+du,1.12,v,3.1,.08,2.5,'#e0d4b8');const n=String(++stallNo),cat=(stallNo-1)%8,U=u+du;
  const labels=['ПРОДУКТЫ','ТЕЛЕФОНЫ','ОДЕЖДА','ОБУВЬ','ОВОЩИ','ПОСУДА','ИГРУШКИ','ИНСТРУМЕНТ'];
