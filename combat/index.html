@@ -1,0 +1,52 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Джалка · Поединок</title>
+<style>
+*{touch-action:none;user-select:none;box-sizing:border-box}
+body{margin:0;background:#23333a;color:white;font:600 14px system-ui;overflow:hidden}
+canvas{display:block}
+header,button,#pad{position:fixed;background:#11202aca;border:1px solid #ffffff50;border-radius:24px;padding:12px 18px}
+header{left:16px;top:14px;pointer-events:none}
+b{color:#ffbe72;letter-spacing:2px;margin-right:12px}
+button{right:max(22px,env(safe-area-inset-right));bottom:32px;font:inherit;color:white;min-height:54px;min-width:100px}
+#action{bottom:102px;background:#ffbc69;color:#222}
+#pad{left:max(24px,env(safe-area-inset-left));bottom:25px;border-radius:50%;width:126px;height:126px;background:#17263477}
+i{position:absolute;inset:37px;border-radius:50%;background:#fffd;box-shadow:0 3px 12px #0005}
+</style>
+<header><b>ДЖАЛКА</b><span id="info">Загрузка…</span></header>
+<div id="pad"><i></i></div><button id="action" hidden>Сесть</button><button id="run">Бег</button>
+<style>
+[hidden]{display:none!important}
+header{font-size:12px;padding:8px 12px;top:8px;left:8px}
+button{padding:9px 13px;min-width:0;min-height:42px;font-size:13px}
+nav,aside,section,footer{position:fixed;display:flex;gap:6px;right:12px}
+nav{top:48px}
+nav button,aside button,dialog button{position:static}
+aside{bottom:15px;display:grid;grid-template-columns:repeat(2,82px)}
+aside button:nth-child(-n+2){background:#a4422c}
+aside button:active,nav button:active{background:#147564}
+aside button:last-child{grid-column:span 2}
+section{top:8px;left:12px;justify-content:space-between;pointer-events:none}
+label{background:#12202bea;padding:7px 12px;border-radius:12px;width:min(43%,220px)}
+progress{width:100%;display:block;accent-color:#7be6ac}
+label+label progress{accent-color:#ff8b68}
+footer{top:64px;left:12px;align-items:center;text-shadow:0 1px 3px black;pointer-events:none}
+footer button{position:static;pointer-events:auto}
+dialog{background:#192d39;color:white;border:1px solid #fff5;border-radius:20px;max-width:330px;width:90%}
+dialog::backdrop{background:#061019aa}
+input{font-size:18px;padding:9px;width:100%;margin:12px 0}
+#run,#action{right:14px}
+#action{bottom:90px}
+@media(min-width:650px){nav{top:8px}}
+@media(max-height:420px){aside button{min-height:36px;padding:6px}aside{bottom:6px}footer{top:56px}}
+</style>
+<nav hidden><button id="dress">Черкеска</button><button id="npc">Спарринг</button><button id="online">Онлайн</button></nav>
+<section hidden><label>Вы <span id="hp"></span><progress max="100"></progress></label><label>Соперник <span id="enemy"></span><progress max="100"></progress></label></section>
+<aside hidden><button data-m="punch">Рука</button><button data-m="kick">Нога</button><button data-m="grab">Захват</button><button data-m="dodge">Уклон</button><button id="guard">Блок · держать</button></aside>
+<footer hidden><button id="stop">Выйти из боя</button><span id="result"></span></footer>
+<dialog><h3>Поединок по согласию</h3>Передайте другу код комнаты. Второй участник вводит тот же код и выбирает «Принять». Выйти можно в любой момент.
+<input id="code" inputmode="numeric" maxlength="6" aria-label="Код из шести цифр">
+<button id="host">Создать бой</button> <button id="guest">Принять</button> <button id="cancel">Отмена</button></dialog>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<script type="module" src="demo.js"></script></html>
