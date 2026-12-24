@@ -21,7 +21,7 @@ i{position:absolute;inset:37px;border-radius:50%;background:#fffd;box-shadow:0 3
 header{font-size:12px;padding:8px 12px;top:8px;left:8px}
 button{padding:9px 13px;min-width:0;min-height:42px;font-size:13px}
 nav,aside,section,footer{position:fixed;display:flex;gap:6px;right:12px}
-nav{top:48px}
+nav{top:48px;max-width:96vw;flex-wrap:wrap;justify-content:flex-end}nav button{padding:7px 9px}
 nav button,aside button,dialog button{position:static}
 aside{bottom:15px;display:grid;grid-template-columns:repeat(2,82px)}
 aside button:nth-child(-n+2){background:#a4422c}
@@ -41,7 +41,7 @@ input{font-size:18px;padding:9px;width:100%;margin:12px 0}
 @media(min-width:650px){nav{top:8px}}
 @media(max-height:420px){aside button{min-height:36px;padding:6px}aside{bottom:6px}footer{top:56px}}
 </style>
-<nav hidden><button id="dress">Черкеска</button><button id="npc">Спарринг</button><button id="online">Онлайн</button></nav>
+<nav hidden><button id="jump">Прыжок</button><button id="dress">Черкеска</button><button id="npc">Спарринг</button><button id="online">Онлайн</button></nav>
 <section hidden><label>Вы <span id="hp"></span><progress max="100"></progress></label><label>Соперник <span id="enemy"></span><progress max="100"></progress></label></section>
 <aside hidden><button data-m="punch">Рука</button><button data-m="kick">Нога</button><button data-m="grab">Захват</button><button data-m="dodge">Уклон</button><button id="guard">Блок · держать</button></aside>
 <footer hidden><button id="stop">Выйти из боя</button><span id="result"></span></footer>

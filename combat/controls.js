@@ -1,6 +1,6 @@
 import {fighter,duel,bot,sound,throwStep} from './fight.js'
 import {room} from './net.js'
-import {animate,style} from './actor.js'
+import {style} from './actor.js'
 const $=s=>document.querySelector(s)
 export function setup(man,rival,player,blocked,reset){
  const dress=style(man),other=style(rival,true)
@@ -82,7 +82,7 @@ export function setup(man,rival,player,blocked,reset){
    const tag=$(id)
    tag.textContent=f.hp;tag.nextElementSibling.value=f.hp
    m.position.set(f.x,.025,f.z);m.rotation.y=f.a
-   m.poseStep(dt,f.speed,0,0);animate(m,f);sound(f)
+   m.poseStep(dt,f.speed,0,0,0,f);sound(f)
   }
   $('#result').textContent=!me.hp?'Поражение':!foe.hp?'Победа':net?'Онлайн':'Спарринг'
   return {x:(me.x+foe.x)/2,z:(me.z+foe.z)/2,me,foe}

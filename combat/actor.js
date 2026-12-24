@@ -1,64 +1,57 @@
 import * as T from 'three'
+import {GLTFLoader} from '../vendor/GLTFLoader.js'
+
+// Parse once. Each player owns a skeleton and a separate outfit colour buffer.
+const source=new GLTFLoader().loadAsync('./athlete.glb')
 export async function character(){
- const data=await (await fetch('../character/man.bin')).arrayBuffer()
- const n=new Uint32Array(data,0,1)[0], g=new T.BufferGeometry()
- const positions=new Float32Array(data,4,n*3)
- const colors=new Uint8Array(data,data.byteLength-n*3)
- g.setIndex(new T.BufferAttribute(new Uint16Array(data,4+n*12,(data.byteLength-4-n*15)/2),1))
- g.setAttribute('position',new T.BufferAttribute(positions,3))
- g.setAttribute('color',new T.BufferAttribute(Float32Array.from(colors,c=>(c/255)**2.2),3))
- g.computeVertexNormals()
- const bones=[]
- function joint(parent,x,y,z){
-  const b=new T.Bone()
-  b.position.set(x,y,z)
-  parent?.add(b)
-  bones.push(b)
-  return b
- }
- const root=joint(null,0,.98,0), chest=joint(root,0,.12,0)
- for(const s of [-1,1]){
-  const hip=joint(root,.115*s,0,0)
-  joint(hip,.045*s,-.45,.032)
-  const arm=joint(chest,.197*s,.365,.023)
-  joint(arm,.175*s,-.2,0)
- }
- const ids=[],weights=[]
- for(let i=0;i<positions.length;i+=3){
-  const x=Math.abs(positions[i]), y=positions[i+1], k=positions[i]>0?6:2
-  let a=0,b=1,w=(y-1)/.23
-  if(x>.19 && y>.94 && x+.62*y>1.055){
-   a=1;b=k+2;w=(x-.165)/.088
-   if(x>.29){a=b;b++;w=(x-.32)/.1}
-  }else if(y<1){
-   a=0;b=k;w=(1-y)/.16
-   if(y<.65){a=k;b++;w=(.60-y)/.14}
-  }
-  w=T.MathUtils.clamp(w,0,1)
-  ids.push(a,b,0,0);weights.push(1-w,w,0,0)
- }
- g.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4))
- g.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
- const mesh=new T.SkinnedMesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}))
- mesh.add(root);mesh.bind(new T.Skeleton(bones));mesh.frustumCulled=false
+ const {scene,animations}=await source
+ const template=scene.getObjectByName('Athlete')
+ const mesh=template.clone()
+ mesh.geometry=template.geometry.clone()
+ const bones=template.skeleton.bones.map(b=>mesh.getObjectByName(b.name))
+ mesh.bind(new T.Skeleton(bones,template.skeleton.boneInverses),template.bindMatrix)
+ mesh.frustumCulled=false
+ const mixer=new T.AnimationMixer(mesh)
+ const actions=Object.fromEntries(animations.map(clip=>{
+  const a=mixer.clipAction(clip)
+  a.play();a.paused=true;a.weight=0
+  return [clip.name,a]
+ }))
+ const rest=bones.map(b=>b.quaternion.clone())
+ let vertical=.98
  let phase=0,pace=0
- mesh.poseStep=(dt,speed,turn,sit)=>{
-  pace=T.MathUtils.damp(pace,Math.min(1,speed/1.35),10,dt)
-  phase+=dt*(5+speed*1.6)
-  const stride=Math.sin(phase)*pace,run=Math.min(1,speed/4)
-  root.position.y=.98+pace*.035*Math.cos(2*phase)-.42*sit
-  chest.rotation.set(.12*run+.38*sit+.012*Math.sin(performance.now()/600),stride*.12+turn*.16,turn*.08)
-  for(const s of [-1,1]){
-   const k=s>0?6:2
-   bones[k].rotation.set(s*stride*(.35+.3*run)-.11*pace-1.3*sit,0,-s*.105)
-   bones[k+1].rotation.x=pace*(.16+Math.max(0,-s*Math.cos(phase))*(.48+.85*run))+sit*1.3
-   bones[k+2].rotation.set(-s*stride*.48+.13-.42*sit,0,-s*.55)
-   bones[k+3].rotation.x=-.22-.85*run-.6*sit
+ mesh.poseStep=(dt,speed,turn,sit,jump=0,f=null)=>{
+  pace=T.MathUtils.damp(pace,speed,12,dt)
+  phase=(phase+dt*(.76+pace*.19))%1
+  const walk=Math.min(1,pace/1.5),run=T.MathUtils.smoothstep(pace,1.8,4)
+  const move=f?.move||'',guard=f?.guard||0
+  const weights={idle:1-walk,walk:walk*(1-run),run}
+  const special=jump?'jump':move||'block'
+  const mix=jump||move?1:guard
+  for(const [name,a] of Object.entries(actions)){
+   a.weight=name===special?mix:(weights[name]||0)*(1-mix)
+   const t=name===special?(jump|| (move?f.time:0)):phase
+   a.time=Math.min(.99999,t)*a.getClip().duration
+  }
+  // Remove the previous frame’s steering and seat offsets before sampling.
+  bones.forEach((b,i)=>b.quaternion.copy(rest[i]))
+  bones[0].position.y=vertical
+  mixer.update(0)
+  bones.forEach((b,i)=>rest[i].copy(b.quaternion))
+  vertical=bones[0].position.y
+  bones[0].position.y-=.42*sit
+  bones[1].rotation.x+=.38*sit
+  bones[1].rotation.y+=turn*.16
+  bones[1].rotation.z+=turn*.08
+  if(sit)for(const k of [2,6]){
+   bones[k].rotation.x-=1.3*sit
+   bones[k+1].rotation.x+=1.3*sit
+   bones[k+2].rotation.x-=.42*sit
+   bones[k+3].rotation.x-=.6*sit
   }
  }
  return mesh
 }
-
 // Accessories follow the same chest and pelvis transforms as the skin.
 export function style(mesh,opponent=false){
  const [hips,chest]=mesh.skeleton.bones
@@ -84,7 +77,7 @@ export function style(mesh,opponent=false){
  }
  const g=mesh.geometry,colors=g.attributes.color,base=colors.array.slice()
  const beard=new T.Color(0x392824),brow=new T.Color(0x261d1b)
- const jacket=new T.Color(opponent?0x2d6875:0x97452e)
+ const jacket=new T.Color(opponent?0x2d6875:0x944024),trim=new T.Color(0x22242e)
  let last
  return national=>{
   if(last===national)return
@@ -95,32 +88,9 @@ export function style(mesh,opponent=false){
    let c
    if(y>1.587&&y<1.646+Math.min(.046,x*.72)&&z>.087&&x<.076&&!(x<.028&&y>1.644&&y<1.66))c=beard
    if(y>1.726&&y<1.737&&z>.132&&x>.012&&x<.055)c=brow
-   if(y<1.558&&x<.49)c=national?black.color:y>1.05?jacket:null
+   if(y<1.558&&x<.49)c=national?black.color:y>1.05?(x>.455||y<1.09||y>1.525||x<.016&&z>.085?trim:jacket):null
    if(c)colors.setXYZ(i,c.r,c.g,c.b)
   }
   colors.needsUpdate=true
- }
-}
-
-export function animate(mesh,f){
- const [hips,chest,...limbs]=mesh.skeleton.bones
- const t=f.time,peak=Math.sin(Math.PI*Math.min(1,t)),hit=Math.sin(Math.PI*Math.min(1,t*1.35))
- const amount=name=>f.move===name?peak:0
- const guard=f.guard,grab=amount('grab'),kick=amount('kick'),slip=amount('dodge')
- const down=f.move==='down'?T.MathUtils.smoothstep(t,0,.35)*(1-T.MathUtils.smoothstep(t,.7,1)):0
- const punch=f.move==='punch'?hit:0
- hips.rotation.x=down*1.49
- hips.position.y-=down*.83+slip*.17
- chest.rotation.x+=slip*.35+grab*.25-kick*.24-amount('hurt')*.35-down*.15
- chest.rotation.z+=slip*.42+amount('held')*.33
- chest.rotation.y+=punch*.56
- for(let i=0;i<2;i++){
-  const [hip,knee,arm,elbow]=limbs.slice(i*4)
-  const reach=(i?punch:0)+grab
-  arm.rotation.x-=guard*.92+reach*1.69+down*.35
-  elbow.rotation.x-=guard*1.37+grab*.39
-  arm.rotation.z+=(i?1:-1)*down*.56
-  hip.rotation.x-=slip*.48+down*.32+(i?0:kick*1.85)
-  knee.rotation.x+=slip*.9+down*.65+(i?0:kick*(t<.42?1-t*2:.12))
  }
 }

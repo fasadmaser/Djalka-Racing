@@ -131,7 +131,7 @@ function nearby(){
  }
 }
 action.onclick=()=>{
- if(transition||fight.busy)return
+ if(transition||fight.busy||air)return
  if(drive){
   if(Math.abs(speed)>.25)return
   for(const side of [-1,1]){
@@ -144,10 +144,15 @@ action.onclick=()=>{
  }
 }
 const fight=setup(man,rival,player,blocked,a=>{yaw=a;pitch=.28;speed=0})
+let air=0
+function leap(){if(!air&&!drive&&!transition&&!fight.busy)air=.001}
+$('jump').onclick=leap
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat)leap()})
 const damp=T.MathUtils.damp
 function step(dt){
  const u=stickX+keys.has('KeyD')-keys.has('KeyA'),v=stickY+keys.has('KeyW')-keys.has('KeyS')
- const focusFight=fight.update(dt,!drive&&!transition,u,v,yaw)
+ if(air){air+=dt/.78;if(air>=1)air=0}
+ const focusFight=fight.update(dt,!air&&!drive&&!transition,u,v,yaw)
  secondShade.visible=!!focusFight?.me
  if(focusFight){
   if(focusFight.me){
@@ -194,14 +199,14 @@ function step(dt){
  }
  man.visible=!!transition||!drive
  man.position.set(player.x,.025,player.z);man.rotation.y=player.a
- if(man.visible)man.poseStep(dt,Math.abs(speed),turn,sit)
+ if(man.visible)man.poseStep(dt,Math.abs(speed),turn,sit,air)
  shade.visible=man.visible;shade.position.set(player.x,.028,player.z)
  for(const c of cars){
   c.model.position.set(c.x,0,c.z);c.model.rotation.y=c.a
   c.shade.position.set(c.x,.014,c.z);c.shade.rotation.z=c.a
  }
  const n=nearby(),shop=shops.find(o=>hypot(player.x-o.x,player.z-o.z)<3)
- action.hidden=!!transition||(drive?Math.abs(speed)>.25:!n)
+ action.hidden=!!air||!!transition||(drive?Math.abs(speed)>.25:!n)
  action.textContent=drive?'Выйти':'Сесть · '+(n?.c.name||'')
  run.textContent=drive?'Тормоз':'Бег'
  info.textContent=transition?'Рынок':drive?drive.name+' · '+Math.round(Math.abs(speed)*3.6)+' км/ч':shop?.name||'Рынок · Обзор свайпом'
