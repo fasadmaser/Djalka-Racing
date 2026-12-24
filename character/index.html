@@ -1,0 +1,20 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Джалка · Рынок</title>
+<style>
+*{touch-action:none;user-select:none;box-sizing:border-box}
+body{margin:0;background:#23333a;color:white;font:600 14px system-ui;overflow:hidden}
+canvas{display:block}
+header,button,#pad{position:fixed;background:#11202aca;border:1px solid #ffffff50;border-radius:24px;padding:12px 18px}
+header{left:16px;top:14px;pointer-events:none}
+b{color:#ffbe72;letter-spacing:2px;margin-right:12px}
+button{right:max(22px,env(safe-area-inset-right));bottom:32px;font:inherit;color:white;min-height:54px;min-width:100px}
+#action{bottom:102px;background:#ffbc69;color:#222}
+#pad{left:max(24px,env(safe-area-inset-left));bottom:25px;border-radius:50%;width:126px;height:126px;background:#17263477}
+i{position:absolute;inset:37px;border-radius:50%;background:#fffd;box-shadow:0 3px 12px #0005}
+</style>
+<header><b>ДЖАЛКА</b><span id="info">Загрузка…</span></header>
+<div id="pad"><i></i></div><button id="action" hidden>Сесть</button><button id="run">Бег</button>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<script type="module" src="demo.js"></script></html>
