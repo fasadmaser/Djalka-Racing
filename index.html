@@ -61,9 +61,9 @@
 #hud.flying #voiceRadioStatus{bottom:calc(190px + env(safe-area-inset-bottom))}
 
 #hud.marketWalking .pad,#hud.marketWalking .speed,#hud.marketWalking #turbo,#hud.marketWalking #hornBtn{display:none!important}#hud.marketWalking #flightStick{display:block;touch-action:none}
-</style><style>
-#garageMenu{background:radial-gradient(ellipse at 50% 30%,#42454a,#151619 70%)}#garageMenu .garageCard{width:min(1100px,98vw);max-width:1100px!important;background:#15171bee;border:1px solid #67605a;box-shadow:0 12px 50px #0009;color:#fff}#garageMenu h2{color:#ffd05a}#garageMenu #tunePanel{background:#202226;border-color:#514b40}#garageMenu #tunePreview{height:clamp(170px,42vh,390px);background:#26282c;border:1px solid #b78b38}#garageMenu button{border-color:#6b6251}#garageMenu #tuneSave{background:#176334;border-color:#49d777}#garageMenu #garageExit{background:#705019;border-color:#ffc64a}#garageMenu #garageChoices button.chosen{border-color:#ffc64a;box-shadow:0 0 10px #ffc64a55}#paintSwatches{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}#paintSwatches button{min-height:34px;border:1px solid #ffffff80;border-radius:8px;touch-action:manipulation}#paintSwatches button[aria-pressed=true]{outline:2px solid #ffc64a;outline-offset:2px}#garageMenu #tuneControls{touch-action:pan-y}#garageMenu input[type=color]{touch-action:manipulation}
-</style><style>#hud.marketQuiet #mini,#hud.marketQuiet #street,#hud.marketQuiet #status,#hud.marketQuiet #onlineBadge,#hud.marketQuiet #onlineStatus,#hud.marketQuiet #raceButton,#hud.marketQuiet #miniLayersBtn{display:none!important}</style><style>
+
+</style><link rel="stylesheet" href="showroom.css">
+<style>#hud.marketQuiet #mini,#hud.marketQuiet #street,#hud.marketQuiet #status,#hud.marketQuiet #onlineBadge,#hud.marketQuiet #onlineStatus,#hud.marketQuiet #raceButton,#hud.marketQuiet #miniLayersBtn{display:none!important}
 #garageChoices strong{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:420px){#garageChoices{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #playerNameGate{overflow:auto;touch-action:pan-y}
@@ -82,7 +82,15 @@
 <div id="recordResult" class="panel hidden" role="status"><span id="recordMessage">Видео готово</span><a id="recordDownload" download>Сохранить видео</a><button id="recordClose" type="button" aria-label="Закрыть">✕</button></div><div id="carLabels" aria-hidden="true"></div><div id="roadSigns" style="position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden"></div><div id="shopSigns" style="position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden"></div><a id="buildingEnter" class="hidden" target="_blank" rel="noopener noreferrer"><strong>Войти</strong><span id="buildingEnterName"></span></a><div class="street" id="street">Свободная езда · демо</div><div id="positionHUD"><span id="positionX">X: —</span><span id="positionZ">Z: —</span></div><div id="excavatorHUD" class="hidden"><div id="excavatorInfo"></div><div id="excavatorControls" class="hidden"><button data-exc="swingLeft">↶ Кабина</button><button data-exc="swingRight">Кабина ↷</button><button data-exc="boomUp">Стрела ↑</button><button data-exc="boomDown">Стрела ↓</button><button data-exc="reachOut">Рука ↗</button><button data-exc="reachIn">Рука ↙</button><button data-exc="curlIn">Ковш ↶</button><button data-exc="curlOut">Ковш ↷</button><button id="excavatorDig">⛏ Копать / ломать</button><button id="excavatorDump">Выгрузить</button></div><button id="excavatorSwitch" class="hidden">Пересесть</button></div><div id="rightControls"><button id="tankFire" class="tool hidden" style="background:#a54228;font-weight:800">🔥 ОГОНЬ</button><button id="hornBtn" class="tool" type="button" aria-label="Звуковой сигнал" aria-pressed="false" title="Удерживайте для сигнала"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h5l7-5v16l-7-5H3zM6 15l2 5h3l-2-5M18 8a6 6 0 0 1 0 8M21 5a10 10 0 0 1 0 14"/></svg></button><button class="tool" id="cam">📷 1</button><button class="tool hidden" id="flyUp">↑ Выше</button><button class="tool hidden" id="flyDown">↓ Ниже</button><button class="tool" id="turbo">🛸 Полёт</button></div><div class="bottom"><div id="flightStick" class="hidden" aria-label="Джойстик полёта"><div id="flightKnob"></div></div><div class="pad steeringPad"><button class="ctrl" data-key="left" aria-label="Повернуть налево">◀</button><button class="ctrl" data-key="right" aria-label="Повернуть направо">▶</button></div><div class="speed"><div class="gear" id="gear">D</div><b id="speed">0</b><small>КМ/Ч<span id="dist">0.00</span></small></div><div class="pad pedalPad"><button class="ctrl brake" data-key="brake" aria-label="Тормоз и задний ход"><span>↓</span><small>ТОРМОЗ</small></button><button class="ctrl gas" data-key="gas" aria-label="Газ"><span>↑</span><small>ГАЗ</small></button></div></div>
 <div class="panel notice" id="intro"><h2>Свободная поездка</h2><p>Держите «ГАЗ» и поворачивайте стрелками. Тормоз при остановке включает задний ход.<br>Проведите пальцем по экрану, чтобы осмотреться на 360°.<br>Вы уже на настоящих улицах Джалки. Дома условные.</p><button id="start">Поехали!</button></div><div class="toast" id="toast"></div><div class="credits" id="credit">Демонстрационная местность · 3D</div></div><div id="error" class="error hidden"><div>Для игры нужен WebGL. Откройте файл в Chrome или Safari с включённым аппаратным ускорением.</div></div>
 <div id="garageMap" class="hidden"><div class="garageCard"><div class="garageRow"><h2>Карта Джалки · гараж</h2><div><button id="mapAdmin">Админ</button> <button id="mapPublishDirect" class="confirm hidden">Опубликовать обновление</button> <button id="mapLayersBtn">Слои большой карты</button> <button id="miniLayersBtn">Слои мини-карты</button> <button type="button" onclick="location.href='home.html'">🏠 Дом</button> <button id="closeGarageMap">Закрыть ✕</button></div></div><p>Один палец — перемещение. Два пальца — масштаб. Нажмите на улицу для отметки гаража.</p><canvas id="garageCanvas" width="800" height="450" aria-label="Карта для выбора гаража"></canvas><div class="garageRow"><div class="garageRow"><button id="mapHere">Машина</button><button id="mapOverview">Вся карта</button><button id="buildingMode">Добавить дом</button><button id="moveObjects">Переместить</button><button id="buildingExport">Экспорт</button></div><div class="garageRow"><button id="garageDelete">Удалить</button><button id="garageSave" class="confirm" disabled>Сохранить гараж</button></div></div><button id="findModernHome" style="width:100%;background:#ffe066;color:#17212b;font-weight:700;padding:10px;border-radius:10px">Найти новый дом</button><p id="garageInfo">Выберите место на дороге.</p></div></div>
-<div id="garageMenu" class="hidden"><div class="garageCard" style="max-width:760px"><div class="garageRow"><h2>Djalka-Racing · Гараж</h2><button id="deliveryGarage">Доставка</button><button id="garageExit" style="background:#21834c;color:white;font-size:19px;padding:12px 24px">▶ Играть</button></div><p>Выберите автомобиль и нажмите «Играть». При первом входе укажите своё имя.</p><section id="tunePanel"><div class="garageRow"><strong id="tuneTitle">3D-тюнинг</strong><button id="tuneSpin" type="button" aria-pressed="false">↻ Авто</button></div><canvas id="tunePreview" width="640" height="300" aria-label="Интерактивная 3D-модель автомобиля"></canvas><p>Проведите пальцем для обзора 360°. Масштаб — ползунок.</p><strong>Покраска кузова</strong><div id="paintSwatches" aria-label="Палитра кузова"></div><div id="tuneControls"><label>Кузов <input id="tunePaint" type="color"></label><label>Диски <select id="tuneRim"><option value="ten">10 спиц</option><option value="five">5 спиц</option></select></label><label>Цвет дисков <input id="tuneAlloy" type="color"></label><label>Стёкла <select id="tuneTint"><option value="0">Светлые</option><option value="1">Средние</option><option value="2">Тёмные</option></select></label><label id="tuneKitRow">Обвес G63 <select id="tuneKit"><option value="amg">AMG</option><option value="brabus">Brabus-стиль</option></select></label><label>Фары <input id="tuneLights" type="checkbox"></label><label>Масштаб <input id="tuneZoom" type="range" min="75" max="140" value="100"></label></div><div class="garageRow"><button id="tuneReset" type="button">Заводской вид</button><button id="tuneSave" class="confirm" type="button">Сохранить</button></div><span id="tuneStatus" role="status"></span></section><form id="carLabelForm"><strong>Название моей машины</strong><label>Название <input id="carLabelName" maxlength="24" autocomplete="off" placeholder="Например, DJALKA 95"></label><div class="garageRow"><label>Цвет <input id="carLabelColor" type="color" value="#ffffff"></label><label><input id="carLabelVisible" type="checkbox" checked> Показывать всем</label><span id="carLabelPreview"></span></div><div class="garageRow"><button type="submit" class="confirm">Сохранить название</button><span id="carLabelStatus" role="status"></span></div></form><div id="garageChoices"><button data-car="white"><span>🚘</span>Белый Solaris</button><button data-car="red"><span>🚗</span>Красная машина</button><button data-car="black"><span>🚙</span>Чёрный седан</button><button data-car="priora"><span>🚘</span>Серая Lada Priora · седан</button><button data-car="g63"><canvas width="240" height="128" data-preview="g63" aria-hidden="true"></canvas><strong>Mercedes G63</strong><small>Графит</small></button><button data-car="bmw_x6"><canvas width="240" height="128" data-preview="bmw_x6" aria-hidden="true"></canvas><strong>BMW X6 M</strong></button><button data-car="urus"><canvas width="240" height="128" data-preview="urus" aria-hidden="true"></canvas><strong>Lamborghini Urus</strong></button><button data-car="cayenne"><canvas width="240" height="128" data-preview="cayenne" aria-hidden="true"></canvas><strong>Porsche Cayenne</strong></button><button data-car="lancia037"><img src="assets/lancia037.webp" alt=""><strong>Lancia 037</strong><small>Stradale · 1978</small></button><button data-car="m5"><img src="assets/m5.webp" alt=""><strong>BMW M5</strong><small>F90</small></button><button data-car="m8"><img src="assets/m8.webp" alt=""><strong>BMW M8</strong><small>2020</small></button><button data-car="bolide"><img src="assets/bolide.webp" alt=""><strong>Bugatti Bolide</strong><small>2024</small></button><button data-car="supra"><img src="assets/supra.webp" alt=""><strong>Toyota Supra</strong><small>MK4 · A80</small></button><button data-car="dozer"><canvas width="240" height="128" data-preview="dozer" aria-hidden="true"></canvas><strong>Бульдозер</strong><small>Снос условных домиков</small></button></div><p id="garageCarInfo"></p></div></div>
+<div id="garageMenu" class="hidden"><div class="garageCard">
+<section id="tunePanel">
+<div class="garageRow"><strong id="tuneTitle"></strong><button id="tuneSpin" type="button" aria-pressed="false">↻ Авто</button></div><canvas id="tunePreview" width="640" height="300" aria-label="Интерактивная 3D-модель автомобиля"></canvas>
+<div id="garageChoices"><button data-car="lancia037"><img src="assets/lancia037.webp" alt=""><strong>Lancia 037</strong><small>Stradale</small></button><button data-car="m5"><img src="assets/m5.webp" alt=""><strong>BMW M5</strong><small>F90</small></button><button data-car="m8"><img src="assets/m8.webp" alt=""><strong>BMW M8</strong><small>2020</small></button><button data-car="bolide"><img src="assets/bolide.webp" alt=""><strong>Bugatti Bolide</strong><small>2024</small></button><button data-car="supra"><img src="assets/supra.webp" alt=""><strong>Toyota Supra</strong><small>MK4 · A80</small></button></div>
+<div id="garageCarInfo" role="status"></div><div id="specs"></div>
+<div id="paintSwatches" aria-label="Палитра кузова"></div>
+<div class="garageRow"><button id="tuneSave">Сохранить</button><button id="garageExit">Выехать</button></div>
+<span id="tuneStatus" role="status"></span>
+<details><summary>Настройки и доставка</summary><div id="tuneControls"><label>Кузов <input id="tunePaint" type="color"></label><label hidden>Диски <select id="tuneRim"><option value="ten">10 спиц</option><option value="five">5 спиц</option></select></label><label hidden>Цвет дисков <input id="tuneAlloy" type="color"></label><label hidden>Стёкла <select id="tuneTint"><option value="0">Светлые</option><option value="1">Средние</option><option value="2">Тёмные</option></select></label><label id="tuneKitRow">Обвес G63 <select id="tuneKit"><option value="amg">AMG</option><option value="brabus">Brabus-стиль</option></select></label><label>Фары <input id="tuneLights" type="checkbox"></label><label>Масштаб <input id="tuneZoom" type="range" min="75" max="140" value="100"></label></div><button id="tuneReset" type="button">Заводской вид</button><button id="deliveryGarage">Доставка</button><form id="carLabelForm"><strong>Название моей машины</strong><label>Название <input id="carLabelName" maxlength="24" autocomplete="off" placeholder="Например, DJALKA 95"></label><div class="garageRow"><label>Цвет <input id="carLabelColor" type="color" value="#ffffff"></label><label><input id="carLabelVisible" type="checkbox" checked> Показывать всем</label><span id="carLabelPreview"></span></div><div class="garageRow"><button type="submit" class="confirm">Сохранить название</button><span id="carLabelStatus" role="status"></span></div></form></details></section></div></div>
 <div id="buildingEditor" class="hidden"><div class="garageCard"><div class="garageRow"><h2>Редактор здания</h2><button id="buildingCancel">Назад ✕</button></div><p id="buildingLocation"></p><label>Название<input id="buildingName" maxlength="80" placeholder="Например, магазин"></label><label>Ссылка на страницу или магазин<input id="buildingUrl" type="url" maxlength="2000" placeholder="https://..."></label><label>Направление фасада<select id="buildingDirection"><option value="auto">К ближайшей улице</option><option value="0">Север ↑</option><option value="90">Запад ←</option><option value="180">Юг ↓</option><option value="270">Восток →</option></select></label><label>Внешний вид<select id="buildingModel"><option value="auto">Автоматически</option><option value="modern-l">Современный Г-образный дом (3D)</option><option value="photo-house-2">Дом №2 — светлый фасад (3D)</option><option value="standard">Обычный дом / фото</option></select></label><label>Фото фасада<input id="buildingPhoto" type="file" accept="image/*"></label><img id="buildingPreview" class="hidden" alt="Фото фасада"><p id="buildingMessage"></p><div class="garageRow"><button id="buildingRemove">Удалить объект</button><button id="buildingSave" class="confirm">Сохранить</button></div></div></div>
 <div id="layerPanel" class="panel hidden"><div class="garageRow"><strong id="layerTitle">Слои карты</strong><button class="tool" id="layersClose">Закрыть ✕</button></div><div id="layerOptions"></div><div class="garageRow"><button class="tool" id="layersAll">Показать всё</button><button class="tool" id="layersNone">Чистая карта</button></div></div>
 <div id="mapAdminPanel" class="hidden" style="position:fixed;inset:0;z-index:25;background:#091522f5;display:flex;align-items:center;justify-content:center;padding:12px;touch-action:pan-y"><div class="garageCard" style="max-width:480px;overflow:auto;touch-action:pan-y"><div class="garageRow"><h2>Публикация карты</h2><button id="mapAdminClose">Закрыть ✕</button></div><p id="mapAdminStatus" role="status" aria-live="polite"></p><form id="mapAdminLogin" style="display:grid;gap:8px;touch-action:manipulation"><label>Электронная почта <input id="mapAdminEmail" type="email" required autocomplete="username" style="width:100%;padding:8px;touch-action:manipulation"></label><label>Пароль <input id="mapAdminPassword" type="password" required autocomplete="current-password" style="width:100%;padding:8px;touch-action:manipulation"></label><button id="mapAdminLoginBtn" type="submit">Войти</button></form><button id="mapAdminRefresh" class="hidden">Загрузить магазины из Джалки</button><button id="mapPublish" class="confirm hidden">Опубликовать обновление</button><button id="mapAdminLogout" class="hidden">Выйти</button></div></div>
@@ -184,11 +192,11 @@ function drawDetailedVehicle(mesh,m){
 function drawCarShadow(m){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1f(opacityLoc,.32);draw(shadow,m);gl.uniform1f(opacityLoc,1);gl.depthMask(true);gl.disable(gl.BLEND)}
 function draw(mesh,m=I){
  if(mesh.supra){
-  mesh.supra(m,vehicleVP,eye,mesh.phase,mesh.steer);bindTerrainTexture();
+  mesh.supra(m,vehicleVP,eye,mesh.phase,mesh.steer,mesh.paint);bindTerrainTexture();
   return;
  }
  if(mesh.lancia){
-  drawLancia(m,vehicleVP,eye,mesh.phase,mesh.steer,mesh.lights,mesh.brake);
+  drawLancia(m,vehicleVP,eye,mesh.phase,mesh.steer,mesh.lights,mesh.brake,mesh.paint);
   gl.useProgram(program);bindTerrainTexture();gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(ac);
   return;
  }
@@ -932,20 +940,6 @@ function buildTankMesh(m=new Mesh()){
 }
 function makeCarMesh(id){loadDetailedCar(id);
  return id==='tank'?buildTankMesh().upload():id==='excavator'?makeExcavatorMesh():id==='dozer'?buildDozerMesh().upload():Object.prototype.hasOwnProperty.call(suvSpecs,id)?buildSuvMesh(id).upload():id==='red'?oldCarMesh():sedanMesh(id==='priora'?'#868b90':id==='black'?'#222b35':'#f3f5f4')}
-function paintGaragePreviews(){
- for(const canvas of document.querySelectorAll('[data-preview]')){
-  if(canvas.dataset.ready==='1')continue;
-  const g=canvas.getContext('2d');if(!g)continue;
-  const faces=[],m=new Mesh();m.tri=(a,b,c,col)=>faces.push({p:[a,b,c],col});m.quad=(a,b,c,d,col)=>faces.push({p:[a,b,c,d],col});
-  const isDozer=canvas.dataset.preview==='dozer',isTank=canvas.dataset.preview==='tank';if(isTank)buildTankMesh(m);else if(isDozer)buildDozerMesh(m);else buildSuvMesh(canvas.dataset.preview,m);
-  const e=isDozer||isTank?[7,5,9]:[6,3.8,-7.8],v=look(e,[0,isDozer?1.65:.9,0]),W=canvas.width,H=canvas.height,scale=isDozer||isTank?22:31;
-  const project=p=>[W/2+scale*(v[0]*p[0]+v[4]*p[1]+v[8]*p[2]+v[12]),H*.51-scale*(v[1]*p[0]+v[5]*p[1]+v[9]*p[2]+v[13]),v[2]*p[0]+v[6]*p[1]+v[10]*p[2]+v[14]];
-  g.clearRect(0,0,W,H);g.fillStyle='#0c1925';g.beginPath();g.ellipse(W/2,H*.78,79,15,0,0,Math.PI*2);g.fill();
-  const polys=faces.map(f=>{const p=f.p.map(project);return{p,col:f.col,z:p.reduce((n,a)=>n+a[2],0)/p.length}}).sort((a,b)=>a.z-b.z);
-  for(const f of polys){g.beginPath();g.moveTo(f.p[0][0],f.p[0][1]);for(const p of f.p.slice(1))g.lineTo(p[0],p[1]);g.closePath();g.fillStyle='rgb('+f.col.map(c=>Math.round(Math.max(0,Math.min(1,c))*255)).join(',')+')';g.fill()}
-  canvas.dataset.ready='1';
- }
-}
 // Gameplay tuning in metres, seconds and km/h. Race speeds respect the track limit.
 const sportSpecs=Object.assign(Object.create(null),{
  lancia037:{length:4.15,width:1.85,radius:.311,top:195,power:7.6,brake:13.2,pitch:1.16},
@@ -955,20 +949,24 @@ const sportSpecs=Object.assign(Object.create(null),{
  bolide:{length:4.84,width:2.15,radius:.358,top:220,power:10.4,brake:15.8,pitch:.81}
 });
 const sportDraw=new Map();
-const carNames={m5:'BMW M5 F90',m8:'BMW M8',bolide:'Bugatti Bolide',white:'Белый Solaris',red:'Красная машина',black:'Чёрный седан',priora:'Lada Priora седан',bmw_x6:'BMW X6 M',g63:'Mercedes G63',urus:'Lamborghini Urus',cayenne:'Porsche Cayenne',lancia037:'Lancia 037 Stradale',supra:'Toyota Supra MK4 A80',dozer:'Бульдозер',tank:'Танк',excavator:'Экскаватор'};let selectedCar=getSaved('djalka-racing-car-v3','white');if(selectedCar==='tank'||selectedCar==='excavator'||!Object.prototype.hasOwnProperty.call(carNames,selectedCar))selectedCar='white';
+const carNames={m5:'BMW M5 F90',m8:'BMW M8',bolide:'Bugatti Bolide',white:'Белый Solaris',red:'Красная машина',black:'Чёрный седан',priora:'Lada Priora седан',bmw_x6:'BMW X6 M',g63:'Mercedes G63',urus:'Lamborghini Urus',cayenne:'Porsche Cayenne',lancia037:'Lancia 037 Stradale',supra:'Toyota Supra MK4 A80',dozer:'Бульдозер',tank:'Танк',excavator:'Экскаватор'};let selectedCar=getSaved('djalka-racing-car-v3','m5');
+if(typeof selectedCar!=='string'||!sportSpecs[selectedCar]){
+ selectedCar='m5';
+ saveLocal('djalka-racing-car-v3',selectedCar);
+}
 $('tankFire').classList.toggle('hidden',selectedCar!=='tank');
 // V10.6 original GLB assets. Existing meshes remain the offline fallback.
 const detailedCars=new Map(),vehicleLoads=new Map();
 let headlightsOn=getSaved('djalka-racing-headlights',true)!==false,localWheelPhase=0;
 
-const TUNE_IDS=['white','red','black','priora','bmw_x6','g63','urus','cayenne'],TUNE_PAINT={white:'#edf2f7',red:'#b30e13',black:'#1f2630',priora:'#868b90',bmw_x6:'#265794',g63:'#171b20',urus:'#e8940e',cayenne:'#d4dbe3'};
+const TUNE_IDS=[...Object.keys(sportSpecs),'white','red','black','priora','bmw_x6','g63','urus','cayenne'],TUNE_PAINT={white:'#edf2f7',red:'#b30e13',black:'#1f2630',priora:'#868b90',bmw_x6:'#265794',g63:'#171b20',urus:'#e8940e',cayenne:'#d4dbe3'};
 const tuneHex=(v,f)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():f;
-function defaultTune(id){return{paint:TUNE_PAINT[id]||'#ffffff',alloy:'#a1b0bd',rim:'ten',tint:1,kit:'amg',lights:true}}
-function normalizeTune(id,t){if(!TUNE_IDS.includes(id)||!t||typeof t!=='object'||Array.isArray(t))return null;const d=defaultTune(id);return{paint:tuneHex(t.paint,d.paint),alloy:tuneHex(t.alloy,d.alloy),rim:t.rim==='five'?'five':'ten',tint:[0,1,2].includes(t.tint)?t.tint:1,kit:id==='g63'&&t.kit==='brabus'?'brabus':'amg',lights:t.lights!==false}}
+function defaultTune(id){return{factory:true,paint:TUNE_PAINT[id]||'#ffffff',alloy:'#a1b0bd',rim:'ten',tint:1,kit:'amg',lights:true}}
+function normalizeTune(id,t){if(!TUNE_IDS.includes(id)||!t||typeof t!=='object'||Array.isArray(t))return null;const d=defaultTune(id);return{...(sportSpecs[id]?{factory:t.factory===true}:{}),paint:tuneHex(t.paint,d.paint),alloy:tuneHex(t.alloy,d.alloy),rim:t.rim==='five'?'five':'ten',tint:[0,1,2].includes(t.tint)?t.tint:1,kit:id==='g63'&&t.kit==='brabus'?'brabus':'amg',lights:t.lights!==false}}
 function normalizeTuneMap(v){const o={};for(const id of TUNE_IDS){const t=normalizeTune(id,v?.[id]);if(t)o[id]=t}return o}
 function sameTune(a,b){return JSON.stringify(a||null)===JSON.stringify(b||null)}
 const vehicleSources=new Map(),tunedCars=new Map();
-let tuneDraft=null,tuneAngle=.7,tunePitch=.30,tuneZoom=1,tuneSpin=false,tunePointer=null,tunePreviewDirty=true,tuneLast=0,tunePaintAt=-Infinity,tuneEditing=false;
+let tuneDraft=null,tuneAngle=.89,tunePitch=.23,tuneZoom=1,tuneSpin=false,tunePointer=null,tunePreviewDirty=true,tuneLast=0,tunePaintAt=-Infinity,tuneEditing=false;
 function tuneParts(id,t){
  const base=detailedCars.get(id);if(!base||!t)return base;
  const style={...t,lights:true},key=id+'|'+JSON.stringify(style);
@@ -978,46 +976,92 @@ function tuneParts(id,t){
  if(tunedCars.size>12){const k=tunedCars.keys().next().value,old=tunedCars.get(k);tunedCars.delete(k);if(gl)for(const m of new Set(old.map(p=>p.mesh))){if(m.b)gl.deleteBuffer(m.b);if(m.detailBuffer)gl.deleteBuffer(m.detailBuffer)}}
  return parts;
 }
-function tuneFormValue(){return normalizeTune(selectedCar,{paint:$('tunePaint').value,alloy:$('tuneAlloy').value,rim:$('tuneRim').value,tint:Number($('tuneTint').value),kit:$('tuneKit').value,lights:$('tuneLights').checked})}
-function paintTuneForm(t){if(!t)return;$('tunePaint').value=t.paint;for(const swatch of $('paintSwatches').children)swatch.setAttribute('aria-pressed',String(swatch.dataset.color===t.paint.toLowerCase()));$('tuneAlloy').value=t.alloy;$('tuneRim').value=t.rim;$('tuneTint').value=String(t.tint);$('tuneKit').value=t.kit;$('tuneLights').checked=t.lights;tuneDraft=t;tunePreviewDirty=true}
-function openTunePanel(){const enabled=TUNE_IDS.includes(selectedCar);$('tunePanel').classList.toggle('hidden',!enabled);tuneEditing=false;if(!enabled)return;$('tuneTitle').textContent='3D-тюнинг · '+carNames[selectedCar];$('tuneKitRow').style.display=selectedCar==='g63'?'':'none';paintTuneForm(ownTuneFor(selectedCar)||{...defaultTune(selectedCar),lights:headlightsOn});loadDetailedCar(selectedCar);tuneStatus()}
+function tuneFormValue(){return normalizeTune(selectedCar,{factory:tuneDraft?.factory,paint:$('tunePaint').value,alloy:$('tuneAlloy').value,rim:$('tuneRim').value,tint:Number($('tuneTint').value),kit:$('tuneKit').value,lights:$('tuneLights').checked})}
+function paintTuneForm(t){if(!t)return;$('tunePaint').value=t.paint;for(const swatch of $('paintSwatches').children)swatch.setAttribute('aria-pressed',String(!t.factory&&swatch.dataset.color===t.paint.toLowerCase()));$('tuneAlloy').value=t.alloy;$('tuneRim').value=t.rim;$('tuneTint').value=String(t.tint);$('tuneKit').value=t.kit;$('tuneLights').checked=t.lights;tuneDraft=t;tunePreviewDirty=true}
+function openTunePanel(){const enabled=TUNE_IDS.includes(selectedCar);$('tunePanel').classList.toggle('hidden',!enabled);tuneEditing=false;if(!enabled)return;$('tuneTitle').textContent=({m8:'BMW M8 2020',bolide:'Bugatti Bolide 2024',supra:'Toyota Supra MK4'})[selectedCar]||carNames[selectedCar];showSpecs();$('tuneKitRow').style.display=selectedCar==='g63'?'':'none';paintTuneForm(ownTuneFor(selectedCar)||{...defaultTune(selectedCar),lights:headlightsOn});loadDetailedCar(selectedCar);tuneStatus()}
 function drawTunePreview(t){
  if(garageModal!=='menu'||!TUNE_IDS.includes(selectedCar))return;
  if(tuneSpin){tuneAngle+=(Math.min(100,t-tuneLast)||0)*.00055;tunePreviewDirty=true}tuneLast=t;
  if(!tunePreviewDirty||t-tunePaintAt<33)return;tunePreviewDirty=false;tunePaintAt=t;
  const c=$('tunePreview'),g=c.getContext('2d'),rect=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5);
  const W=Math.max(200,Math.round(rect.width*d)),H=Math.max(140,Math.round(rect.height*d));if(c.width!==W||c.height!==H){c.width=W;c.height=H}
- const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#293b4b');bg.addColorStop(1,'#0b1520');g.fillStyle=bg;g.fillRect(0,0,W,H);
- const parts=tuneParts(selectedCar,tuneDraft);if(!parts){g.fillStyle='#d5e3eb';g.font='14px system-ui';g.textAlign='center';g.fillText(vehicleLoads.has(selectedCar)?'Загрузка 3D-модели…':'Модель не загружена · повторите вход',W/2,H/2);return}
- const e=[Math.sin(tuneAngle)*Math.cos(tunePitch)*8,1+Math.sin(tunePitch)*8,Math.cos(tuneAngle)*Math.cos(tunePitch)*8],v=look(e,[0,1,0]),sc=Math.min(W/6.1,H/3.5)*tuneZoom;
- const project=p=>[W/2+sc*(v[0]*p[0]+v[4]*p[1]+v[8]*p[2]+v[12]),H*.5-sc*(v[1]*p[0]+v[5]*p[1]+v[9]*p[2]+v[13]),v[2]*p[0]+v[6]*p[1]+v[10]*p[2]+v[14]];
- // Workshop backdrop, independent of the rotating vehicle camera.
- const poly=(pts,color)=>{g.fillStyle=color;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0]*W,p[1]*H):g.moveTo(p[0]*W,p[1]*H));g.closePath();g.fill()};
- poly([[0,0],[1,0],[.82,.18],[.18,.18]],'#24262a');
- poly([[0,0],[.18,.18],[.18,.68],[0,1]],'#303238');
- poly([[1,0],[.82,.18],[.82,.68],[1,1]],'#35383d');
- poly([[.18,.18],[.82,.18],[.82,.68],[.18,.68]],'#343438');
- const floor=g.createLinearGradient(0,H*.68,0,H);floor.addColorStop(0,'#44474a');floor.addColorStop(1,'#73767a');
- poly([[0,1],[.18,.68],[.82,.68],[1,1]],floor);
- g.strokeStyle='#202226';g.lineWidth=1;for(let i=0;i<9;i++){g.beginPath();g.moveTo(W*(.18+i*.08),H*.68);g.lineTo(W*(-.3+i*.2),H);g.stroke()}
- for(let i=0;i<5;i++){let y=H*(.68+.32*(i/4)**1.6);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
- for(let i=0;i<5;i++){let xx=.1+i*.18;poly([[xx,.035],[xx+.1,.035],[xx+.075,.065],[xx+.015,.065]],'#fff4dc')}
- g.fillStyle='#17191c';g.fillRect(W*.60,H*.25,W*.19,H*.43);g.strokeStyle='#68696b';for(let i=0;i<9;i++){let yy=H*(.25+i*.048);g.beginPath();g.moveTo(W*.60,yy);g.lineTo(W*.79,yy);g.stroke()}
- g.fillStyle='#b12629';g.fillRect(W*.20,H*.48,W*.13,H*.19);g.fillStyle='#17191b';g.fillRect(W*.19,H*.46,W*.15,H*.025);g.strokeStyle='#ddd';for(let i=0;i<4;i++){let yy=H*(.51+i*.035);g.beginPath();g.moveTo(W*.23,yy);g.lineTo(W*.30,yy);g.stroke()}
- g.fillStyle='#fff0c8';g.font='bold '+Math.max(11,W*.025)+'px system-ui';g.textAlign='center';g.fillText('DJALKA-RACING',W*.40,H*.25);
- g.strokeStyle='#ffc34c';g.lineWidth=Math.max(2,W*.004);g.beginPath();g.ellipse(W/2,H*.76,Math.min(W*.40,sc*2.65),sc*.53,0,0,Math.PI*2);g.stroke();
- g.fillStyle='#0006';g.beginPath();g.ellipse(W/2,H*.76,sc*2.15,sc*.34,0,0,Math.PI*2);g.fill();
- const faces=[];for(const p of parts){if(p.name==='BrakeLights'||p.name==='Headlights'&&!tuneDraft?.lights)continue;for(const f of p.mesh.previewFaces||[]){const q=f.p.map(a=>project(a.map((x,i)=>x+p.pos[i])));faces.push({q,z:q.reduce((a,b)=>a+b[2],0)/3,col:f.col})}}
- faces.sort((a,b)=>a.z-b.z);for(const f of faces){g.beginPath();g.moveTo(f.q[0][0],f.q[0][1]);g.lineTo(f.q[1][0],f.q[1][1]);g.lineTo(f.q[2][0],f.q[2][1]);g.closePath();g.fillStyle='rgb('+f.col.map(x=>Math.round(clamp(x,0,1)*255)).join(',')+')';g.fill()}
+ drawStudio(g,W,H);
+ const drawModel=selectedCar==='supra'?drawSupra:selectedCar==='lancia037'?drawLancia:sportDraw.get(selectedCar);
+ if(!drawModel){
+  g.fillStyle='white';g.textAlign='center';g.font='16px system-ui';
+  g.fillText(vehicleLoads.has(selectedCar)?'Загрузка…':'Выберите модель повторно',W/2,H/2);
+  return;
+ }
+ // Reuse the game's GL context while the world is paused.
+ const pitch=Math.min(.48,tunePitch),r=10,center=.72;
+ const e=[Math.sin(tuneAngle)*Math.cos(pitch)*r,center+Math.sin(pitch)*r,Math.cos(tuneAngle)*Math.cos(pitch)*r];
+ const span=Math.max(3.65,6.05*H/W)/tuneZoom;
+ const vp=mul(perspective(2*Math.atan(span/(2*r)),W/H,.1,40),look(e,[0,center,0]));
+ const paint=tuneDraft?.factory?null:tuneDraft?.paint;
+ function pass(world,opacity){
+  restoreGameGL();
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(selectedCar==='lancia037')drawModel(world,vp,e,0,0,tuneDraft?.lights,false,paint);
+  else drawModel(world,vp,e,0,0,paint);
+  g.globalAlpha=opacity;g.drawImage(canvas,0,0,W,H);
+ }
+ const mirror=I.slice();mirror[5]=-1;
+ if(!tunePointer&&!tuneSpin)pass(mirror,.23);
+ g.globalAlpha=1;
+ g.save();g.translate(W/2,H*(.5+center/span));g.scale(H/span,H/span*.34);
+ const shade=g.createRadialGradient(0,0,.4,0,0,2.7);
+ shade.addColorStop(0,'#000e');shade.addColorStop(1,'#0000');
+ g.fillStyle=shade;g.fillRect(-3,-3,6,6);g.restore();
+ pass(I,1);
+ restoreGameGL();
+}
+function showSpecs(){
+ const {top,power,brake}=sportSpecs[selectedCar];
+ const yaw=(1.35-10/45)*wheelSpeedFactor(10);
+ $('specs').innerHTML=[['Скорость',top+' км/ч'],['Разгон',power+' м/с²'],['Торможение',brake+' м/с²'],['Управляемость',Math.round(yaw*180/Math.PI)+'°/с']].map(([label,value])=>'<div>'+label+'<b>'+value+'</b></div>').join('');
+ $('specs').title='Скорость в гонке, разгон и торможение на дороге, поворот при 36 км/ч';
+}
+function drawStudio(g,w,h){
+ g.save();g.scale(w,h);
+ const grad=(y,end,...colors)=>{
+  const fill=g.createLinearGradient(0,y,0,end);
+  colors.forEach((c,i)=>fill.addColorStop(i/(colors.length-1),c));
+  g.fillStyle=fill;g.fillRect(0,y,1,end-y);
+ };
+ const line=(x,y,a,b,color,width=.002)=>{
+  g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke();
+ };
+ grad(0,.19,'#10151c','#354250','#111721');
+ grad(.19,.57,'#10151a','#526471','#202934');
+ grad(.57,1,'#81939d','#485666','#131923');
+ for(let i=0;i<=16;i++){
+  const x=i/16;
+  line(x,.19,x,.57,'#0b121a88');
+  line(x,.57,.5+(x-.5)*5,1,'#151e293d');
+ }
+ for(const y of [.6,.66,.77,.96])line(0,y,1,y,'#11192344');
+ g.shadowColor='#9ce7ff';g.shadowBlur=h*.034;
+ for(const x of [.05,.17,.83,.95]){
+  line(x,.19,x,.56,'#daffff',.004);
+  line(x,.58,x,.94,'#b3edff40',.008);
+ }
+ for(const y of [.026,.106,.166]){
+  const x=.06+y*.8;
+  line(x,y,1-x,y,'#efffff',.014-y*.045);
+ }
+ line(0,.56,1,.56,'#b5efff',.005);
+ g.fillStyle='#edffff';g.textAlign='center';g.font='italic 900 40px system-ui';
+ g.scale(.001,.001);g.fillText('D J A L K A   /   R A C I N G',500,274);
+ g.restore();
 }
 function installTuneControls(){
  const c=$('tunePreview');
- for(const id of ['tunePaint','tuneAlloy','tuneRim','tuneTint','tuneKit','tuneLights'])$(id).addEventListener('input',()=>{tuneDraft=tuneFormValue();tuneEditing=true;tunePreviewDirty=true;tuneStatus()});
+ for(const id of ['tunePaint','tuneAlloy','tuneRim','tuneTint','tuneKit','tuneLights'])$(id).addEventListener('input',()=>{tuneDraft=tuneFormValue();if(id==='tunePaint')tuneDraft.factory=false;tuneEditing=true;tunePreviewDirty=true;tuneStatus()});
  $('tuneZoom').oninput=()=>{tuneZoom=Number($('tuneZoom').value)/100;tunePreviewDirty=true};
- $('tuneSpin').onclick=()=>{tuneSpin=!tuneSpin;$('tuneSpin').setAttribute('aria-pressed',String(tuneSpin));$('tuneSpin').textContent=tuneSpin?'■ Стоп':'↻ Авто';tuneLast=performance.now()};
+ $('tuneSpin').onclick=()=>{tuneSpin=!tuneSpin;tunePreviewDirty=true;$('tuneSpin').setAttribute('aria-pressed',String(tuneSpin));$('tuneSpin').textContent=tuneSpin?'■ Стоп':'↻ Авто';tuneLast=performance.now()};
  c.onpointerdown=e=>{if(tunePointer)return;tunePointer={id:e.pointerId,x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId);if(tuneSpin)$('tuneSpin').click()};
- c.onpointermove=e=>{if(tunePointer?.id!==e.pointerId)return;tuneAngle+=(e.clientX-tunePointer.x)*.012;tunePitch=clamp(tunePitch+(e.clientY-tunePointer.y)*.009,.05,1.1);tunePointer.x=e.clientX;tunePointer.y=e.clientY;tunePreviewDirty=true};
- const end=e=>{if(tunePointer?.id===e.pointerId)tunePointer=null};c.onpointerup=c.onpointercancel=c.onlostpointercapture=end;
+ c.onpointermove=e=>{if(tunePointer?.id!==e.pointerId)return;tuneAngle+=(e.clientX-tunePointer.x)*.021;tunePitch=clamp(tunePitch+(e.clientY-tunePointer.y)*.009,.05,.48);tunePointer.x=e.clientX;tunePointer.y=e.clientY;tunePreviewDirty=true};
+ const end=e=>{if(tunePointer?.id===e.pointerId){tunePointer=null;tunePreviewDirty=true}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=end;
  $('tuneReset').onclick=()=>{paintTuneForm(defaultTune(selectedCar));tuneEditing=true;tuneStatus()};
  $('tuneSave').onclick=()=>{const v=tuneFormValue();if(!v)return;saveTune(selectedCar,v);tuneEditing=false;tuneStatus();toast('Тюнинг сохранён на устройстве')};
  window.addEventListener('resize',()=>{tunePreviewDirty=true});
@@ -1071,11 +1115,11 @@ function loadDetailedCar(id){
  const timer=setTimeout(()=>controller.abort(),special?60000:20000);
  async function load(){
   if(special&&id!=='lancia037'){
-   const module=await import('./supra-garage.js?v=3');
+   const module=await import('./supra-garage.js?v=4');
    return module.loadGarageSupra(gl,restoreGameGL,signal,id,sportSpecs[id].length);
   }
   if(id==='lancia037'){
-   const module=await import('./lancia-garage.js?v=2');
+   const module=await import('./lancia-garage.js?v=3');
    return module.loadLancia(gl,shader,mul,wheelTransform,signal);
   }
   const asset=id==='white'?'solaris':['red','black'].includes(id)?'sedan':id;
@@ -1099,9 +1143,10 @@ function loadDetailedCar(id){
 }
 function wheelTransform(p,phase,steer){const c=Math.cos(phase),s=Math.sin(phase),rx=new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]);return mul(model(p[0],p[1],p[2],steer),rx)}
 function vehicleParts(fallback,id,mat,phase,brake,lights,steer=0,far=false,tune=null){
+ const paint=tune&&!tune.factory?tune.paint:null;
  const drawSport=id==='supra'?drawSupra:sportDraw.get(id);
- if(drawSport&&!far)return [[{supra:drawSport,phase,steer},mat]];
- if(id==='lancia037'&&drawLancia&&!far)return [[{lancia:true,phase,steer,lights,brake},mat]];
+ if(drawSport&&!far)return [[{supra:drawSport,paint,phase,steer},mat]];
+ if(id==='lancia037'&&drawLancia&&!far)return [[{lancia:true,paint,phase,steer,lights,brake},mat]];
  if(far)return [[fallback,mat]];const parts=tuneParts(id,tune);if(!parts)return [[fallback,mat]];
  const out=[];for(const p of parts){if(p.name==='Headlights'&&!lights||p.name==='BrakeLights'&&!brake)continue;out.push([p.mesh,p.name.startsWith('Wheel_')?mul(mat,wheelTransform(p.pos,phase,p.pos[2]>0?steer:0)):mat])}return out;
 }
@@ -2029,8 +2074,8 @@ function garageNear(){return !excavatorActive&&garageDistance()<=22&&Math.abs(sp
 let modelChoice=0;
 function playFromGarage(){if(getSaved('djalka-player-name-v1','')){closeGarage();begin();return}const panel=document.createElement('div');panel.id='playerNameGate';panel.style.cssText='position:fixed;inset:0;z-index:1000;background:#101b28;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box';panel.innerHTML='<form style="width:min(100%,380px);display:flex;flex-direction:column;gap:16px;background:#233848;padding:24px;border-radius:16px;color:white"><h2>Как тебя зовут?</h2><p>Введи своё имя, чтобы начать игру.</p><input required maxlength="24" autocomplete="nickname" placeholder="Твоё имя" style="font-size:20px;padding:14px;border-radius:9px;color:#111;background:white;user-select:text"><button type="submit" style="background:#21834c;color:white;padding:15px;border-radius:10px;font-size:20px;font-weight:bold">▶ Играть</button></form>';document.body.append(panel);const form=panel.querySelector('form'),input=panel.querySelector('input');form.onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name){input.setCustomValidity('Введите имя');input.reportValidity();return}saveLocal('djalka-player-name-v1',name);$('carLabelName').value=name;$('carLabelVisible').checked=true;carLabel=carLabelDraft();carLabelDirty=true;carLabelEditing=false;carLabelError=false;carLabelRetry=0;cacheCarLabel();panel.remove();closeGarage();begin()};input.oninput=()=>input.setCustomValidity('');input.focus()}
 function closeGarage(){modelChoice++; tuneSpin=false;tunePointer=null;$('tuneSpin').setAttribute('aria-pressed','false');$('tuneSpin').textContent='↻ Авто';$('buildingEditor').classList.add('hidden');garageTouches.clear();garageGesture=null;garageDrag=null;garageModal='';$('layerPanel').classList.add('hidden');$('garageMap').classList.add('hidden');$('garageMenu').classList.add('hidden');clearKeys();speed=0}
-function openGarageMenu(){if(tankDeadUntil||!garageNear())return false;carLabelEditing=false;cancelOrbit();garageModal='menu';garageLatch=true;clearKeys();speed=0;$('garageMap').classList.add('hidden');$('garageMenu').classList.remove('hidden');paintGaragePreviews();for(let b of document.querySelectorAll('[data-car]'))b.classList.toggle('chosen',b.dataset.car===selectedCar);$('garageCarInfo').textContent='Сейчас: '+carNames[selectedCar];fillCarLabelForm();openTunePanel();return true}
-function chooseGarageCar(id){if(id==='tank'||garageModal!=='menu'||!garageNear()||!Object.prototype.hasOwnProperty.call(carNames,id))return false;
+function openGarageMenu(){if(tankDeadUntil||!garageNear())return false;carLabelEditing=false;cancelOrbit();garageModal='menu';garageLatch=true;clearKeys();speed=0;$('garageMap').classList.add('hidden');$('garageMenu').classList.remove('hidden');for(let b of document.querySelectorAll('[data-car]'))b.classList.toggle('chosen',b.dataset.car===selectedCar);$('garageCarInfo').textContent='';fillCarLabelForm();openTunePanel();return true}
+function chooseGarageCar(id){if(!sportSpecs[id]||garageModal!=='menu'||!garageNear()||!Object.prototype.hasOwnProperty.call(carNames,id))return false;
  const ready=()=>id==='supra'?drawSupra:id==='lancia037'?drawLancia:sportDraw.has(id);
  if(sportSpecs[id]&&!ready()){
   if(!gl){toast('Для '+carNames[id]+' нужен WebGL');return false}
@@ -2047,7 +2092,13 @@ function chooseGarageCar(id){if(id==='tank'||garageModal!=='menu'||!garageNear()
  modelChoice++;
  loadDetailedCar(id);
  if(id===selectedCar&&tuneEditing&&TUNE_IDS.includes(id))return true;
- if(id!==selectedCar){selectedCar=id;let next=carMesh();if(gl)gl.deleteBuffer(car.b);car=next;saveLocal('djalka-racing-car-v3',id)}$('tankFire').classList.toggle('hidden',id!=='tank');if(TUNE_IDS.includes(id)){for(const b of document.querySelectorAll('[data-car]'))b.classList.toggle('chosen',b.dataset.car===id);$('garageCarInfo').textContent='Сейчас: '+carNames[id];openTunePanel();updateTuneHeadlights();return true}closeGarage();toast(id==='tank'?'Танк готов! Нажми ОГОНЬ — снаряд летит к игровой цели.':id==='dozer'?'Бульдозер: направьте отвал на условный домик и нажмите газ.':('Выбрана машина: '+carNames[id]));return true}
+ if(id!==selectedCar){selectedCar=id;let next=carMesh();if(gl)gl.deleteBuffer(car.b);car=next;saveLocal('djalka-racing-car-v3',id)}$('tankFire').classList.toggle('hidden',id!=='tank');for(const b of document.querySelectorAll('[data-car]'))b.classList.toggle('chosen',b.dataset.car===id);
+ $('garageCarInfo').textContent='';
+ openTunePanel();updateTuneHeadlights();
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  $('tunePreview').animate([{opacity:.35,transform:'scale(.96)'},{opacity:1,transform:'scale(1)'}],350);
+ return true
+}
 function garageArrival(){if(excavatorActive)return;if(!real||!garagePoint){garageLatch=false;return}let d=garageDistance();if(d>35)garageLatch=false;if(!garageLatch&&garageNear()&&!garageModal)openGarageMenu()}
 function garageScale(){return Math.min(garageCanvas.width/(bounds.maxX-bounds.minX),garageCanvas.height/(bounds.maxZ-bounds.minZ))*.92*garageView.zoom}
 function garageXY(e){let b=garageCanvas.getBoundingClientRect();return [(e.clientX-b.left)*garageCanvas.width/b.width,(e.clientY-b.top)*garageCanvas.height/b.height]}
@@ -2087,7 +2138,14 @@ function drawGarageMap(){if(garageModal!=='map')return;let rect=garageCanvas.get
 function openGarageMap(){if(tankDeadUntil)return;if(real)ensureModernHome();moveMode=false;$('moveObjects').textContent='Переместить';cancelOrbit();begin();garageModal='map';mapMode='garage';$('buildingMode').textContent='Добавить дом';$('buildingMode').disabled=!real;$('buildingExport').disabled=!real;clearKeys();speed=0;garageDraft=null;garageTouches.clear();garageGesture=null;$('garageMenu').classList.add('hidden');$('garageMap').classList.remove('hidden');$('garageMap').querySelector('h2').textContent=real?'Карта Джалки · объекты':'Демонстрационная карта';$('garageSave').disabled=true;$('garageDelete').disabled=!real||!garagePoint;$('garageInfo').textContent=!real?'Для гаража переключитесь на реальные улицы.':garagePoint?'Гараж: '+garagePoint.name+' · '+Math.round(garageDistance())+' м':'Выберите место на дороге.';garageOverview()}
 function selectGarageAt(wx,wz){if(!real)return false;let p=closestGarageRoad(wx,wz);if(!p||p.d>Math.max(25,15/garageScale())){$('garageInfo').textContent='Нажмите ближе к дороге.';return false}garageDraft={x:p.x,z:p.z,name:p.name};$('garageSave').disabled=false;$('garageInfo').textContent='Место: '+p.name+' · нажмите «Сохранить гараж»';drawGarageMap();return true}
 function commitGarage(){if(!real||!garageDraft)return false;garagePoint={...garageDraft};saveLocal('djalka-racing-garage-v3',garagePoint);garageDraft=null;garageLatch=false;closeGarage();if(!homeChosen){x=garagePoint.x;z=garagePoint.z;speed=0;eye=null;homeChosen=true;}drawMap();toast('Личный гараж сохранён.');return true}
-$('garageBtn').onclick=()=>{if(!openGarageMenu())openGarageMap()};$('closeGarageMap').onclick=closeGarage;$('garageExit').onclick=playFromGarage;$('mapHere').onclick=garageHere;$('mapOverview').onclick=garageOverview;$('garageSave').onclick=commitGarage;$('garageDelete').onclick=()=>{if(!real)return;garagePoint=null;garageDraft=null;garageLatch=false;saveLocal('djalka-racing-garage-v3',null);$('garageSave').disabled=true;$('garageDelete').disabled=true;$('garageInfo').textContent='Гараж удалён. Выберите новое место.';drawGarageMap();drawMap()};for(let b of document.querySelectorAll('[data-car]'))b.onclick=()=>chooseGarageCar(b.dataset.car);
+$('garageBtn').onclick=()=>{if(!openGarageMenu())openGarageMap()};$('closeGarageMap').onclick=closeGarage;
+// A swipe can suppress the subsequent synthetic click on mobile.
+const exitGarageButton=$('garageExit');
+exitGarageButton.onpointerup=e=>{
+ if(e.pointerType==='touch'&&document.elementFromPoint(e.clientX,e.clientY)===exitGarageButton)playFromGarage();
+};
+exitGarageButton.onclick=()=>{if(garageModal==='menu'&&!$('playerNameGate'))playFromGarage()};
+$('mapHere').onclick=garageHere;$('mapOverview').onclick=garageOverview;$('garageSave').onclick=commitGarage;$('garageDelete').onclick=()=>{if(!real)return;garagePoint=null;garageDraft=null;garageLatch=false;saveLocal('djalka-racing-garage-v3',null);$('garageSave').disabled=true;$('garageDelete').disabled=true;$('garageInfo').textContent='Гараж удалён. Выберите новое место.';drawGarageMap();drawMap()};for(let b of document.querySelectorAll('[data-car]'))b.onclick=()=>chooseGarageCar(b.dataset.car);
 
 // Native touch gestures: keep the world point under the pinch midpoint fixed.
 let moveMode=false,moveDrag=null,movePositions=getSaved('djalka-object-positions-v88',{});
@@ -3322,5 +3380,5 @@ let last=performance.now(),frameCount=0;function updatePositionHUD(){const a="X:
 bazaar.init();
 function frame(t){requestAnimationFrame(frame);bazaar.tick(t);let dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;tankStep(dt,t);raceStep();if(!tankDeadUntil)policeStep(dt);if(!tankDeadUntil&&!policeHold&&!raceBlocked())updateFlight(dt);if(started&&!bazaar.open&&!tankDeadUntil&&!policeHold&&!raceBlocked()&&!garageModal&&$('settingsPanel').classList.contains('hidden')&&$('layerPanel').classList.contains('hidden')&&!turbo&&flightHeight===0){if(!marketWalker){update(dt);garageArrival()}}walkStep(dt);stepSuspension(dt);if(!tankDeadUntil)updateExcavatorControls(dt);updateExcavatorHUD();updateBuildingEntry();animateRemote(dt,t);stepVehicleVisuals(dt);if(garageModal!=='menu')render(dt);else if(videoRecord)stopVideo();drawTunePreview(t);if(frameCount++%5===0){updatePositionHUD();drawMap();if(garageModal==='map')drawGarageMap()}if(garageModal!=='menu')recordFrame(t)}requestAnimationFrame(frame);refreshLiveMarket();setInterval(refreshLiveMarket,60000);
 </script><script>
-(()=>{const host=document.getElementById('paintSwatches'),input=document.getElementById('tunePaint');if(!host||!input)return;const colors=['#ffffff','#c0c0c0','#666970','#151515','#e21c28','#800d20','#ff7900','#ffd500','#38b600','#008cff','#192e9a','#8a20d0'];const refresh=()=>{for(const b of host.children)b.setAttribute('aria-pressed',String(b.dataset.color===input.value.toLowerCase()))};for(const color of colors){const b=document.createElement('button');b.type='button';b.dataset.color=color;b.style.background=color;b.setAttribute('aria-label','Цвет '+color);b.addEventListener('click',()=>{input.value=color;input.dispatchEvent(new Event('input',{bubbles:true}));refresh()});host.append(b)}input.addEventListener('input',refresh);new MutationObserver(refresh).observe(document.getElementById('garageMenu'),{attributes:true,attributeFilter:['class']});document.getElementById('garageChoices').addEventListener('click',()=>requestAnimationFrame(refresh));document.getElementById('tuneReset').addEventListener('click',refresh);refresh()})();
+(()=>{const host=document.getElementById('paintSwatches'),input=document.getElementById('tunePaint');if(!host||!input)return;const colors=['#ffffff','#c0c0c0','#666970','#151515','#e21c28','#800d20','#ff7900','#ffd500','#38b600','#008cff','#192e9a','#8a20d0'];const refresh=()=>{for(const b of host.children)b.setAttribute('aria-pressed',String(!tuneDraft?.factory&&b.dataset.color===input.value.toLowerCase()))};for(const color of colors){const b=document.createElement('button');b.type='button';b.dataset.color=color;b.style.background=color;b.setAttribute('aria-label','Цвет '+color);b.addEventListener('click',()=>{input.value=color;input.dispatchEvent(new Event('input',{bubbles:true}));refresh()});host.append(b)}input.addEventListener('input',refresh);new MutationObserver(refresh).observe(document.getElementById('garageMenu'),{attributes:true,attributeFilter:['class']});document.getElementById('garageChoices').addEventListener('click',()=>requestAnimationFrame(refresh));document.getElementById('tuneReset').addEventListener('click',refresh);refresh()})();
 </script></body></html>

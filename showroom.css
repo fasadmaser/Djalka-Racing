@@ -1,0 +1,32 @@
+#garageMenu{background:#070a10;color:white;padding:8px}
+#garageMenu .garageCard{background:#10151d;border:1px solid #293340;width:min(100%,1040px);max-width:1040px!important;padding:12px;max-height:96dvh}
+#garageMenu #tunePanel{background:none;border:none;padding:0;gap:10px;grid-template-columns:minmax(0,1fr)}
+#garageMenu #tuneTitle{font:italic 850 clamp(18px,4vw,30px) system-ui;letter-spacing:-.04em;margin-right:auto}
+#garageMenu button{background:#222d3b;color:white;border:1px solid #364355;border-radius:7px;min-height:38px;padding:7px 12px}
+#garageMenu #tunePreview{height:clamp(210px,42dvh,460px);border:0}
+#garageMenu #garageChoices{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:1px}
+#garageMenu #garageChoices button{flex-direction:column;padding:4px;background:#19212d}
+#garageMenu #garageChoices button.chosen{border-color:#6ce7da;background:#19393f}
+#garageChoices img{height:clamp(32px,6vh,60px)}
+#garageMenu #garageChoices strong{font:600 clamp(10px,2.4vw,14px) system-ui}
+#garageChoices small,#garageCarInfo:empty,#garageMenu label[hidden]{display:none}
+#garageMenu #specs{display:grid;grid-template-columns:repeat(4,1fr);font:clamp(10px,2.5vw,14px) system-ui;color:#aab8ca;text-align:center}
+#specs b{display:block;color:white;font-size:1.26em;margin-top:3px}
+#garageMenu #paintSwatches{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;padding:4px}
+#garageMenu #paintSwatches button{padding:0;min-height:30px;min-width:0;border:1px solid #ffffff55}
+#paintSwatches button[aria-pressed=true]{outline:2px solid white;outline-offset:2px}
+#garageMenu #garageExit,#garageMenu #tuneSave{flex:1;font-size:16px;min-height:44px}
+#garageMenu #garageExit{background:#77edd5;color:#071719}
+#garageMenu summary,#garageMenu #tuneStatus{font:12px system-ui;color:#afbdd1}
+#garageMenu summary{cursor:pointer;padding:6px}
+@media(max-width:500px){#garageMenu #paintSwatches{grid-template-columns:repeat(6,1fr)}}
+@media(orientation:landscape) and (max-height:560px){
+ #garageMenu #tunePanel{grid-template-columns:55% 1fr;gap:6px}
+ #garageMenu #tunePreview{grid-column:1;grid-row:2/7;height:60dvh}
+ #garageMenu #garageChoices{grid-column:1;grid-row:7}
+ #garageMenu #specs{grid-template-columns:1fr 1fr;gap:6px}
+ #garageMenu #paintSwatches{grid-template-columns:repeat(6,1fr)}
+ #garageMenu #tunePanel>:nth-child(n+4){grid-column:2}
+ #garageMenu #garageCarInfo{grid-row:1}
+ #garageMenu #tunePanel>details{grid-column:1/-1}
+}

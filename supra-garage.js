@@ -20,7 +20,12 @@ export async function loadGarageSupra(gl,restore,signal,id="supra",length){
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.resetState();
   }finally{restore()}
-  return function drawSupra(world,vp,eye,phase,steer){
+  const paints=new Map();
+  rig.root.traverse(({material:m})=>{
+    if(m?.color&&/^(Paint$|bM_CarPaint_Max1$)|202[04]Paint_Material/i.test(m.name))paints.set(m,m.color.clone());
+  });
+  return function drawSupra(world,vp,eye,phase,steer,paint){
+    for(const [m,original] of paints)m.color.set(paint||original);
     rig.pose(phase,steer);
     rig.root.matrix.fromArray(world);
     rig.root.matrixWorldNeedsUpdate=true;

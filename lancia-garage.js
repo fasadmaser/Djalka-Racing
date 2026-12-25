@@ -125,7 +125,7 @@ export async function loadLancia(gl, shader, mul, wheelTransform, signal) {
       groups[(data[offset+2]>0?2:0)+(data[offset]>0?1:0)].push(idx[i],idx[i+1],idx[i+2]);
     }
     groups.forEach((group,i)=>parts.push({
-      vertices, indices:buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(group)),count:group.length,
+      body:prim.material===18, vertices, indices:buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(group)),count:group.length,
       texture:textures.get(pbr.baseColorTexture?.index), tint, shine:1-.8*(pbr.roughnessFactor??1),
       front:[21,26].includes(prim.material), rear:prim.material===25,
       hub:wheel?i:-1, caliper:mat.name==='Brakes2Mtl'
@@ -133,7 +133,8 @@ export async function loadLancia(gl, shader, mul, wheelTransform, signal) {
   }
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);
   parts.sort((a,b)=>b.tint[3]-a.tint[3]);
-  return function draw(world,vp,eye,phase,steer,lights,brake){
+  return function draw(world,vp,eye,phase,steer,lights,brake,paint){
+    const color=paint&&[...paint.slice(1).match(/../g).map(s=>parseInt(s,16)/255),1];
     const spin=hubs.map(p=>mul(world,wheelTransform(p,phase,p[2]>0?steer:0)));
     gl.useProgram(program);
     gl.uniformMatrix4fv(u.vp,false,vp);
@@ -147,7 +148,7 @@ export async function loadLancia(gl, shader, mul, wheelTransform, signal) {
       gl.depthMask(tint[3]===1);
       gl.uniformMatrix4fv(u.world,false,matrix);
       gl.uniform3fv(u.pivot,pivot);
-      gl.uniform4fv(u.tint,tint);
+      gl.uniform4fv(u.tint,part.body&&color?color:tint);
       gl.uniform1f(u.shine,part.shine);
       gl.uniform1f(u.emission,part.front&&lights?2:part.rear&&brake?1:0);
       gl.bindTexture(gl.TEXTURE_2D,part.texture);
