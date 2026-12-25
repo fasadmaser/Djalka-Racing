@@ -13,13 +13,13 @@ with sync_playwright() as pw:
  page.on('pageerror',lambda e:(print(e),errors.append(str(e))))
  page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
  page.add_init_script("sessionStorage.setItem('djalka.intro.v1','1')")
- page.goto(url)
+ page.goto(url,timeout=120000,wait_until='domcontentloaded')
  page.evaluate('render=()=>{}');print('Second player')
  other=b.new_page(viewport={'width':320,'height':480})
  other.on('pageerror',lambda e:(print(e),errors.append(str(e))))
  other.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
  other.add_init_script("sessionStorage.setItem('djalka.intro.v1','1')")
- other.goto(url);other.evaluate('render=()=>{}');print('Loaded')
+ other.goto(url,timeout=120000,wait_until='domcontentloaded');other.evaluate('render=()=>{}');print('Loaded')
  for tab in [page,other]:
   tab.evaluate("real=true;document.getElementById('pairBtn').click()")
  def exchange(src,dst,action):
@@ -55,6 +55,17 @@ with sync_playwright() as pw:
  page.evaluate("stunts.clear();garageModal=null;speed=0")
  other.wait_for_function("[...remotePlayers.values()].some(p=>!p.ride)",timeout=10000)
  print('WebRTC inverted vehicle and return OK')
+ page.evaluate('''()=>{
+ const p=mansion.world(-9,-1);x=p.x;z=p.z;speed=5;angle=1.755309
+ keys.gas=true;for(let i=0;i<110;i++){update(.05);if(mansion.level?.deck)break}
+ speed=0;clearKeys();marketWalker={...mansion.world(4,19),a:0,y:mansion.roof,phase:0,pace:0}
+ mansion.ui(.05);$('villaAction').click()
+ mansion.receive([Date.now(),['m8',-1.2,10,3.14]])
+ }''')
+ other.wait_for_function("[...remotePlayers.values()].some(p=>p.ride&&p.height>4.8&&p.walk?.fly&&p.walk.y===mansion.roof)&&mansion.bays.length===1",timeout=12000)
+ page.evaluate("mansion.reset();walkEnd();true")
+ other.wait_for_function("[...remotePlayers.values()].some(p=>!p.walk&&!p.ride)",timeout=10000)
+ print('Parking, helicopter and pilot sync OK')
  other.evaluate("window.received=[];const receive=voiceRadio.receive;voiceRadio.receive=p=>{received.push(p);receive(p)};true")
  page.evaluate("raceNet.voice({id:raceMe,v:1,stream:'test-a',seq:1,type:'audio',data:'////'})")
  other.wait_for_function("received.some(p=>p.type==='audio')",timeout=5000)

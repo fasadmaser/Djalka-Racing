@@ -251,9 +251,10 @@ const bazaar=(()=>{
   g.restore();
  }
  function receive(p,w){
+  if(w?.bay)mansion.receive(w.bay);
   if(!w||![w.x,w.z,w.a,w.pace].every(Number.isFinite)||w.x<bounds.minX||w.x>bounds.maxX||w.z<bounds.minZ||w.z>bounds.maxZ||Math.abs(w.a)>100){p.walk=null;return}
   if(!p.walk||Math.hypot(w.x-p.walk.x,w.z-p.walk.z)>8)p.walk={x:w.x,z:w.z,a:w.a,phase:0};
-  Object.assign(p.walk,{tx:w.x,tz:w.z,ta:w.a,pace:clamp(w.pace,0,6),seller:!!w.seller});
+  Object.assign(p.walk,{y:Number.isFinite(w.y)?clamp(w.y,0,181):.07,fly:w.fly===true,tx:w.x,tz:w.z,ta:w.a,pace:clamp(w.pace,0,6),seller:!!w.seller});
  }
  function animate(p,dt,age){
   const w=p.walk;if(!w)return;
@@ -265,7 +266,8 @@ const bazaar=(()=>{
  }
  function packet(){
   const w=marketWalker;
-  return w?{x:w.x,z:w.z,a:Math.atan2(Math.sin(w.a),Math.cos(w.a)),pace:w.pace||0,seller:!!marketSeller}:null;
+  const bay=mansion.share();
+  return w?{x:+w.x.toFixed(3),z:+w.z.toFixed(3),y:+(w.y||.07).toFixed(3),fly:!!w.fly,a:+Math.atan2(Math.sin(w.a),Math.cos(w.a)).toFixed(4),pace:+(w.pace||0).toFixed(2),seller:!!marketSeller,...(bay?{bay}:{})}:bay?{bay}:null;
  }
  function people(e){
   const parts=[];
