@@ -46,6 +46,15 @@ with sync_playwright() as pw:
  page.evaluate("marketWalker.x=x+2.5;marketWalker.z=z;walkToggle.click();true")
  other.wait_for_function("[...remotePlayers.values()].some(p=>!p.walk)",timeout=6000)
  print('Remote walk, parked car and reentry OK')
+ page.evaluate('''()=>{
+ const park=stunts.parks[1];[x,,z]=park.p(0,9,0);angle=park.A;speed=6;keys.gas=true
+ for(let i=0;i<140;i++){update(.05);if(stunts.pose?.n[1]<-.9)break}
+ keys.gas=false;garageModal='map'
+ }''')
+ other.wait_for_function("[...remotePlayers.values()].some(p=>p.ride&&p.height>45&&stunts.peer(p)[5]<-.8)",timeout=10000)
+ page.evaluate("stunts.clear();garageModal=null;speed=0")
+ other.wait_for_function("[...remotePlayers.values()].some(p=>!p.ride)",timeout=10000)
+ print('WebRTC inverted vehicle and return OK')
  other.evaluate("window.received=[];const receive=voiceRadio.receive;voiceRadio.receive=p=>{received.push(p);receive(p)};true")
  page.evaluate("raceNet.voice({id:raceMe,v:1,stream:'test-a',seq:1,type:'audio',data:'////'})")
  other.wait_for_function("received.some(p=>p.type==='audio')",timeout=5000)

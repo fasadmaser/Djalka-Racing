@@ -92,12 +92,12 @@ with sync_playwright() as pw:
    if(gl.getError()!==0)return false
   }
   openGarageMap();drawGarageMap();drawMap();closeGarage();
-  garagePoint={x,z};speed=0;openGarageMenu();chooseGarageCar('white');
-  await vehicleLoads.get('white');
+  garagePoint={x,z};speed=0;openGarageMenu();chooseGarageCar('m5');
+  await vehicleLoads.get('m5');
   $('paintSwatches').children[4].click();
-  const paint=tuneDraft.paint;chooseGarageCar('white');
+  const paint=tuneDraft.paint;chooseGarageCar('m5');
   $('tuneSave').click();
-  return ownTuneFor('white').paint===paint&&paint==='#e21c28'
+  return ownTuneFor('m5').paint===paint&&paint==='#e21c28'
  }''')
  assert not errors,errors
  b.close()

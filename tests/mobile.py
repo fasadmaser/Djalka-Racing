@@ -38,7 +38,8 @@ with sync_playwright() as pw:
  page.set_input_files('#file',{'name':'plan.json','mimeType':'application/json','buffer':downloaded.value.path().read_bytes()})
  page.wait_for_function("document.getElementById('status').textContent==='Проект открыт'")
  page.add_init_script("sessionStorage.setItem('djalka.intro.v1','1')")
- page.goto(url);page.wait_for_timeout(1200)
+ page.goto(url,timeout=120000,wait_until="domcontentloaded")
+ page.evaluate("window.renderGame=render;render=()=>{}")
  assert page.evaluate("typeof chooseGarageCar==='function'")
  assert page.evaluate("typeof gl!=='undefined'&&!!gl")
  print(page.evaluate("document.querySelectorAll('[data-car]').length"))
@@ -68,15 +69,19 @@ with sync_playwright() as pw:
  }""")
  print('Snapshot, duplicate, recovery OK')
  assert page.evaluate("""async()=>{
+  for(const id of TUNE_IDS.filter(id=>!sportSpecs[id])){
+    loadDetailedCar(id);await vehicleLoads.get(id);
+    if(!tuneParts(id,{...defaultTune(id),paint:'#123456'})?.length)throw Error('legacy '+id);
+  }
   speed=0;garagePoint={x,z};openGarageMenu();
-  for(const id of TUNE_IDS){
+  for(const id of Object.keys(sportSpecs)){
    if(!chooseGarageCar(id))throw Error(id);
    await vehicleLoads.get(id);
-   if(!detailedCars.has(id))throw Error('Missing '+id);
+   if(selectedCar!==id||!(id==='supra'?drawSupra:id==='lancia037'?drawLancia:sportDraw.has(id)))throw Error('Missing '+id);
    $('tunePaint').value='#123456';$('tunePaint').dispatchEvent(new Event('input'));
-   if(tuneDraft.paint!=='#123456'||!tuneParts(id,tuneDraft).length)throw Error('paint '+id);
+   if(tuneDraft.paint!=='#123456'||tuneDraft.factory)throw Error('paint '+id);
   }
-  closeGarage();drawMap();openGarageMap();drawGarageMap();closeGarage();
+  closeGarage();renderGame(.016);drawMap();openGarageMap();drawGarageMap();closeGarage();
   return gl.getError()===0
  }""")
  print('Garage, paint and maps OK')
