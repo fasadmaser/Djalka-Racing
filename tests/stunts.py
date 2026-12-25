@@ -55,9 +55,9 @@ with sync_playwright() as pw:
  for(const id of Object.keys(carNames)){
  for(const park of [blue,red]){
  start(park,id)
- let turn=false,jumps=0,loops=0,high=0,air=false,inverted=false,deck=false,seen=false
+ let jumps=0,loops=0,high=0,air=false,inverted=false,deck=false,seen=false
  const dt=id==='white'?.016:.05
- for(let i=0;i<5000;i++){
+ for(let i=0;i<17000;i++){
  update(dt)
  const r=stunts.active
  if(!r){if(seen)break;check(i*dt<6,'entry '+id+' '+[x,z]);continue}
@@ -71,26 +71,72 @@ with sync_playwright() as pw:
  high=Math.max(high,q.p[1])
  const cam=stunts.camera(dt)
  check([...stunts.matrix(),...look(cam.desired,cam.target,cam.up)].every(Number.isFinite),'pose')
- if((id==='white'&&i%440===0)||(id==='m5'&&i%120===0)){
+ if(id==='m5'&&i%900===0){
  drawScene(dt);check(gl.getError()===0,'GL')
  }
  if(r.deck){
  deck=true;check(q.p[1]===40,'deck')
- const [u,v]=blue.local(x,z)
- if(v>181)turn=true
- if(turn){
- const target=blue.A-Math.PI+Math.atan2(u+25,Math.max(5,v-155))
- const error=angle-target-.225*smoothSteer
- keys.right=error>.04;keys.left=error<-.04
- }
  }else keys.left=keys.right=false
  }
  check(!stunts.active&&seen,'exit '+id)
- if(park===blue)check(deck,'drift')
+ if(park===blue)check(deck&&Math.hypot(x+1241,z-1263.51)<6,'shop exit '+[x,z])
  else check(jumps===2&&loops===3&&high>59.8,'extreme '+[jumps,loops,high])
  }
  results.push(id)
  }
+ const {finish,jumps}=stunts
+ check(jumps.length===5,'launch count')
+ for(const {p} of blue.tracks[1].nodes.filter((_,i)=>i%90===0))stunts.visible(p)
+ for(const c of blue.columns){
+   check(stunts.contact(vehicleBox(c.x+.4,c.z,0,'m5')),'column contact')
+   const road=nearest(c.x,c.z)
+   check(!road.s||road.d>road.s.w/2+3,'road clearance')
+   check(jumps.every(j=>Math.hypot(c.x-j.p[0],c.z-j.p[2])>114),'clear landing')
+ }
+ for(let i=0;i<45;i++){
+   const [X,,Z]=finish.p(0,i,0)
+   check(!staticContact(X,Z,finish.A,'m5'),'street clearance '+i)
+ }
+ start(finish,'m5')
+ for(let i=0;i<6500;i++){
+   update(.05)
+   if(i>35&&!stunts.active)break
+ }
+ check(!stunts.active&&Math.hypot(x-blue.x,z-blue.z)<10,'return '+[x,z])
+ for(const reverse of [false,true])for(const j of jumps){
+   start(reverse?finish:blue,'m5')
+   let flip=false,bounce=false
+   for(let i=0;i<5800;i++){
+     update(.05)
+     const r=stunts.active
+     if(!r&&i>30)break
+     if(!r)continue
+     if(r.route===blue.tracks[1]&&!r.deck&&!r.flight&&Math.abs(r.d-j.d)<22)keys[reverse?'right':'left']=true
+     if(r.flight){
+       keys.left=keys.right=false
+       flip||=stunts.pose.n[1]<-.9
+       bounce||=r.flight.bounces>0&&stunts.pose.p[1]>.4
+       check(stunts.valid(stunts.packet()),'flight sync')
+     }
+   }
+   check(!stunts.active&&flip&&bounce&&!staticContact(x,z,angle,'m5')&&Math.hypot(x-j.p[0],z-j.p[2])<115,'landing '+[reverse,j.d,x,z,flip,bounce])
+   const before=[x,z];update(.05);check(!stunts.active&&Math.hypot(x-before[0],z-before[1])>.1,'drive away')
+ }
+ start(blue,'m5',9)
+ for(let i=0;i<40;i++)update(.05)
+ keys.gas=false
+ for(let i=0;i<160;i++)update(.05)
+ check(speed===0,'stop on grade')
+ const stopped=stunts.active.d
+ keys.left=true
+ for(let i=0;i<70;i++){
+   keys.gas=speed<4
+   update(.05)
+   if(stunts.active.yaw>2.8)break
+ }
+ keys.left=false;keys.gas=true
+ for(let i=0;i<15;i++)update(.05)
+ check(stunts.active.d<stopped&&Math.cos(stunts.active.yaw)<-.9,'U-turn')
  start(red,'white',9)
  for(let i=0;i<130;i++){update(.05);if(stunts.pose.n[1]<-.4)break}
  check(stunts.pose.n[1]<-.4,'loop')

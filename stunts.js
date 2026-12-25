@@ -75,13 +75,80 @@ const stunts = (() => {
       return [50 - r * cos(a), 92 + r * sin(a), 7 + 33 * t, 0.08 * sin(a * 2)];
     })
     .part(18, (t) => [0, 92 + 63 * t, 40]);
-  const descent = path(blue).part(64, (t) => [
-    -25,
-    155 - 147 * t,
-    40 - 39.88 * smooth(t),
-    0,
-    pi,
-  ]);
+  // World-space waypoints. The last straight threads the gap between two houses.
+  const finish = site(
+    -1241,
+    1263.51,
+    1 / Math.sqrt(5),
+    2 / Math.sqrt(5),
+    "К рынку",
+    "#36bfff",
+  );
+  const descent = path(blue),
+    jumps = [];
+  const way = [
+    blue.p(0, 180, 40),
+    blue.p(0, 219, 40),
+    blue.p(0, 268, 39),
+    [655, 34, 810],
+    [490, 28, 885, true],
+    [300, 32, 770],
+    [190, 37, 590],
+    [95, 31, 705],
+    [30, 25, 980, true],
+    [-125, 32, 1010],
+    [-285, 38, 795],
+    [-425, 33, 920],
+    [-475, 28, 1180, true],
+    [-640, 34, 1180],
+    [-770, 37, 950],
+    [-890, 30, 1070],
+    [-880, 24, 1370, true],
+    [-980, 29, 1510],
+    [-1110, 33, 1560, true],
+    [-1145, 26, 1490],
+    finish.p(0, 165, 19),
+    finish.p(0, 88, 7),
+    finish.p(0, 30, 0.65),
+    finish.p(0, 5, 0.12),
+    finish.p(0, -20, 0.12),
+  ];
+  for (let i = 1; i < way.length - 2; i++) {
+    const [a, b, c, d] = way.slice(i - 1, i + 3);
+    const count = Math.ceil(Math.hypot(c[0] - b[0], c[2] - b[2]) / 4);
+    descent.part(count, (t) => {
+      const sample = (k) =>
+        b[k] +
+        0.5 *
+          t *
+          (c[k] -
+            a[k] +
+            t *
+              (2 * a[k] -
+                5 * b[k] +
+                4 * c[k] -
+                d[k] +
+                t * (3 * (b[k] - c[k]) + d[k] - a[k])));
+      return [
+        ...blue.local(sample(0), sample(2)),
+        Math.max(0.12, Math.min(40, sample(1))),
+      ];
+    });
+    if (c[3]) jumps.push(descent.nodes.at(-1));
+  }
+  for (const q of descent.nodes)
+    if (jumps.some((j) => Math.abs(j.d - q.d) < 24)) q.tag = "launch";
+  // Cache small strips independently so distant spans cost no mobile draw calls.
+  const chunks = [];
+  for (let i = 1; i < descent.nodes.length; i += 72) {
+    const nodes = descent.nodes.slice(i - 1, i + 72);
+    chunks.push({
+      start: i,
+      end: i + nodes.length - 1,
+      center: nodes[Math.floor(nodes.length / 2)].p,
+      radius: (nodes.at(-1).d - nodes[0].d) * 0.65 + 18,
+    });
+  }
   const extreme = path(red).part(
     32,
     (t) => [0, 8 + 92 * t, 0.12 + 11.88 * smooth(t)],
@@ -151,7 +218,7 @@ const stunts = (() => {
       const f = unit(sub((ns[i + 1] || q).p, (ns[i - 1] || q).p));
       // Horizontal heading stays well-defined even at the vertical tangents of loops.
       const a =
-        route === ascent ? Math.atan2(f[0], f[2]) : route.park.A + q.heading;
+        route.park === blue ? Math.atan2(f[0], f[2]) : route.park.A + q.heading;
       const b = basis(q.p, f, [cos(a), 0, -sin(a)]);
       Object.assign(
         q,
@@ -185,7 +252,7 @@ const stunts = (() => {
     };
   }
   const point = (q, u, h = 0) => add(add(q.p, q.r, u), q.n, h);
-  function build(park) {
+  function build(park, chunk) {
     const m = new Mesh(),
       blueTrack = park === blue,
       led = blueTrack ? [0.12, 0.68, 1.65] : [1.65, 0.09, 0.04];
@@ -205,6 +272,18 @@ const stunts = (() => {
         )
           return;
       const [x, , z] = park.p(u, v, 0);
+      if (blueTrack) {
+        const road = nearest(x, z);
+        if (
+          road.d < (road.s?.w || 0) / 2 + 4 ||
+          marketReserved(x, z, 4) ||
+          [...near(houseGrid, x, z)].some(
+            (b) => Math.hypot(x - b.x, z - b.z) < (b.r || 9) + 6,
+          ) ||
+          jumps.some((j) => Math.hypot(x - j.p[0], z - j.p[2]) < 115)
+        )
+          return;
+      }
       park.columns.push({ x, z, u, v, h, r: 1.12 });
       m.disc(x, z, 2.6, 0.028, rgb("#495342"));
       box(u, 0, v, 1.55, h - 1, 1.55, concrete);
@@ -213,8 +292,9 @@ const stunts = (() => {
       box(u, 0.48, v, 1.75, 0.28, 1.75, led);
     }
     for (const route of park.tracks) {
+      if ((route === descent) !== !!chunk) continue;
       const ns = route.nodes;
-      for (let i = 1; i < ns.length; i++) {
+      for (let i = chunk?.start || 1; i < (chunk?.end || ns.length); i++) {
         const a = ns[i - 1],
           b = ns[i];
         if (b.tag === "gap") continue;
@@ -279,6 +359,26 @@ const stunts = (() => {
               [1.4, 0.7, 0.05],
             );
         for (const s of [-1, 1]) {
+          if (s === 1 && b.tag === "launch") {
+            strip(3, 0.01, 6, 1.06, dark);
+            strip(5.8, 1.01, 6, 1.08, led);
+            strip(6, -0.65, 6, 1.06, concrete);
+            const ramp = (u, t) =>
+              mix(
+                point(a, u, 0.05 + (u - 3) * 0.35),
+                point(b, u, 0.05 + (u - 3) * 0.35),
+                t,
+              );
+            for (const edge of [0, 1])
+              m.quad(
+                ramp(3, edge),
+                ramp(3.8, edge),
+                ramp(5.7, 0.5),
+                ramp(4.9, 0.5),
+                [1.5, 0.75, 0.03],
+              );
+            continue;
+          }
           strip(5.1 * s, 0.02, 5.26 * s, 0.02, white);
           strip(6 * s, -0.65, 6 * s, 0.95, concrete);
           strip(5.68 * s, 0, 5.78 * s, 0.94, i % 2 ? paint : white);
@@ -304,6 +404,7 @@ const stunts = (() => {
           column(b.u, b.v, b.p[1] - 0.3);
       }
     }
+    if (chunk) return m.upload();
     if (blueTrack) {
       box(0, 39.1, 187, 76, 0.9, 64, dark);
       for (const u of [-32, 0, 32])
@@ -314,14 +415,12 @@ const stunts = (() => {
           box(37.8 * s, 40, 156 + 2 * i, 0.45, 1, 2, c);
           box(37.8 * s, 41, 156 + 2 * i, 0.49, 0.13, 2, led);
         }
-        box(-36.8125 + i * 2.375, 40, 219, 2.375, 1, 0.45, c);
       }
-      for (const [a, b] of [
-        [-38, -31],
-        [-19, -6],
-        [6, 38],
-      ])
-        box((a + b) / 2, 40, 155, b - a, 1, 0.4, paint);
+      for (const v of [155, 219])
+        for (const side of [-1, 1]) {
+          box(side * 22, 40, v, 32, 1, 0.4, paint);
+          box(side * 22, 41, v, 32, 0.12, 0.44, led);
+        }
       for (const r of [13, 21])
         for (let i = 0; i < 64; i++) {
           const p = (t, w) => park.p(cos(t) * w, 187 + sin(t) * w, 40.025),
@@ -331,9 +430,9 @@ const stunts = (() => {
         }
       for (let i = 0; i < 4; i++)
         m.tri(
-          park.p(-28, 164 + i * 4, 40.05),
-          park.p(-22, 164 + i * 4, 40.05),
-          park.p(-25, 161 + i * 4, 40.05),
+          park.p(-3, 195 + i * 4, 40.05),
+          park.p(3, 195 + i * 4, 40.05),
+          park.p(0, 198 + i * 4, 40.05),
           led,
         );
     }
@@ -361,6 +460,7 @@ const stunts = (() => {
     const { route, d, u, yaw, air } = ride,
       q = at(route, d);
     const p = point(q, u);
+    if (q.tag === "launch" && u > 3) p[1] += (u - 3) * 0.35;
     if (air) p[1] = air.y;
     const f = air ? unit([q.f[0], air.v / Math.max(speed, 1), q.f[2]]) : q.f;
     set(
@@ -395,6 +495,21 @@ const stunts = (() => {
     place();
   }
   function enter() {
+    const [side, along] = finish.local(x, z);
+    if (
+      Math.abs(side) < 5 &&
+      along >= 5 &&
+      along < 10 &&
+      speed > 0 &&
+      cos(angle - finish.A) > 0.55
+    ) {
+      mount(descent, descent.length - (along - 5), -side);
+      ride.yaw = pi;
+      place();
+      smoothSteer = driveSlip = cameraMode = 0;
+      eye = null;
+      return true;
+    }
     for (const park of parks) {
       const [u, v] = park.local(x, z);
       if (
@@ -449,13 +564,14 @@ const stunts = (() => {
     speed *= Math.exp(-dt * 0.68 * driveSlip ** 2);
     const a = angle + driveSlip;
     let [u, v] = blue.local(x + sin(a) * speed * dt, z + cos(a) * speed * dt);
-    if (
-      v < 155 &&
-      Math.abs(u + 25) < 4.85 &&
-      speed > 0 &&
-      cos(angle - blue.A) < -0.45
-    ) {
-      mount(descent, 155 - v, u + 25);
+    if ((v < 155 || v > 219) && Math.abs(u) < 4.85) {
+      mount(
+        v < 155 ? ascent : descent,
+        v < 155 ? ascent.length + v - 155 : v - 219,
+        u,
+      );
+      ride.yaw = cos(a - blue.A) < 0 ? pi : 0;
+      place();
       driveSlip = 0;
       return;
     }
@@ -476,9 +592,9 @@ const stunts = (() => {
         }
       }
     }
-    if (Math.abs(u) > 36 || v > 217 || v < 155) {
+    if (Math.abs(u) > 36 || v > 219 || v < 155) {
       u = clamp(u, -36, 36);
-      v = clamp(v, 155, 217);
+      v = clamp(v, 155, 219);
       speed *= -0.17;
       driveSlip = 0;
     }
@@ -490,9 +606,76 @@ const stunts = (() => {
       ),
     );
   }
+  // Leave the road frame behind at the lip. Rotate about the car centre,
+  // then dissipate vertical energy on each contact with the ground.
+  function launch(q, s) {
+    const along = speed * cos(s.yaw),
+      out = Math.max(4, s.side);
+    const dir = unit([
+      along * q.f[0] + out * q.r[0],
+      0,
+      along * q.f[2] + out * q.r[2],
+    ]);
+    speed = Math.min(21, Math.hypot(along, out));
+    const vy = out * 0.35 + along * q.f[1],
+      h = pose.p[1];
+    s.flight = {
+      dir,
+      vy,
+      h,
+      roll: 0,
+      omega: (2 * pi * 9.81) / (vy + Math.sqrt(vy * vy + 19.62 * h)),
+      bounces: 0,
+    };
+  }
+  function flight(dt, t) {
+    t.h += dt * (t.vy - 4.905 * dt);
+    t.vy -= 9.81 * dt;
+    t.roll += t.omega * dt;
+    if (t.h <= 0) {
+      t.h = 0;
+      t.vy *= -0.27;
+      speed *= 0.84;
+      t.roll = t.omega = 0;
+      t.bounces++;
+    }
+    const [dx, , dz] = t.dir;
+    set(
+      basis(
+        [
+          x + speed * dx * dt,
+          t.h + 0.85 * (1 - cos(t.roll)),
+          z + speed * dz * dt,
+        ],
+        t.dir,
+        [dz * cos(t.roll), sin(t.roll), -dx * cos(t.roll)],
+      ),
+    );
+    if (t.bounces && t.h === 0 && t.vy < 1) {
+      speed = Math.min(
+        speed,
+        vehicleSpeedLimit(excavatorActive ? "excavator" : selectedCar),
+      );
+      driveSlip = smoothSteer = 0;
+      clear();
+    }
+  }
+  function skySteer(s, dt, steer) {
+    // Tight steering at parking speeds, tyre slip at cruising speeds.
+    const slow = Math.abs(speed) < 7;
+    if (slow && Math.abs(steer) > 0.1) s.yaw -= (steer * speed * dt) / 3.1;
+    else if (Math.abs(speed) > 0.2) {
+      const target = Math.round(s.yaw / pi) * pi - steer * 0.58;
+      s.yaw += (target - s.yaw) * (1 - Math.exp(-dt * 5));
+    }
+    s.side +=
+      (speed * sin(s.yaw) - s.side) * (1 - Math.exp(-dt * (slow ? 16 : 4)));
+    if (!keys.gas && !keys.brake && Math.abs(speed) < 0.25) s.side = 0;
+  }
   function move(dt, steer) {
     const s = ride,
       { route } = s;
+    if (s.flight) return flight(dt, s.flight);
     if (s.fall) {
       const f = s.fall,
         t = (f.time += dt);
@@ -518,7 +701,16 @@ const stunts = (() => {
         : keys.gas
           ? 12
           : -speed * 0.36;
-      speed = clamp(speed + (drive - 9.81 * q.f[1]) * dt, -7, cap);
+      if (!ext && !keys.gas && !keys.brake)
+        speed =
+          Math.sign(speed) *
+          Math.max(0, Math.abs(speed) + dt * (-3 - 0.3 * Math.abs(speed)));
+      else
+        speed = clamp(
+          speed + (drive - 9.81 * q.f[1] * (ext ? 1 : cos(s.yaw))) * dt,
+          -7,
+          cap,
+        );
       if (tag === "boost" && speed > 0 && !keys.brake)
         speed = Math.min(38, speed + dt * 24);
       if (tag === "ramp") speed = Math.min(32, speed);
@@ -531,17 +723,28 @@ const stunts = (() => {
         return;
       }
     }
-    const grip = s.air ? 0.3 : 1;
-    s.side += (-steer * speed * 0.36 - s.side) * (1 - Math.exp(-dt * 7 * grip));
-    s.u += s.side * dt;
-    s.yaw += (-steer * 0.25 - s.yaw) * (1 - Math.exp(-dt * 6));
+    if (ext) {
+      const grip = s.air ? 0.3 : 1;
+      s.side +=
+        (-steer * speed * 0.36 - s.side) * (1 - Math.exp(-dt * 7 * grip));
+      s.u += s.side * dt;
+      s.yaw += (-steer * 0.25 - s.yaw) * (1 - Math.exp(-dt * 6));
+    } else {
+      skySteer(s, dt, steer);
+      s.u += s.side * dt;
+      if (tag === "launch" && s.u >= 5.8) {
+        place();
+        launch(q, s);
+        return;
+      }
+    }
     const limit =
       selectedCar === "dozer"
         ? 3.5
         : excavatorActive || selectedCar === "tank"
           ? 4
           : 4.7;
-    if (Math.abs(s.u) > limit) {
+    if (Math.abs(s.u) > limit && !(tag === "launch" && s.u > 0)) {
       if (s.air && Math.abs(s.u) > 5.8) {
         drop();
         return;
@@ -555,28 +758,29 @@ const stunts = (() => {
     const last = s.d;
     s.d += speed * dt * cos(s.yaw);
     if (s.d < 0 || s.d >= route.length) {
-      if (route === ascent && s.d >= route.length) {
+      if (
+        (route === ascent && s.d >= route.length) ||
+        (route === descent && s.d < 0)
+      ) {
         s.deck = true;
         speed = Math.min(speed, 20);
-        angle = blue.A;
         driveSlip = 0;
+        const a = blue.A + s.yaw;
         set(
           basis(
-            blue.p(s.u, 155.1, 40),
-            [blue.s, 0, blue.c],
-            [blue.c, 0, -blue.s],
+            blue.p(s.u, route === ascent ? 155.1 : 218.9, 40),
+            [sin(a), 0, cos(a)],
+            [cos(a), 0, -sin(a)],
           ),
         );
-        toast("Дрифт · синие стрелки ведут на спуск");
-        return;
-      }
-      if (route === descent && s.d < 0) {
-        s.deck = true;
-        angle = blue.A + pi;
+        toast(
+          "Дрифт · прямо — " + (route === ascent ? "к магазину" : "к рынку"),
+        );
         return;
       }
       const end = at(route, clamp(s.d, 0, route.length));
-      set({ ...end, p: add(point(end, s.u), end.f, s.d < 0 ? -1 : 1) });
+      place();
+      set({ ...pose, p: add(point(end, s.u), end.f, s.d < 0 ? -1 : 1) });
       speed = clamp(
         speed,
         -7,
@@ -669,7 +873,7 @@ const stunts = (() => {
         " м" +
         (ride.deck
           ? " · Дрифт"
-          : ride.air
+          : ride.air || ride.flight
             ? " · Прыжок"
             : at(ride.route, ride.d).tag === "boost"
               ? " · Ускорение"
@@ -684,7 +888,9 @@ const stunts = (() => {
     return new Float32Array([...q.r, 0, ...q.n, 0, ...q.f, 0, ...q.p, 1]);
   }
   function camera(dt) {
-    const q = pose,
+    const q = ride.flight
+        ? basis(pose.p, pose.f, [pose.f[2], 0, -pose.f[0]])
+        : pose,
       k = 1 - Math.exp(-dt * 18);
     if (!cam || dot(cam.n, q.n) < -0.8) cam = q;
     else cam = basis(q.p, mix(cam.f, q.f, k), mix(cam.r, q.r, k));
@@ -742,7 +948,7 @@ const stunts = (() => {
   let dusk = 0,
     skyStep = 0;
   function light(dt) {
-    const target = ride?.route.park === red ? 1 : 0;
+    const target = ride ? (ride.route.park === red ? 1 : 0.75) : 0;
     dusk += (target - dusk) * (1 - Math.exp(-dt * 3));
     const step = Math.round(dusk * 24);
     if (step !== skyStep) {
@@ -777,12 +983,27 @@ const stunts = (() => {
       park.mesh ??= build(park);
       out.push(park.mesh);
     }
+    for (const chunk of chunks) {
+      const [X, , Z] = chunk.center;
+      if (Math.hypot(X - e[0], Z - e[2]) < 610 + chunk.radius)
+        out.push((chunk.mesh ??= build(blue, chunk)));
+    }
     return out;
   }
   function contact(A) {
     for (const park of parks) {
-      if (Math.hypot(A.x - park.x, A.z - park.z) > 490) continue;
-      park.mesh ??= build(park);
+      if (park === blue) {
+        for (const chunk of chunks)
+          if (
+            !chunk.mesh &&
+            Math.hypot(A.x - chunk.center[0], A.z - chunk.center[2]) <
+              chunk.radius + 15
+          )
+            chunk.mesh = build(blue, chunk);
+      }
+      if (Math.hypot(A.x - park.x, A.z - park.z) <= 490)
+        park.mesh ??= build(park);
+      else if (park === red) continue;
       for (const p of park.columns)
         if (Math.abs(A.x - p.x) < 10 && Math.abs(A.z - p.z) < 10) {
           const h = circleContact(A, p);
@@ -806,6 +1027,12 @@ const stunts = (() => {
         }
         g.stroke();
       }
+      if (park === blue) {
+        g.beginPath();
+        for (const node of [ascent.nodes.at(-1), descent.nodes[0]])
+          g.lineTo(px(node.p[0]), pz(node.p[2]));
+        g.stroke();
+      }
       g.beginPath();
       g.arc(X, Z, 5, 0, 2 * pi);
       g.fillStyle = park.color;
@@ -818,10 +1045,16 @@ const stunts = (() => {
       g.fillStyle = "white";
       g.fillText(park.name, X, Z - 10);
     }
+    g.fillStyle = "#ffbc29";
+    for (const { p } of jumps) {
+      g.beginPath();
+      g.arc(px(p[0]), pz(p[2]), 4, 0, 2 * pi);
+      g.fill();
+    }
     g.restore();
   }
   function signs(vp, e) {
-    for (const park of parks) {
+    for (const park of [...parks, finish]) {
       if (!park.sign) {
         const el = document.createElement("div");
         el.style.cssText =
@@ -853,6 +1086,8 @@ const stunts = (() => {
   }
   return {
     routes,
+    finish,
+    jumps,
     parks,
     step,
     clear,
