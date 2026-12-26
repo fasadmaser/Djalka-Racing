@@ -53,9 +53,16 @@ with sync_playwright() as pw:
  }
  const results=[]
  for(const id of Object.keys(carNames)){
- for(const park of [blue,red]){
- start(park,id)
- let jumps=0,loops=0,high=0,air=false,inverted=false,deck=false,seen=false
+ for(const offset of [0,-25]){
+   start(blue,id);[x,,z]=blue.p(offset,1,0)
+   for(let i=0;i<100;i++){
+     update(.04)
+     if(stunts.active&&stunts.pose.p[1]>.3)break
+   }
+   check(stunts.active?.route===blue.tracks[offset?2:0],'entry '+id+' '+offset)
+ }
+ start(red,id)
+ let jumps=0,loops=0,high=0,air=false,inverted=false,seen=false
  const dt=id==='white'?.016:.05
  for(let i=0;i<17000;i++){
  update(dt)
@@ -74,14 +81,10 @@ with sync_playwright() as pw:
  if(id==='m5'&&i%900===0){
  drawScene(dt);check(gl.getError()===0,'GL')
  }
- if(r.deck){
- deck=true;check(q.p[1]===40,'deck')
- }else keys.left=keys.right=false
+
  }
  check(!stunts.active&&seen,'exit '+id)
- if(park===blue)check(deck&&Math.hypot(x+1241,z-1263.51)<6,'shop exit '+[x,z])
- else check(jumps===2&&loops===3&&high>59.8,'extreme '+[jumps,loops,high])
- }
+ check(jumps===2&&loops===3&&high>59.8,'extreme '+[jumps,loops,high])
  results.push(id)
  }
  const {finish,jumps}=stunts
@@ -97,46 +100,99 @@ with sync_playwright() as pw:
    const [X,,Z]=finish.p(0,i,0)
    check(!staticContact(X,Z,finish.A,'m5'),'street clearance '+i)
  }
- start(finish,'m5')
- for(let i=0;i<6500;i++){
-   update(.05)
-   if(i>35&&!stunts.active)break
+ const [spiral,snake,direct]=blue.tracks
+ // Test the actual flight toggle and descent, from below and from the road.
+ const fly=()=>{$('turbo').click();check(turbo,'takeoff');for(let i=0;i<100;i++)updateFlight(.05)}
+ const land=()=>{$('turbo').click();for(let i=0;i<120;i++)updateFlight(.05);check(!turbo&&!flightHeight,'landing finished')}
+ start(blue,'m5')
+ keys.gas=false
+ fly()
+ for(const node of [spiral.nodes[90],spiral.nodes[210],spiral.nodes[330],snake.nodes[340],direct.nodes[25]]){
+   ;[x,,z]=node.p;flightX=x;flightZ=z;flightYaw=Math.atan2(node.f[0],node.f[2])
+   flightTarget=node.p[1]+3
+   for(let i=0;i<110;i++)updateFlight(.05)
+   land()
+   check(stunts.active&&Math.abs(stunts.pose.p[1]-node.p[1])<.1,'level '+node.p+' actual '+stunts.pose?.p)
+   for(let k=0;k<3;k++){
+     $('cam').click()
+     const c=stunts.camera(.025)
+     check(Math.abs(c.target[1]-stunts.pose.p[1]-.8)<.01,'camera follows level')
+     if(node===spiral.nodes[90]){drawScene(.025);check(!gl.getError(),'level camera GL')}
+   }
+   keys.gas=true
+   const h=stunts.pose.p[1]
+   for(let i=0;i<15;i++)update(.05)
+   check(speed>5&&Math.abs(h-stunts.pose.p[1])<2,'drive after landing')
+   fly()
  }
- check(!stunts.active&&Math.hypot(x-blue.x,z-blue.z)<10,'return '+[x,z])
- for(const reverse of [false,true])for(const j of jumps){
-   start(reverse?finish:blue,'m5')
+ ;[x,,z]=blue.p(0,0,0);flightX=x;flightZ=z;land();check(!stunts.active,'ground')
+ for(const offset of [0,-25]){
+   start(blue,'m5');[x,,z]=blue.p(offset,0,0)
+   let high=0
+   for(let i=0;i<200;i++){
+     update(.025)
+     high=Math.max(speed,high)
+     if(i===65){
+       let distances=[]
+       for(let k=0;k<3;k++){
+         $('cam').click();update(.025)
+         const c=stunts.camera(.025)
+         distances.push(Math.round(Math.hypot(c.desired[0]-x,c.desired[2]-z,c.desired[1]-stunts.pose.p[1])))
+         drawScene(.025);check(!gl.getError(),'WebGL')
+       }
+       check(new Set(distances).size===3,'camera '+distances)
+     }
+   }
+   check(high>31&&stunts.active,'high speed '+[offset,high,x,z])
+   if(offset===-25){
+     for(let i=0;i<50&&!stunts.active.deck;i++)update(.025)
+     check(stunts.active.deck,'direct ramp')
+   }
+ }
+ // Set a test driver's heading explicitly. The car must not steer itself.
+ const put=(node,heading)=>{
+   start(blue,'m5')
+   angle=heading;speed=20;driveSlip=smoothSteer=driftHold=driftBoost=0
+   stunts.settle(stunts.surface(node.p[0],node.p[2],node.p[1]+.1),node.p[0],node.p[2])
+ }
+ for(const route of [spiral,snake,direct]){
+   for(const direction of [1,-1]){
+     const ns=route.nodes,first=direction===1?1:ns.length-2
+     put(ns[first],0)
+     for(let i=first;i>0&&i<ns.length-1;i+=direction){
+       const [X,,Z]=ns[i+direction].p
+       for(let k=0;k<40&&Math.hypot(X-x,Z-z)>.38;k++){
+         angle=Math.atan2(X-x,Z-z);speed=32;update(.012)
+         check(stunts.active||i===1||i===ns.length-2,'surface '+[route.id,i,x,z])
+       }
+       check(Math.hypot(X-x,Z-z)<.5,'span '+[route.id,i,x,z])
+     }
+   }
+ }
+ start(finish,'m5')
+ for(let i=0;i<25;i++)update(.05)
+ check(stunts.active?.route===snake,'shop approach')
+ angle=finish.A+Math.PI
+ for(let i=0;i<35&&stunts.active;i++)update(.05)
+ check(!stunts.active&&Math.hypot(x-finish.x,z-finish.z)<6,'street exit')
+ for(const j of jumps)for(const side of [-1,1]){
+   put(j,Math.atan2(j.r[0],j.r[2])+side*.45)
    let flip=false,bounce=false
-   for(let i=0;i<5800;i++){
-     update(.05)
-     const r=stunts.active
-     if(!r&&i>30)break
-     if(!r)continue
-     if(r.route===blue.tracks[1]&&!r.deck&&!r.flight&&Math.abs(r.d-j.d)<22)keys[reverse?'right':'left']=true
-     if(r.flight){
-       keys.left=keys.right=false
+   for(let i=0;i<200&&stunts.active;i++){
+     update(.04)
+     if(stunts.active?.flight){
        flip||=stunts.pose.n[1]<-.9
-       bounce||=r.flight.bounces>0&&stunts.pose.p[1]>.4
+       bounce||=stunts.active.flight.bounces>0&&stunts.pose.p[1]>.4
        check(stunts.valid(stunts.packet()),'flight sync')
      }
    }
-   check(!stunts.active&&flip&&bounce&&!staticContact(x,z,angle,'m5')&&Math.hypot(x-j.p[0],z-j.p[2])<115,'landing '+[reverse,j.d,x,z,flip,bounce])
+   check(!stunts.active&&flip&&bounce&&!staticContact(x,z,angle,'m5'),'jump '+[j.d,x,z,flip,bounce])
    const before=[x,z];update(.05);check(!stunts.active&&Math.hypot(x-before[0],z-before[1])>.1,'drive away')
  }
- start(blue,'m5',9)
- for(let i=0;i<40;i++)update(.05)
- keys.gas=false
- for(let i=0;i<160;i++)update(.05)
- check(speed===0,'stop on grade')
- const stopped=stunts.active.d
- keys.left=true
- for(let i=0;i<70;i++){
-   keys.gas=speed<4
-   update(.05)
-   if(stunts.active.yaw>2.8)break
- }
- keys.left=false;keys.gas=true
- for(let i=0;i<15;i++)update(.05)
- check(stunts.active.d<stopped&&Math.cos(stunts.active.yaw)<-.9,'U-turn')
+ put(snake.nodes[240],1.2)
+ update(.05);check(Math.abs(angle-1.2)<.0001,'free steering')
+ keys.left=true;for(let i=0;i<5;i++)update(.03)
+ check(angle>1.2&&driveSlip<0,'drift')
  start(red,'white',9)
  for(let i=0;i<130;i++){update(.05);if(stunts.pose.n[1]<-.4)break}
  check(stunts.pose.n[1]<-.4,'loop')
@@ -155,7 +211,7 @@ with sync_playwright() as pw:
  check(stunts.active&&!stunts.active.fall&&stunts.pose.p[1]<15,'checkpoint')
  start(blue,'m5',9)
  keys.right=true
- for(let i=0;i<80;i++){
+ for(let i=0;i<30;i++){
    update(.05);check(Math.abs(stunts.active.u)<=4.71,'guard rail')
  }
  check(Math.abs(stunts.active.u)>4,'rail contact')

@@ -84,6 +84,15 @@ const stunts = (() => {
     "К рынку",
     "#36bfff",
   );
+  const [sx, , sz] = blue.p(-25, 0, 0);
+  const shortcut = site(
+    sx,
+    sz,
+    blue.s,
+    blue.c,
+    "Прямой подъём на змейку",
+    blue.color,
+  );
   const descent = path(blue),
     jumps = [];
   const way = [
@@ -206,6 +215,11 @@ const stunts = (() => {
     );
   ramp(130, 245, -1);
   extreme.part(35, (t) => [130, 120 - 112 * t, 12 - 11.88 * smooth(t), 0, pi]);
+  const direct = path(blue).part(50, (t) => [
+    -25,
+    8 + 147 * t,
+    0.12 + 39.88 * smooth(t),
+  ]);
   function basis(p, f, r) {
     const F = unit(f),
       U = unit(cross(F, r)),
@@ -416,11 +430,25 @@ const stunts = (() => {
           box(37.8 * s, 41, 156 + 2 * i, 0.49, 0.13, 2, led);
         }
       }
-      for (const v of [155, 219])
-        for (const side of [-1, 1]) {
-          box(side * 22, 40, v, 32, 1, 0.4, paint);
-          box(side * 22, 41, v, 32, 0.12, 0.44, led);
-        }
+      for (const [v, l, r] of [
+        [155, -38, -31],
+        [155, -19, -6],
+        [155, 6, 38],
+        [219, -38, -6],
+        [219, 6, 38],
+      ]) {
+        box((l + r) / 2, 40, v, r - l, 1, 0.4, paint);
+        box((l + r) / 2, 41, v, r - l, 0.12, 0.44, led);
+      }
+      for (let i = 0; i < 4; i++) {
+        const v = 14 + i * 5;
+        m.tri(
+          blue.p(-28, v, 0.12 + 39.88 * smooth((v - 8) / 147) + 0.1),
+          blue.p(-22, v, 0.12 + 39.88 * smooth((v - 8) / 147) + 0.1),
+          blue.p(-25, v + 3, 0.12 + 39.88 * smooth((v - 5) / 147) + 0.1),
+          led,
+        );
+      }
       for (const r of [13, 21])
         for (let i = 0; i < 64; i++) {
           const p = (t, w) => park.p(cos(t) * w, 187 + sin(t) * w, 40.025),
@@ -495,22 +523,8 @@ const stunts = (() => {
     place();
   }
   function enter() {
-    const [side, along] = finish.local(x, z);
-    if (
-      Math.abs(side) < 5 &&
-      along >= 5 &&
-      along < 10 &&
-      speed > 0 &&
-      cos(angle - finish.A) > 0.55
-    ) {
-      mount(descent, descent.length - (along - 5), -side);
-      ride.yaw = pi;
-      place();
-      smoothSteer = driveSlip = cameraMode = 0;
-      eye = null;
-      return true;
-    }
-    for (const park of parks) {
+    if (surfaceEntry()) return true;
+    for (const park of [red]) {
       const [u, v] = park.local(x, z);
       if (
         Math.abs(u) > 5 ||
@@ -540,71 +554,158 @@ const stunts = (() => {
     eye = null;
     toast("Возврат на контрольную точку");
   }
-  function deck(dt, steer) {
-    const s = ride;
-    speed = racingSpeedStep(
-      dt,
-      speed,
-      keys.gas,
-      keys.brake,
-      excavatorActive ? "excavator" : selectedCar,
-      true,
-      false,
-    );
-    speed = Math.min(speed, 30);
-    const drift = keys.gas && Math.abs(speed) > 7;
-    angle -=
-      steer *
-      Math.sign(speed) *
-      Math.min(1, Math.abs(speed) / 4) *
-      dt *
-      (drift ? 2.25 : 1.5);
-    driveSlip +=
-      ((drift ? steer * 0.68 : 0) - driveSlip) * (1 - Math.exp(-dt * 5));
-    speed *= Math.exp(-dt * 0.68 * driveSlip ** 2);
-    const a = angle + driveSlip;
-    let [u, v] = blue.local(x + sin(a) * speed * dt, z + cos(a) * speed * dt);
-    if ((v < 155 || v > 219) && Math.abs(u) < 4.85) {
-      mount(
-        v < 155 ? ascent : descent,
-        v < 155 ? ascent.length + v - 155 : v - 219,
-        u,
-      );
-      ride.yaw = cos(a - blue.A) < 0 ? pi : 0;
-      place();
-      driveSlip = 0;
-      return;
-    }
-    for (const other of remotePlayers.values()) {
-      if (
-        other.ride &&
-        other.active &&
-        !other.stale &&
-        Math.abs(other.height - 40) < 1.7
-      ) {
-        const [a, b] = blue.local(other.x, other.z);
-        if (
-          Math.hypot(u - a, v - b) < 3.6 &&
-          Math.hypot(u - a, v - b) < Math.hypot(other.x - x, other.z - z)
+  // Index the horizontal footprint of each road strip, including stacked levels.
+  const cells = new Map();
+  const key = (i, j) => i * 65536 + j;
+  for (const route of blue.tracks)
+    for (let i = 1; i < route.nodes.length; i++) {
+      const a = route.nodes[i - 1],
+        b = route.nodes[i];
+      for (
+        let u = Math.floor((Math.min(a.p[0], b.p[0]) - 8) / 16);
+        u <= Math.floor((Math.max(a.p[0], b.p[0]) + 8) / 16);
+        u++
+      )
+        for (
+          let v = Math.floor((Math.min(a.p[2], b.p[2]) - 8) / 16);
+          v <= Math.floor((Math.max(a.p[2], b.p[2]) + 8) / 16);
+          v++
         ) {
-          speed *= -0.22;
+          const k = key(u, v);
+          if (!cells.has(k)) cells.set(k, []);
+          cells.get(k).push({ route, a, b });
+        }
+    }
+  function surface(X, Z, ceiling, margin = 0) {
+    let best = null;
+    const [U, V] = blue.local(X, Z);
+    if (Math.abs(U) <= 38 && V >= 155 && V <= 219 && ceiling >= 40)
+      best = {
+        deck: true,
+        route: ascent,
+        d: ascent.length,
+        h: 40,
+        u: U,
+        v: V,
+        n: [0, 1, 0],
+      };
+    for (const { a, b, route } of cells.get(
+      key(Math.floor(X / 16), Math.floor(Z / 16)),
+    ) || []) {
+      // Signed distances to the transverse seams shared by adjacent mesh quads.
+      const seam = (q) => (X - q.p[0]) * -q.r[2] + (Z - q.p[2]) * q.r[0];
+      const l = seam(a),
+        r = seam(b);
+      if (l < -0.0001 || r > 0.0001 || l <= r) continue;
+      const t = clamp(l / (l - r), 0, 1),
+        p = mix(a.p, b.p, t),
+        side = mix(a.r, b.r, t);
+      const u =
+        ((X - p[0]) * side[0] + (Z - p[2]) * side[2]) /
+        (side[0] ** 2 + side[2] ** 2);
+      if (Math.abs(u) > 6 + margin) continue;
+      const ramp = b.tag === "launch" && u > 3;
+      const h = p[1] + side[1] * u + (ramp ? (u - 3) * 0.35 : 0);
+      if (h > ceiling || (best && best.h >= h)) continue;
+      best = {
+        route,
+        d: a.d + t * (b.d - a.d),
+        u,
+        h,
+        n: unit(mix(a.n, b.n, t)),
+        side,
+        tag: b.tag,
+      };
+    }
+    return best;
+  }
+  function settle(q, X, Z) {
+    const f = [sin(angle), 0, cos(angle)];
+    f[1] = -dot(f, q.n) / q.n[1];
+    ride = q;
+    ride.land = 0;
+    pose = basis([X, q.h, Z], f, cross(q.n, f));
+    x = X;
+    z = Z;
+  }
+  function surfaceEntry() {
+    if (!speed) return false;
+    const q = surface(x, z, 0.6);
+    if (!q || Math.abs(q.u) > 5 || !speed) return false;
+    const f = at(q.route, q.d).f;
+    if (
+      (q.route === descent ? -1 : 1) *
+        speed *
+        (sin(angle) * f[0] + cos(angle) * f[2]) <=
+      0
+    )
+      return false;
+    settle(q, x, z);
+    return true;
+  }
+  function roadMove(dt, id, slip) {
+    const steps = Math.max(1, Math.ceil((Math.abs(speed) * dt) / 0.35));
+    for (let i = 0; i < steps; i++) {
+      const a = angle + slip,
+        dx = (sin(a) * speed * dt) / steps,
+        dz = (cos(a) * speed * dt) / steps;
+      let X = x + dx,
+        Z = z + dz;
+      const q = surface(X, Z, ride.h + 0.7, 0.6);
+      if (!q || q.h < ride.h - 1.5) {
+        if (ride.h < 0.65) {
+          x = X;
+          z = Z;
+          clear();
           return;
         }
+        speed *= -0.16;
+        break;
+      }
+      const limit =
+        id === "dozer" ? 3.5 : id === "tank" || id === "excavator" ? 4 : 4.7;
+      const jump = q.tag === "launch" && q.u > 0;
+      if (q.deck) {
+        const opening =
+          Math.abs(q.u) <= limit + 0.01 ||
+          (q.v < 187 && Math.abs(q.u + 25) <= limit + 0.01);
+        if (
+          Math.abs(q.u) > 36.5 ||
+          (!opening && (q.v < 156.3 || q.v > 217.7))
+        ) {
+          speed *= -0.16;
+          break;
+        }
+      } else if (!jump && Math.abs(q.u) > limit) {
+        const excess = q.u - clamp(q.u, -limit, limit);
+        X -= q.side[0] * excess;
+        Z -= q.side[2] * excess;
+        q.h -= q.side[1] * excess;
+        q.u -= excess;
+        speed *= Math.max(0.25, 1 - Math.abs(excess) * 1.8);
+      }
+      for (const p of remotePlayers.values())
+        if (
+          p.active &&
+          !p.stale &&
+          p.ride &&
+          Math.abs(p.height - q.h) < 1.7 &&
+          Math.hypot(X - p.x, Z - p.z) < 3.8 &&
+          Math.hypot(X - p.x, Z - p.z) < Math.hypot(x - p.x, z - p.z)
+        ) {
+          speed = 0;
+          return;
+        }
+      dist += Math.hypot(X - x, Z - z);
+      settle(q, X, Z);
+      if (jump && q.u >= 5.8) {
+        const frame = at(q.route, q.d);
+        q.yaw = a - Math.atan2(frame.f[0], frame.f[2]);
+        q.side = speed * sin(q.yaw);
+        launch(frame, q);
+        return;
       }
     }
-    if (Math.abs(u) > 36 || v > 219 || v < 155) {
-      u = clamp(u, -36, 36);
-      v = clamp(v, 155, 219);
-      speed *= -0.17;
-      driveSlip = 0;
-    }
-    set(
-      basis(
-        blue.p(u, v, 40),
-        [sin(angle), 0, cos(angle)],
-        [cos(angle), 0, -sin(angle)],
-      ),
-    );
   }
   // Leave the road frame behind at the lip. Rotate about the car centre,
   // then dissipate vertical energy on each contact with the ground.
@@ -616,7 +717,7 @@ const stunts = (() => {
       0,
       along * q.f[2] + out * q.r[2],
     ]);
-    speed = Math.min(21, Math.hypot(along, out));
+    speed = Math.hypot(along, out);
     const vy = out * 0.35 + along * q.f[1],
       h = pose.p[1];
     s.flight = {
@@ -660,18 +761,6 @@ const stunts = (() => {
       clear();
     }
   }
-  function skySteer(s, dt, steer) {
-    // Tight steering at parking speeds, tyre slip at cruising speeds.
-    const slow = Math.abs(speed) < 7;
-    if (slow && Math.abs(steer) > 0.1) s.yaw -= (steer * speed * dt) / 3.1;
-    else if (Math.abs(speed) > 0.2) {
-      const target = Math.round(s.yaw / pi) * pi - steer * 0.58;
-      s.yaw += (target - s.yaw) * (1 - Math.exp(-dt * 5));
-    }
-    s.side +=
-      (speed * sin(s.yaw) - s.side) * (1 - Math.exp(-dt * (slow ? 16 : 4)));
-    if (!keys.gas && !keys.brake && Math.abs(speed) < 0.25) s.side = 0;
-  }
   function move(dt, steer) {
     const s = ride,
       { route } = s;
@@ -685,14 +774,9 @@ const stunts = (() => {
       if (p[1] < 1 || p[1] < f.q.p[1] - 10 || t > 2) recover();
       return;
     }
-    if (s.deck) {
-      deck(dt, steer);
-      return;
-    }
     const q = at(route, s.d),
-      ext = route === extreme,
-      tag = q.tag;
-    let cap = ext ? 38 : route === descent ? 24 : 27;
+      tag = q.tag,
+      cap = 38;
     if (!s.air) {
       const drive = keys.brake
         ? speed > 0.3
@@ -701,16 +785,7 @@ const stunts = (() => {
         : keys.gas
           ? 12
           : -speed * 0.36;
-      if (!ext && !keys.gas && !keys.brake)
-        speed =
-          Math.sign(speed) *
-          Math.max(0, Math.abs(speed) + dt * (-3 - 0.3 * Math.abs(speed)));
-      else
-        speed = clamp(
-          speed + (drive - 9.81 * q.f[1] * (ext ? 1 : cos(s.yaw))) * dt,
-          -7,
-          cap,
-        );
+      speed = clamp(speed + (drive - 9.81 * q.f[1]) * dt, -7, cap);
       if (tag === "boost" && speed > 0 && !keys.brake)
         speed = Math.min(38, speed + dt * 24);
       if (tag === "ramp") speed = Math.min(32, speed);
@@ -723,20 +798,12 @@ const stunts = (() => {
         return;
       }
     }
-    if (ext) {
+    {
       const grip = s.air ? 0.3 : 1;
       s.side +=
         (-steer * speed * 0.36 - s.side) * (1 - Math.exp(-dt * 7 * grip));
       s.u += s.side * dt;
       s.yaw += (-steer * 0.25 - s.yaw) * (1 - Math.exp(-dt * 6));
-    } else {
-      skySteer(s, dt, steer);
-      s.u += s.side * dt;
-      if (tag === "launch" && s.u >= 5.8) {
-        place();
-        launch(q, s);
-        return;
-      }
     }
     const limit =
       selectedCar === "dozer"
@@ -758,26 +825,6 @@ const stunts = (() => {
     const last = s.d;
     s.d += speed * dt * cos(s.yaw);
     if (s.d < 0 || s.d >= route.length) {
-      if (
-        (route === ascent && s.d >= route.length) ||
-        (route === descent && s.d < 0)
-      ) {
-        s.deck = true;
-        speed = Math.min(speed, 20);
-        driveSlip = 0;
-        const a = blue.A + s.yaw;
-        set(
-          basis(
-            blue.p(s.u, route === ascent ? 155.1 : 218.9, 40),
-            [sin(a), 0, cos(a)],
-            [cos(a), 0, -sin(a)],
-          ),
-        );
-        toast(
-          "Дрифт · прямо — " + (route === ascent ? "к магазину" : "к рынку"),
-        );
-        return;
-      }
       const end = at(route, clamp(s.d, 0, route.length));
       place();
       set({ ...pose, p: add(point(end, s.u), end.f, s.d < 0 ? -1 : 1) });
@@ -847,6 +894,7 @@ const stunts = (() => {
   }
   function step(dt) {
     if (!real || (!ride && !enter())) return false;
+    if (ride.route.park === blue && !ride.flight) return false;
     const steer = steeringInput();
     smoothSteer += (steer - smoothSteer) * (1 - Math.exp(-dt * 9));
     const n = Math.ceil(dt / 0.012);
@@ -888,9 +936,13 @@ const stunts = (() => {
     return new Float32Array([...q.r, 0, ...q.n, 0, ...q.f, 0, ...q.p, 1]);
   }
   function camera(dt) {
-    const q = ride.flight
-        ? basis(pose.p, pose.f, [pose.f[2], 0, -pose.f[0]])
-        : pose,
+    if (ride.route.park === blue) {
+      const c = cameraPose();
+      c.desired[1] += pose.p[1];
+      c.target[1] += pose.p[1];
+      return c;
+    }
+    const q = pose,
       k = 1 - Math.exp(-dt * 18);
     if (!cam || dot(cam.n, q.n) < -0.8) cam = q;
     else cam = basis(q.p, mix(cam.f, q.f, k), mix(cam.r, q.r, k));
@@ -948,7 +1000,7 @@ const stunts = (() => {
   let dusk = 0,
     skyStep = 0;
   function light(dt) {
-    const target = ride ? (ride.route.park === red ? 1 : 0.75) : 0;
+    const target = ride?.route.park === red ? 1 : 0;
     dusk += (target - dusk) * (1 - Math.exp(-dt * 3));
     const step = Math.round(dusk * 24);
     if (step !== skyStep) {
@@ -1054,7 +1106,7 @@ const stunts = (() => {
     g.restore();
   }
   function signs(vp, e) {
-    for (const park of [...parks, finish]) {
+    for (const park of [...parks, finish, shortcut]) {
       if (!park.sign) {
         const el = document.createElement("div");
         el.style.cssText =
@@ -1085,6 +1137,10 @@ const stunts = (() => {
     }
   }
   return {
+    surface,
+    settle,
+    roadMove,
+    direct,
     routes,
     finish,
     jumps,
